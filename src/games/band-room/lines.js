@@ -1,0 +1,26 @@
+/** Short lines. The speaker can read whichever one the room is on. */
+
+export const LINES = {
+  gate: 'Band Room. Audrey writes a song.',
+  compose: 'Tap a peg. Low notes sit at the bottom.',
+  band: 'Pick who plays.',
+  play: 'Tap the baton for the beat. Slide a hand up for loud.',
+  playing: 'The band is playing your song.',
+  rest: 'The song is done.',
+  songs: 'Your songbook.',
+  pick: 'Pick a picture for this song.',
+  full: 'The book is full. Tap a song to keep this one in its place.',
+  saved: 'Kept in the book.',
+  learn: 'A tune to copy, if you like.',
+  marimba: 'Marimba.',
+  bass: 'Upright bass.',
+  cello: 'Cello.',
+  flute: 'Flute.',
+  drum: 'Hand drum.',
+  star: 'Twinkle, twinkle, little star.',
+  lamb: 'Mary had a little lamb.',
+  buns: 'Hot cross buns.',
+  bell: 'Are you sleeping.',
+  longer: 'A longer song.',
+  copy: 'The tune is on your pegs. Change any of them.',
+};
