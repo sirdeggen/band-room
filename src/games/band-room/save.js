@@ -137,6 +137,16 @@ export function hasProgress(s) {
   return Object.keys(s.story.solved).length > 0 || !!s.story.board || s.story.seen.chapters.length > 0 || s.records.length > 0 || s.free.draft.tracks.length > 0;
 }
 
+/** Has she played the story at all? (Free records or a Studio draft alone do not count.) */
+export function hasStoryProgress(s) {
+  return Object.keys(s.story.solved).length > 0 || !!s.story.board || s.story.seen.chapters.length > 0;
+}
+
+/** Continue is offered for story progress, or for a migrated first-version save whose songs wait on the shelf. */
+export function canContinue(s) {
+  return hasStoryProgress(s) || (s.records.length > 0 && s.story.pos.screen === 'hub');
+}
+
 /** After New game: story and singles and LPs go, free records, the draft and settings stay. */
 export function resetStory(s) {
   const f = freshSession();

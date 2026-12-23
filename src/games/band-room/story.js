@@ -33,6 +33,14 @@ export const stepsOf = (ch) => STEPS[ch] || [];
 export const puzzlesOf = (ch) => PUZZLES.filter((p) => p.ch === ch);
 export const stepOfPuzzle = (id) => { const ch = PUZZLE_BY_ID[id]?.ch; return stepsOf(ch).findIndex((s) => s.k === 'puzzle' && s.id === id); };
 
+/** The first step of the run-up to a puzzle: the lines and the choice before it, after the last puzzle or the muddle. */
+export function entryStep(id) {
+  const ch = PUZZLE_BY_ID[id]?.ch; const steps = stepsOf(ch); let i = stepOfPuzzle(id);
+  if (i < 0) return 0;
+  while (i > 0 && (steps[i - 1].k === 'line' || steps[i - 1].k === 'choice')) i -= 1;
+  return i;
+}
+
 /** Who speaks a line, and the backdrop of its chapter. Mrs. Wren's lines carry her name in the text. */
 export function speakerOf(id) {
   const t = LINES[id]?.text || '';

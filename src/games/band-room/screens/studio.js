@@ -241,7 +241,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
       Object.assign(trayEl.style, { left: '12px', top: '8px', width: px(tw - 24), height: px(thh - 16) });
       paintBoard();
     },
-    enter() { ctx.setPos({ screen: 'studio' }); ctx.say('fp.open'); line.textContent = ctx.text('fp.open'); },
+    enter() { ctx.say('fp.open'); line.textContent = ctx.text('fp.open'); },
     destroy() { dead = true; playing?.(); dnd.destroy(); ctx.saver.flush(); scene.destroy(); },
     state: () => ({ screen: 'studio', line: line.textContent }),
   };

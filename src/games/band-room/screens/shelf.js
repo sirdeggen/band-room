@@ -162,7 +162,6 @@ export function shelfScreen(ctx) {
     },
     enter() {
       bed = createBed(ctx.audio, 'ch1', { on: false });
-      ctx.setPos({ screen: 'hub' });
       const first = !ctx.sitting.shelfSeen; ctx.sitting.shelfSeen = true;
       const id = first ? 'sh.open' : 'sh.open'; line.textContent = ctx.text(id); ctx.say(id);
     },

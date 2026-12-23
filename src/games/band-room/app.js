@@ -1,9 +1,9 @@
 import { viewOf } from './layout.js';
 import { createSpeech } from './speech.js';
 import { LINES } from './lines.js';
-import { createSaver, hasProgress, loadSession } from './save.js';
-import { cast, stepOfPuzzle } from './story.js';
-import { PUZZLES } from './puzzles.js';
+import { createSaver, canContinue, loadSession } from './save.js';
+import { cast } from './story.js';
+import { resumeTarget } from './resume.js';
 
 /**
  * The app: one session, one screen at a time. A screen is a function (ctx, params) that returns
@@ -129,27 +129,9 @@ export function createApp(host, api) {
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); ctx.current?.pause?.(); } else ctx.current?.resume?.(); });
 
-  ctx.hasSave = () => hasProgress(ctx.session);
+  ctx.hasSave = () => canContinue(ctx.session);
   /** Where Continue goes: back to exactly where she was. */
-  ctx.resumeStory = () => {
-    const st = ctx.session.story; const pos = st.pos;
-    const first = PUZZLES.find((p) => !st.solved[p.id]);
-    const target = (() => {
-      switch (pos.screen) {
-        case 'puzzle': return pos.puzzle ? ['puzzle', { id: pos.puzzle }] : null;
-        case 'opening': case 'choice': return ['story', { ch: pos.ch, step: pos.step }];
-        case 'press': return pos.puzzle && st.solved[pos.puzzle] ? ['press', { id: pos.puzzle }] : null;
-        case 'rest': return ['rest', { ch: pos.ch }];
-        case 'designer': return ['designer', { ch: pos.ch }];
-        case 'hub': return ['shelf', {}];
-        case 'studio': return ['studio', {}];
-        default: return null;
-      }
-    })();
-    if (target) { ctx.go(...target); return; }
-    if (!first) { ctx.go('rest', { ch: 5 }); return; }
-    ctx.go('story', { ch: first.ch, step: Math.max(0, stepOfPuzzle(first.id)) });
-  };
+  ctx.resumeStory = () => { ctx.go(...resumeTarget(ctx.session)); };
   ctx.start = (screen = 'title', params = {}) => ctx.go(screen, params, { wipe: false });
   return ctx;
 }
