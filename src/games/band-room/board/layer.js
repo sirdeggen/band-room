@@ -21,7 +21,7 @@ export function layerView(env, q, access) {
     last = state;
     board.innerHTML = '';
     const sh = shiftsOf(state);
-    const labelW = 92; x0 = labelW + 8; cw = Math.floor((geom.w - x0 - 14) / N);
+    const labelW = 92; x0 = labelW + 8; cw = Math.floor((geom.w - x0 - 14 - 56) / N); // 56 px of gutter on the right for the slide arrows, so no hit ever sits under them
     laneH = Math.max(52, Math.min(74, Math.floor((geom.h - 50) / lanes.length)));
     y0 = 42;
     // ruler
@@ -35,7 +35,7 @@ export function layerView(env, q, access) {
       board.append(row);
       const lab = bustEl(l.who, 'idle', Math.min(laneH - 8, 64)); box(lab, 14, y + (laneH - Math.min(laneH - 8, 64)) / 2, Math.min(laneH - 8, 64), Math.min(laneH - 8, 64)); lab.classList.add('lane-bust'); lab.dataset.who = l.who; board.append(lab);
       if (l.fixed) { const pin = el('span', 'pin', icon('lock')); box(pin, labelW - 18, y + laneH - 30, 24, 24); pin.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6" fill="#DF1F78" stroke="#17120F" stroke-width="2.4"/><path d="M12 14v8" stroke="#17120F" stroke-width="3" stroke-linecap="round"/></svg>'; board.append(pin); }
-      if (!l.fixed) { const ch = el('span', 'lane-chev', '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M14 4L4 14L14 24M30 4L40 14L30 24" fill="none" stroke="#17120F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'); box(ch, geom.w - 62, y + laneH / 2 - 14, 44, 28); board.append(ch); }
+      if (!l.fixed) { const ch = el('span', 'lane-chev', '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M14 4L4 14L14 24M30 4L40 14L30 24" fill="none" stroke="#17120F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'); box(ch, x0 + N * cw + 8, y + laneH / 2 - 14, 44, 28); board.append(ch); }
       // cells (the places a stamp's first hit can land)
       for (let c = 0; c < N; c += 1) {
         const cell = el('div', `slot cell${c % 2 ? ' off' : ''}`); box(cell, x0 + c * cw, y, cw, laneH); cell._slot = { id: `${l.who}:${c}` }; cell.dataset.slot = `${l.who}:${c}`; cell.dataset.c0 = String(c); cell.dataset.c1 = String(c + 1); row.after && board.append(cell);
@@ -55,7 +55,8 @@ export function layerView(env, q, access) {
     // star and kept-free columns
     for (const c of star) { const s = el('div', 'tutti-col'); box(s, x0 + c * cw, 8, cw, 34 + lanes.length * laneH); board.append(s); const st = el('div', 'tutti-star', STAR); box(st, x0 + c * cw + cw / 2 - 16, 2, 32, 32); board.append(st); }
     for (const c of free) { const s = el('div', 'free-col'); box(s, x0 + c * cw + 2, y0 + 2, cw - 4, lanes.length * laneH - 4); s.innerHTML = '<span>breath</span>'; board.append(s); }
-    for (const c of Object.keys(tg)) { const g = el('div', 'knot-glyph', SCRIBBLE); box(g, x0 + c * cw + cw / 2 - 14, 4, 28, 28); g.dataset.knot = c; board.append(g); }
+    for (const c of Object.keys(tg)) { const band = el('div', 'clash-col'); box(band, x0 + c * cw, y0, cw, lanes.length * laneH); board.append(band); }
+    for (const c of Object.keys(tg)) { const g = el('div', 'knot-glyph', SCRIBBLE); box(g, x0 + c * cw + cw / 2 - 22, 0, 44, 44); g.dataset.knot = c; board.append(g); }
     // the first time a lane board opens, the first part that can move gives one small wiggle: this is how it moves
     if (!shown) { shown = true; setTimeout(() => board.querySelector('.lane:not(.fixed)')?.classList.add('wiggle'), 900); }
     // playhead

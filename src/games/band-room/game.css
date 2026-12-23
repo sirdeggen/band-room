@@ -173,7 +173,7 @@
 .tutti-col { background: var(--mustard); opacity: .55; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); z-index: 0; }
 .tutti-star svg { width: 100%; height: 100%; }
 .free-col { border: 3px dashed var(--ink); background: rgba(255,246,220,.9); display: flex; align-items: center; justify-content: center; z-index: 0; }
-.free-col span { font: 700 15px var(--read); writing-mode: vertical-rl; letter-spacing: .1em; text-transform: uppercase; }
+.free-col span { font: 700 16px var(--read); writing-mode: vertical-rl; letter-spacing: .1em; text-transform: uppercase; }
 .knot-glyph svg { width: 100%; height: 100%; }
 .playhead { background: var(--ink); z-index: 5; }
 .pin svg { width: 100%; height: 100%; }
@@ -485,3 +485,5 @@
 .designer-rows { background: #FFF3CF; box-shadow: -12px 10px 0 var(--mustard), -12px 10px 0 4px var(--ink); }
 .voice-note { position: absolute; left: 50%; top: 96px; transform: translateX(-50%) rotate(-1deg); z-index: 30; background: var(--ink); color: var(--cream); border: 3px solid var(--cream); padding: 6px 16px 3px; font: 400 22px/26px var(--display); letter-spacing: .05em; text-transform: uppercase; pointer-events: none; }
 .voice-note[hidden] { display: none; }
+/* a clash is a hatched column across every lane that touches it, so the tangle can be seen, not just read */
+.clash-col { z-index: 1; pointer-events: none; background: repeating-linear-gradient(45deg, rgba(23,18,15,.34) 0 5px, transparent 5px 12px); border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); }
