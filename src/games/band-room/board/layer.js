@@ -22,7 +22,7 @@ export function layerView(env, q, access) {
     board.innerHTML = '';
     const sh = shiftsOf(state);
     const labelW = 92; x0 = labelW + 8; cw = Math.floor((geom.w - x0 - 14 - 56) / N); // 56 px of gutter on the right for the slide arrows, so no hit ever sits under them
-    laneH = Math.max(52, Math.min(74, Math.floor((geom.h - 50) / lanes.length)));
+    laneH = Math.max(52, Math.min(108, Math.floor((geom.h - 50) / lanes.length)));
     y0 = 42;
     // ruler
     for (let b = 0; b < N / 2; b += 1) { const n = el('div', 'beat-no', String(b + 1)); box(n, x0 + b * 2 * cw, 4, 2 * cw, 26); board.append(n); }
