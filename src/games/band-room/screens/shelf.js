@@ -75,9 +75,11 @@ export function shelfScreen(ctx) {
       });
       // the one place waiting for her next record: a dashed outline, never a row of locked ones
       const wants = (k === 'single' && nextOpen) || (k === 'lp' && nextOpen && !list.some((r) => r.ch === nextOpen.ch)) || (k === 'free' && list.length < 24);
-      if (wants && shown.length < fit) {
+      // it waits beside the last sleeve, never under it, so its word is never covered
+      const gx = shown.length ? x0 + (shown.length - 1) * step + size + 10 : x0;
+      if (wants && shown.length < fit && gx + size <= x0 + maxW + 12) {
         const g = el('div', 'ghost-sleeve', `<span>${k === 'free' ? '+' : k === 'lp' ? `Album ${nextOpen.ch}` : nextOpen.name.split(' ')[0]}</span>`);
-        Object.assign(g.style, { left: px(x0 + shown.length * step), top: px(y), width: px(size), height: px(size) });
+        Object.assign(g.style, { left: px(gx), top: px(y), width: px(size), height: px(size) });
         wall.append(g);
       }
       const n = list.length;
