@@ -89,11 +89,22 @@ export function storyScreen(ctx, { ch, step = 0 }) {
     listeners.forEach((l, k) => { const b = place(view, view.portrait ? { x: 220 + k * 150, y: 740, w: 120, h: 150 } : { x: 745 + k * 70, y: 440 + k * 12, w: 80, h: 100 }); Object.assign(l.style, { left: px(b.x), top: px(b.y), width: px(b.w), height: px(b.h) }); });
     if (clutter) paintClutter(clutter, view);
     const m = Math.round(16 * view.u); const I = view.insets;
-    const capH = view.portrait ? 176 : 132; const capW = view.w - 2 * m - I.left - I.right - 150 - GAP;
-    Object.assign(caption.style, { left: px(m + I.left), top: px(view.h - m - I.bottom - capH), width: px(capW), height: px(capH) });
-    Object.assign(speaker.style, { left: px(m + I.left + 12), top: px(view.h - m - I.bottom - capH / 2 - 36), width: '72px', height: '72px' });
+    if (view.phone && view.portrait) {
+      // a phone standing up: the words take the whole width and grow upward, Next stands below them at the right
+      const capW = view.w - 2 * m - I.left - I.right; const nextTop = view.h - m - I.bottom - 84;
+      Object.assign(caption.style, { left: px(m + I.left), top: 'auto', bottom: px(view.h - nextTop + 10), width: px(capW), height: 'auto', minHeight: '132px' });
+      if (speaker.parentNode !== caption) caption.append(speaker);
+      Object.assign(speaker.style, { left: '12px', top: '50%', transform: 'translateY(-50%)', width: '72px', height: '72px' });
+      Object.assign(next.style, { left: px(view.w - m - I.right - 150), top: px(nextTop), width: '150px', height: '84px' });
+    } else {
+      if (speaker.parentNode === caption) root.append(speaker);
+      speaker.style.transform = ''; caption.style.bottom = ''; caption.style.minHeight = '';
+      const capH = view.portrait ? 176 : 132; const capW = view.w - 2 * m - I.left - I.right - 150 - GAP;
+      Object.assign(caption.style, { left: px(m + I.left), top: px(view.h - m - I.bottom - capH), width: px(capW), height: px(capH) });
+      Object.assign(speaker.style, { left: px(m + I.left + 12), top: px(view.h - m - I.bottom - capH / 2 - 36), width: '72px', height: '72px' });
+      Object.assign(next.style, { left: px(view.w - m - I.right - 150), top: px(view.h - m - I.bottom - 84 - (capH - 84) / 2), width: '150px', height: '84px' });
+    }
     speaker.querySelector('.rbtn-sticker').style.display = 'block';
-    Object.assign(next.style, { left: px(view.w - m - I.right - 150), top: px(view.h - m - I.bottom - 84 - (capH - 84) / 2), width: '150px', height: '84px' });
     Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(sound.style, { left: px(view.w - m - I.right - 72), top: px(m + I.top), width: '72px', height: '72px' });
     // the three sleeves hang from the top of the stage, above every head: nothing covers a face
