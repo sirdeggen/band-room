@@ -43,7 +43,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
   trayPrev.hidden = true; trayNext.hidden = true;
   const overlay = el('div', 'overlay'); overlay.hidden = true;
   root.append(host, boardPanel, trayPanel, line, bPlay, bUndo, bPress, bNew, pagePrev, pageNext, trayPrev, trayNext, home, sound, shelf, overlay);
-  const compact = () => !!ctx.view().compact; const TRAY_PAGES = 5;
+  const compact = () => { const v = ctx.view(); return !!(v.compact || (v.phone && v.portrait)); }; const TRAY_PAGES = 5; // a phone, standing or on its side, turns the crate's pages
   function setTrayPage(n) { tpage = Math.max(0, Math.min(TRAY_PAGES - 1, n)); sfx.tick(); paintTray(); }
   let slotsEls = [];
   const dnd = createDnd({
@@ -108,7 +108,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
   function paintBoard() {
     const g = { w: parseFloat(boardEl.style.width) || 700, h: parseFloat(boardEl.style.height) || 330 };
     boardEl.innerHTML = ''; slotsEls = [];
-    const cmp = compact(); const labelW = cmp ? 56 : 84; const cw = Math.floor((g.w - labelW - 14) / 8); const lh = cmp ? Math.max(30, Math.floor((g.h - 30) / 5)) : Math.max(66, Math.min(76, Math.floor((g.h - 36) / 5))); const y0 = cmp ? 26 : 34; lg = { x0: labelW + 6, cw, lh, y0 };
+    const cmp = compact(); const labelW = cmp ? 56 : 84; const cw = Math.floor((g.w - labelW - 14) / 8); const lh = cmp ? Math.max(30, Math.min(76, Math.floor((g.h - 30) / 5))) : Math.max(66, Math.min(76, Math.floor((g.h - 36) / 5))); const y0 = cmp ? 26 : 34; lg = { x0: labelW + 6, cw, lh, y0 };
     for (let b = 0; b < 8; b += 1) { const n = el('div', 'beat-no', String(((8 * page + b) % 4) + 1 + (b % 4 === 0 ? 0 : 0))); box(n, labelW + 6 + b * cw, 4, cw, 24); boardEl.append(n); if (b % 4 === 0) { const bar = el('div', 'bar-no', `bar ${Math.floor((8 * page + b) / 4) + 1}`); box(bar, labelW + 6 + b * cw, 0, cw * 2, 14); bar.style.fontSize = '13px'; bar.hidden = true; } }
     LANES.forEach((who, i) => {
       const y = y0 + i * lh; const f = FRIEND_BY_ID[who];
@@ -179,7 +179,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
   function paintTrayCompact(wrap, w) {
     wrap.classList.add('one-page'); const row = el('div', 'trow'); wrap.append(row);
     trayPrev.hidden = tpage === 0; trayNext.hidden = tpage === TRAY_PAGES - 1;
-    const tw = Math.min(96, Math.floor((w - 40) / 8));
+    const stand = !ctx.view().compact; const tw = stand ? 58 : Math.min(96, Math.floor((w - 40) / 8)); // standing up the crate is narrow: its things wrap into rows
     if (tpage === 0) {
       for (const t of TILES) {
         const e = el('div', `tile tile-${t} ink-mustard mini`, `<span class="tile-syl">${SYL[t]}</span>`); e.style.width = px(t === 'taa' ? tw * 1.9 : tw * 1.25); e.style.height = '68px';
@@ -191,7 +191,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
       }
     } else if (tpage === 1) {
       for (let d = 0; d < 6; d += 1) {
-        const t = pitchTile('audrey', d, { w: Math.min(90, Math.floor((w - 40 - 5 * 8) / 6)), h: 68 }); t.classList.add('in-tray'); if (d === pitch) t.classList.add('chosen');
+        const t = pitchTile('audrey', d, { w: stand ? 72 : Math.min(90, Math.floor((w - 40 - 5 * 8) / 6)), h: 68 }); t.classList.add('in-tray'); if (d === pitch) t.classList.add('chosen');
         t.dataset.piece = `pt-${d}`; t.dataset.tray = `p${d}`; t._piece = { id: `pt:${d}`, kind: 'pt', degree: d, from: null, slots: () => slotsEls.filter((s) => s.who !== 'luke') }; row.append(t);
       }
     } else if (tpage === 2) {
@@ -254,6 +254,24 @@ export function studioScreen(ctx, { replace = null } = {}) {
     ctx.go('designer', { free: { cells, tracks: copy(draft.tracks), title: draft.title || 'My Song', replace }, from: 'studio' });
   }
 
+  /** A phone standing up: the buttons in one row, the words under them, a tall board, a crate of two rows with arrows at its sides, the big buttons at the bottom. */
+  function relayoutStanding(v) {
+    const c = chrome(v); const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
+    const { left: L, top: T, right: R, bottom: B } = c;
+    put(home, c.home); put(sound, c.sound); put(shelf, { x: c.sound.x - 8 - 72, y: T, w: 72, h: 72 }); put(bNew, { x: c.sound.x - 16 - 72 - 124, y: T, w: 124, h: 72 });
+    Object.assign(line.style, { left: px(L), top: px(T + 80), width: px(R - L), height: '76px', right: 'auto' });
+    const top = T + 80 + 76 + 10; const ay = B - 84;
+    const tray = 190; const bh = Math.min(440, ay - 14 - tray - 10 - top);
+    put(boardPanel, { x: L, y: top, w: R - L, h: bh });
+    const ty = top + bh + 10; const trayX = L + 76; const trayW = R - L - 152; const th = ay - 12 - ty;
+    put(trayPanel, { x: trayX, y: ty, w: trayW, h: th });
+    put(trayPrev, { x: L, y: ty + (th - 72) / 2, w: 72, h: 72 }); put(trayNext, { x: R - 72, y: ty + (th - 72) / 2, w: 72, h: 72 });
+    put(bPlay, { x: L, y: ay, w: 84, h: 84 }); put(bUndo, { x: L + 84 + 10, y: ay + 6, w: 72, h: 72 }); put(bPress, { x: L + 84 + 10 + 72 + 10, y: ay, w: 84, h: 84 });
+    put(pagePrev, { x: R - 72, y: ay + 6, w: 72, h: 72 }); put(pageNext, { x: R - 72, y: ay + 6, w: 72, h: 72 });
+    Object.assign(boardEl.style, { left: '8px', top: '8px', width: px(R - L - 16), height: px(bh - 16) });
+    Object.assign(trayEl.style, { left: '8px', top: '6px', width: px(trayW - 16), height: px(th - 12) });
+    paintBoard();
+  }
   function relayoutCompact(v) {
     const c = chrome(v); const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
     const { left: L, top: T, right: R, bottom: B } = c;
@@ -277,6 +295,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
     relayout() {
       const v = ctx.view(); const m = Math.round(16 * v.u); const I = v.insets;
       if (v.compact) { relayoutCompact(v); return; }
+      if (v.phone && v.portrait) { relayoutStanding(v); return; }
       trayPrev.hidden = true; trayNext.hidden = true;
       const L = playLayout(v, { cardRows: 0, boardWish: 340 });
       Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });
