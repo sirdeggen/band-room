@@ -414,13 +414,6 @@ export function placedCount(p, s) {
 /** Every rule seen alone, for wish cards: [{ met }] aligned with `wishCards`. */
 function groupMet(bad) { return bad.length === 0; }
 
-export function cardOf(p, stage = 1) {
-  switch (p.kind) {
-    case 'concert': return stage === 2 ? { ...p.form, kind: 'form', id: p.id + '.2' } : { ...p.layer, kind: 'layer', id: p.id + '.1' };
-    default: return p;
-  }
-}
-
 /** The wish cards of a puzzle (or of a concert stage): { id, text, icon }. */
 export function wishCards(p, stage = 1) {
   const T = CARD_TEXT[p.id];

@@ -1,4 +1,4 @@
-import { button, roundButton, ICONS } from '../render/ui-art.js';
+import { button, roundButton } from '../render/ui-art.js';
 import { mountScene } from '../render/stage.js';
 import { sleeveSvg, WAYS } from '../render/sleeve.js';
 import { PUZZLE_BY_ID } from '../puzzles.js';
@@ -121,4 +121,3 @@ function turntableSvg(c) {
   const rings = Array.from({ length: 14 }, (_, i) => `<circle cx="150" cy="150" r="${52 + i * 6.4}" fill="none" stroke="#FFF6DC" stroke-opacity="${i % 3 ? 0.1 : 0.18}" stroke-width="1"/>`).join('');
   return `<svg viewBox="0 0 300 300" aria-hidden="true"><rect x="6" y="6" width="288" height="288" fill="#17120F" rx="8"/><circle cx="150" cy="150" r="138" fill="#2a231d" stroke="#F3E8CE" stroke-width="2" stroke-opacity=".35"/><g class="platter"><circle cx="150" cy="150" r="124" fill="#17120F"/>${rings}<circle cx="150" cy="150" r="42" fill="${lab}"/><circle cx="150" cy="150" r="5" fill="#17120F"/><path d="M110 150a40 40 0 0 1 40-40" stroke="#17120F" stroke-width="2" fill="none" opacity=".5"/></g><g class="arm"><circle cx="264" cy="40" r="14" fill="#EFAE1F" stroke="#17120F" stroke-width="3"/><path d="M264 40L196 168" stroke="#EFAE1F" stroke-width="8" stroke-linecap="round"/><path d="M264 40L196 168" stroke="#17120F" stroke-width="2" opacity=".5"/><rect x="186" y="164" width="22" height="14" fill="#EFAE1F" stroke="#17120F" stroke-width="3" transform="rotate(28 196 170)"/></g></svg>`;
 }
-void ICONS;

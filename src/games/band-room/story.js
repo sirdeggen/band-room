@@ -67,9 +67,3 @@ export function choiceLine(led) {
   if (fresh.length === 1) return { id: 'ci.one', vars: { A: nameOf(fresh[0]) } };
   return { id: 'ci.two', vars: { A: nameOf(a), B: nameOf(b) } };
 }
-
-/** Which friend lives in which place on the screens that show the band. */
-export const GROUP_ORDER = ['daddy', 'luke', 'mommy', 'mia', 'audrey'];
-
-/** The next step after `step`, or null at the end of the chapter. */
-export const nextStep = (ch, step) => (step + 1 < stepsOf(ch).length ? step + 1 : null);

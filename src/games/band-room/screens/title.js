@@ -6,8 +6,7 @@ import { GROUPS, figureEl, placeFigure } from '../render/group.js';
 import { cover, titleLayout, place } from '../layout.js';
 import { CHAPTERS } from '../story.js';
 import { PUZZLE_BY_ID } from '../puzzles.js';
-import { chapterOf, resetStory, hasProgress } from '../save.js';
-import { LINES } from '../lines.js';
+
 import { friendTap } from '../sound-ui.js';
 
 const ORDER = ['daddy', 'luke', 'mommy', 'mia', 'audrey'];
@@ -119,4 +118,3 @@ export function titleScreen(ctx) {
     state: () => ({ screen: 'title', line: caption }),
   };
 }
-void resetStory; void chapterOf; void hasProgress; void LINES;

@@ -1,14 +1,13 @@
 import { button, roundButton, ICONS } from '../render/ui-art.js';
 import { mountScene } from '../render/stage.js';
-import { figureEl } from '../render/group.js';
-import { FRIENDS, FRIEND_BY_ID, TUNES, TEMPO_FREE } from '../pitch.js';
+
+import { FRIEND_BY_ID, TUNES } from '../pitch.js';
 import { askFriend, toEvents } from '../arrange.js';
 import { startSong } from '../sound.js';
 import { sfxFor } from '../sound-ui.js';
 import { createDnd } from '../board/dnd.js';
 import { el, box, px, bustEl, hitEl, pitchTile, SYL } from '../board/common.js';
-import { place, GAP, playLayout } from '../layout.js';
-import { GAP as G2 } from '../layout.js';
+import { GAP, playLayout } from '../layout.js';
 
 const LANES = ['audrey', 'daddy', 'mommy', 'mia', 'luke'];
 const TILES = ['ta', 'titi', 'rest', 'taa'];
@@ -246,5 +245,4 @@ export function studioScreen(ctx, { replace = null } = {}) {
     destroy() { dead = true; playing?.(); dnd.destroy(); ctx.saver.flush(); scene.destroy(); },
     state: () => ({ screen: 'studio', line: line.textContent }),
   };
-  void lanesGeom; void dead; void G2; void FRIENDS; void TEMPO_FREE; void figureEl; void place;
-}
+  void lanesGeom; void dead; }

@@ -1,5 +1,5 @@
-import { TILE, check, solveAll, solutionState, normalise, tangles, cardStates, wishCards, placedTiles } from './rules.js';
-import { applyOp, tilesLeft } from './moves.js';
+import { TILE, solveAll, solutionState, tangles } from './rules.js';
+import { applyOp } from './moves.js';
 import { FRIEND_BY_ID } from './pitch.js';
 import { PUZZLE_BY_ID } from './puzzles.js';
 
@@ -129,4 +129,4 @@ function firstEmptyBeat(q, s) {
   }
   return null;
 }
-void check; void normalise; void cardStates; void wishCards; void placedTiles; void tilesLeft; void lane;
+void lane;

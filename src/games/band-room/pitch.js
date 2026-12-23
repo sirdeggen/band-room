@@ -16,8 +16,6 @@ export const PITCHES = [
 const CELLO_FREQ = [130.81, 220.0, 261.63, 329.63, 329.63, 392.0];
 const FLUTE_FREQ = [329.63, 392.0, 440.0, 523.25, 523.25, 659.25];
 
-export const TEMPO = 72;
-export const TEMPO_FREE = [66, 72, 84];
 export const BAR = 4;
 
 export const FRIENDS = [

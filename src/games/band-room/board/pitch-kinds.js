@@ -1,5 +1,4 @@
 import { el, box, bustEl, px, pitchTile } from './common.js';
-import { FRIEND_BY_ID } from '../pitch.js';
 
 const LADDER = 6;
 const arrowSvg = (m) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${m === 'U' ? 'M12 20V5M5 12l7-7 7 7' : m === 'D' ? 'M12 4v15M5 12l7 7 7-7' : 'M4 12h16'}" fill="none" stroke="#17120F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -179,5 +178,5 @@ export function pitchView(env) {
     barFull() { return false; },
   };
 }
-void FRIEND_BY_ID; void isHomeUnused;
+void isHomeUnused;
 function isHomeUnused() {}

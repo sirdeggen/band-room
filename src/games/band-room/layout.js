@@ -8,7 +8,6 @@ export const IPAD_VIEWS = [[1024, 768], [768, 1024], [1366, 1024], [1024, 1366],
 export const EXTRA_VIEWS = [[390, 844], [844, 390]];
 
 export const MIN_TARGET = 64;
-export const MAIN_TARGET = 84;
 export const GAP = 12;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));

@@ -3,7 +3,7 @@ import { mountScene } from '../render/stage.js';
 import { figureEl, placeFigure } from '../render/group.js';
 import { sleeveSvg } from '../render/sleeve.js';
 import { place, GAP } from '../layout.js';
-import { PUZZLE_BY_ID } from '../puzzles.js';
+
 import { CHAPTERS } from '../story.js';
 import { el, px } from '../board/common.js';
 import { createBed, sfxFor } from '../sound-ui.js';
@@ -164,5 +164,5 @@ export function shelfScreen(ctx) {
     destroy() { dead = true; stop?.(); bed?.stop(); scene.destroy(); },
     state: () => ({ screen: 'shelf', line: line.textContent, overlay: mode.k }),
   };
-  void PUZZLE_BY_ID; void dead;
+  void dead;
 }

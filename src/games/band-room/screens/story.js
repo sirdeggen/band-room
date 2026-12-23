@@ -4,7 +4,7 @@ import { mountFx } from '../render/fx.js';
 import { GROUPS, figureEl, placeFigure, setState } from '../render/group.js';
 import { listenerSvg } from '../render/cast-art.js';
 import { cover, place, GAP } from '../layout.js';
-import { CHAPTERS, stepsOf, captionOf, speakerOf, choiceLine, pickList, stepOfPuzzle } from '../story.js';
+import { CHAPTERS, stepsOf, captionOf, speakerOf, choiceLine, pickList } from '../story.js';
 import { CAST } from '../../../cast.js';
 import { el, px, hitEl } from '../board/common.js';
 import { sfxFor, createBed } from '../sound-ui.js';
@@ -12,7 +12,7 @@ import { startSong } from '../sound.js';
 import { tracksOf, toEvents, concertTracks } from '../arrange.js';
 import { PUZZLE_BY_ID } from '../puzzles.js';
 import { solutionState } from '../rules.js';
-import { FRIEND_IDS, FRIENDS } from '../pitch.js';
+import { FRIENDS } from '../pitch.js';
 
 const ORDER = ['daddy', 'luke', 'mommy', 'mia', 'audrey'];
 
@@ -230,4 +230,3 @@ export function storyScreen(ctx, { ch, step = 0 }) {
     state: () => ({ screen: root.dataset.screen || 'opening', line: ctx.line.text, chapter: ch, step: idx }),
   };
 }
-void stepOfPuzzle; void FRIEND_IDS;

@@ -1,7 +1,7 @@
 import { PUZZLES, PUZZLE_BY_ID } from './puzzles.js';
-import { check, normalise, emptyState } from './rules.js';
+import { check, normalise } from './rules.js';
 import { FRIEND_IDS } from './pitch.js';
-import { cleanRecords, cleanTracks, chapterDone, CAPS } from './records.js';
+import { cleanRecords, cleanTracks, chapterDone } from './records.js';
 import { looksLikeV1, migrateV1 } from './migrate.js';
 
 /**
@@ -175,4 +175,3 @@ export function createSaver(getSession, store = defaultStore(), { setTimer = set
   return { now, soon, flush, count: () => saved };
 }
 
-void CAPS; void emptyState;

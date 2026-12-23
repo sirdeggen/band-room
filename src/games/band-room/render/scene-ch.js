@@ -1,4 +1,4 @@
-import { C, rectPts, circlePts, archPts, ellipsePts, shear, move, sector, all, knockAll, lightDots } from './plates.js';
+import { C, rectPts, circlePts, archPts, ellipsePts, shear, sector, knockAll, lightDots } from './plates.js';
 
 /** Shared bits of the five chapter rooms. All coordinates are design units (landscape 1000 x 750, portrait 750 x 1000). */
 
@@ -217,5 +217,4 @@ export function ch5(pr, portrait) {
   }
 }
 
-export const ROOMS = { ch1, ch2, ch3, ch4, ch5 };
-void move; void all; void rectPts;
+void rectPts;

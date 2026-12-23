@@ -1,4 +1,4 @@
-import { el } from './common.js';
+
 import { layerView } from './layer.js';
 import { formView } from './form.js';
 
@@ -25,5 +25,4 @@ export function concertView(env) {
     barFull: () => false,
     deselect: () => lv.deselect(),
   };
-  void el;
-}
+  }

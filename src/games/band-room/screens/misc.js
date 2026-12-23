@@ -1,4 +1,4 @@
-import { button, roundButton, ICONS } from '../render/ui-art.js';
+import { button } from '../render/ui-art.js';
 import { mountScene } from '../render/stage.js';
 import { figureEl } from '../render/group.js';
 import { VOICE_CREDIT } from '../../../sound.js';
@@ -72,4 +72,3 @@ export function aboutScreen(ctx) {
     state: () => ({ screen: 'about', line: '' }),
   };
 }
-void ICONS; void roundButton;

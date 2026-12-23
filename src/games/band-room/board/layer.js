@@ -1,7 +1,6 @@
 import { el, box, bustEl, px, hitEl } from './common.js';
 import { layerHits, tangles } from '../rules.js';
-import { setShift } from '../moves.js';
-import { FRIEND_BY_ID } from '../pitch.js';
+
 import { icon } from './common.js';
 
 const STAR = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l4 12 12-4-8 10 10 8-13 1 1 13-9-10-9 10 1-13-13-1 10-8-8-10 12 4z" fill="#17120F"/></svg>';
@@ -152,4 +151,3 @@ export function layerView(env, q, access) {
   };
   function hitsNow(l, c) { const s = shiftsOf(last)[l.who] ?? 0; return l.stamp.some((x) => (x + (l.fixed ? 0 : s)) % N === Math.floor(c)); }
 }
-void FRIEND_BY_ID; void setShift;

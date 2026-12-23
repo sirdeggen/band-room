@@ -1,12 +1,12 @@
-import { button, roundButton, ICONS } from '../render/ui-art.js';
+import { button, roundButton } from '../render/ui-art.js';
 import { sleeveSvg, WAYS } from '../render/sleeve.js';
 import { figureSvg } from '../render/cast-art.js';
-import { COLOURWAYS, LAYOUTS, LP_WORDS, FREE_WORDS, COVER_FRIENDS, lpMusic, putRecord, freeId } from '../records.js';
+import { LAYOUTS, LP_WORDS, FREE_WORDS, COVER_FRIENDS, lpMusic, putRecord, freeId } from '../records.js';
 import { CHAPTERS } from '../story.js';
 import { CAST } from '../../../cast.js';
 import { el, px } from '../board/common.js';
 import { countedIn } from './press.js';
-import { GAP } from '../layout.js';
+
 import { sfxFor } from '../sound-ui.js';
 import { mountScene } from '../render/stage.js';
 
@@ -84,4 +84,3 @@ export function designerScreen(ctx, { ch = null, free = null, from = null }) {
     state: () => ({ screen: 'designer', line: line.textContent }),
   };
 }
-void COLOURWAYS; void ICONS; void GAP;

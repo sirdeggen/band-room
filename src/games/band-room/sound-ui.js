@@ -1,5 +1,5 @@
 import { withMix } from '../../sound.js';
-import { once, synth, startSong } from './sound.js';
+import { once, synth } from './sound.js';
 import { partFreq } from './pitch.js';
 
 /**
@@ -95,7 +95,6 @@ function crackle(ctx, dest, t, seconds, rate, peak) {
     noiseHit(ctx, dest, at, 3000 + Math.random() * 3000, 1, peak * fade * (0.4 + Math.random()), 0.004, 'highpass');
   }
 }
-export function crackleBed(audio, seconds = 3) { once(seconds * 1000 + 200, () => withMix(audio, (ctx, dest, time) => crackle(ctx, dest, t0(ctx, time), seconds, 25, 0.02))); }
 /** The block wipe: eight marimba notes and a sweep. */
 export function wipeSound(audio) {
   once(900, () => withMix(audio, (ctx, dest, time) => {
@@ -178,4 +177,3 @@ export function sfxFor(ctx) {
   const w = (fn) => (...a) => { if (on()) fn(ctx.audio, ...a); };
   return { tick: w(tick), thock: w(thock), knock: w(knock), tock: w(tock), cardMet: w(cardMet), barFull: w(barFull), hint: w(hintTone), wipe: w(wipeSound), needle: w(needleDrop), solved: (...a) => solvedChord(ctx.audio, ...a), note: (...a) => notePlay(ctx.audio, ...a), drum: (s) => drumHit(ctx.audio, s) };
 }
-void startSong;

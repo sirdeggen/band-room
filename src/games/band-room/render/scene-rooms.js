@@ -1,4 +1,4 @@
-import { C, rectPts, circlePts, shear, sector, knockAll, lightDots } from './plates.js';
+import { C, rectPts, circlePts, shear, knockAll } from './plates.js';
 
 const full = (pr) => { const v = pr.view; return { x: v.x0 - 24, y: v.y0 - 24, w: v.x1 - v.x0 + 48, h: v.y1 - v.y0 + 48 }; };
 
@@ -42,4 +42,3 @@ export function studio(pr, portrait) {
   for (let i = 0; i < 12; i += 1) { const x = f.x + i * (f.w / 11); pr.ink.line([[x, ty - 4 + i * -2], [x + 30, v.y1 + 24]], 2, { alpha: 0.3 }); }
   pr.ink.line([[f.x, ty], [f.x + f.w, ty - 24]], 5);
 }
-void sector; void lightDots;

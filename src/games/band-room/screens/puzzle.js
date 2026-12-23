@@ -4,10 +4,10 @@ import { mountFx } from '../render/fx.js';
 import { figureEl, setState } from '../render/group.js';
 import { playLayout } from '../layout.js';
 import { PUZZLE_BY_ID } from '../puzzles.js';
-import { CHAPTERS, stepOfPuzzle, helperOf } from '../story.js';
-import { cardStates, checkState, emptyState, isSolved, normalise, placedCount, stateSolution, wishCards, solutionState } from '../rules.js';
+import { CHAPTERS } from '../story.js';
+import { cardStates, isSolved, normalise, placedCount, stateSolution, wishCards, solutionState } from '../rules.js';
 import { nextHint, plan as hintPlan } from '../hints.js';
-import { applyOp } from '../moves.js';
+
 import { tracksOf, toEvents } from '../arrange.js';
 import { startSong } from '../sound.js';
 import { sfxFor, createBed } from '../sound-ui.js';
@@ -19,7 +19,7 @@ import { pitchView } from '../board/pitch-kinds.js';
 import { formView } from '../board/form.js';
 import { concertView } from '../board/concert.js';
 import { FRIEND_BY_ID } from '../pitch.js';
-import { singleFor } from '../records.js';
+
 import { chapterOf } from '../save.js';
 
 const IDLE_THINK = 10000; const IDLE_WIGGLE = 25000;
@@ -386,5 +386,5 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     return steps;
   }
 }
-void emptyState; void checkState; void applyOp; void helperOf; void stepOfPuzzle; void singleFor; void trayRectUnused;
+void trayRectUnused;
 function trayRectUnused() {}

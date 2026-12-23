@@ -1,6 +1,5 @@
 import { FRIEND_BY_ID } from '../pitch.js';
 import { figureSvg } from './cast-art.js';
-import { COLOURWAYS } from '../records.js';
 
 /**
  * A record sleeve drawn from her music, the same way every time. Each hit is the printed shape of
@@ -92,4 +91,3 @@ function tilesLine(tiles, way) {
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function hash(s) { let h = 7; for (let i = 0; i < s.length; i += 1) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; return h; }
-void COLOURWAYS;
