@@ -31,7 +31,6 @@ export function mount(root, api) {
   // a dev shortcut: ?room=puzzle:c3p8, ?room=story:2, ?room=rest:3 ...
   const [name, arg, arg2] = (dev || 'title').split(':');
   const params = { scene: { id: arg }, puzzle: { id: arg }, story: { ch: +arg || 1, step: +arg2 || 0 }, rest: { ch: +arg || 1 }, press: { id: arg }, designer: { ch: +arg || 1 } }[name] || {};
-  if (import.meta.env.DEV && name === 'puzzle' && arg) { const q = new URLSearchParams(location.search).get('solved'); if (q) for (const id of q.split(',')) ctx.devSolve?.(id); }
   ctx.start(name, params);
   return { destroy() {} };
 }

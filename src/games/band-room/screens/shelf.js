@@ -44,6 +44,11 @@ export function shelfScreen(ctx) {
     const pb = place(v, v.portrait ? { x: 400, y: 20, w: 330, h: 190 } : { x: 700, y: 50, w: 270, h: 330 });
     Object.assign(poster.style, { left: px(pb.x), top: px(pb.y + (v.portrait ? 96 : 60)), width: px(pb.w), height: px(v.portrait ? 200 : Math.min(pb.h, 300)) });
     wall.append(poster);
+    // once every chapter is finished, the room's lamp is lit: the only completion cue
+    if (Object.keys(ctx.session.story.solved).length >= 16) {
+      const lb = place(v, v.portrait ? { x: 510, y: 0, w: 260, h: 260 } : { x: 770, y: -20, w: 260, h: 260 });
+      const glow = el('div', 'lamp-glow'); Object.assign(glow.style, { left: px(lb.x), top: px(lb.y), width: px(lb.w), height: px(lb.h) }); wall.append(glow);
+    }
     // sleeves standing on the three boards
     const ys = v.portrait ? [250, 400, 550] : [260, 410, 560]; const x0 = v.portrait ? 30 : 34;
     [['lp', 120, 0], ['single', 84, 1], ['free', 84, 2]].forEach(([k, size, row]) => {

@@ -377,3 +377,4 @@
 .legend-chip { display: flex; align-items: center; gap: 8px; background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 6px 14px 6px 8px; font: 400 20px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; }
 .legend-shape { width: 44px; height: 44px; }
 .legend .tray-hint { flex-basis: 100%; position: relative !important; left: 0; right: 0; top: 0; transform: none; padding-top: 6px; }
+.lamp-glow { position: absolute; pointer-events: none; mix-blend-mode: multiply; background-image: radial-gradient(circle, var(--mustard) 2.4px, transparent 2.9px); background-size: 8px 8px; -webkit-mask-image: radial-gradient(circle, #000 0, rgba(0,0,0,.35) 55%, transparent 70%); mask-image: radial-gradient(circle, #000 0, rgba(0,0,0,.35) 55%, transparent 70%); }
