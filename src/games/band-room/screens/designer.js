@@ -96,7 +96,13 @@ export function designerScreen(ctx, { ch = null, free = null, from = null }) {
       paint();
       const svg = preview.firstChild; if (svg) { svg.removeAttribute('width'); svg.style.height = '100%'; svg.style.width = '100%'; }
     },
-    enter() { build(); paint(); this.relayout(); const t = free ? 'Design the sleeve for your song.' : ctx.text('c5.e6'); line.textContent = ch === 5 && !free ? ctx.text('c5.e6') : t; ctx.say(ch === 5 && !free ? 'c5.e6' : 'press.1', {}, free || ch !== 5 ? { text: t } : {}); ctx.setPos({ screen: 'designer', ch: ch || 1 }); },
+    enter() {
+      build(); paint(); this.relayout();
+      const id = free ? 'dz.free' : ch === 5 ? 'c5.e6' : 'dz.album';
+      line.textContent = ctx.text(id); ctx.say(id);
+      // only the story's own sleeve step is a place to resume; the shelf, the Studio and the rest scene are visits
+      if (!free && from === 'story') ctx.setPos({ screen: 'designer', ch });
+    },
     destroy() { scene.destroy(); },
     state: () => ({ screen: 'designer', line: line.textContent }),
   };

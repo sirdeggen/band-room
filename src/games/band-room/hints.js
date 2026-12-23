@@ -92,7 +92,7 @@ function describe(q, op, s) {
       return { id: 'h2.layer', vars: { A: nameOf(op.who), n, places: n === 1 ? 'place' : 'places', dir: right <= N / 2 ? 'right' : 'left' } };
     }
     case 'card': return { id: 'h2.form', vars: { A: cardName(op.card, q), n: op.slot + 1 } };
-    default: return { id: 'h2.pitch', vars: { A: pitchName(op.p), n: (op.i ?? 0) + 1 } };
+    default: if (op.p == null) return { id: 'h2.rest', vars: { n: (op.i ?? 0) + 1 } }; return { id: 'h2.pitch', vars: { A: pitchName(op.p), n: (op.i ?? 0) + 1 } };
   }
 }
 const pitchName = (d) => ['C', 'D', 'E', 'G', 'A', 'C'][d] + (d === 5 ? ' high' : '');

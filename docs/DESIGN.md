@@ -101,7 +101,9 @@ Rules for every line: 12 words or fewer, one idea. Every line is shown as text a
 | fp.press | narrator | Press it as a record when you are happy. |
 | rest.text | narrator | You made this. Stay and look, or choose what is next. |
 | pause.1 | narrator | That was a lot of music. Rest your ears for a while? |
-| press.1 | narrator | The record is pressed. Pick its colours. |
+| press.1 | narrator | Pick the colours, then press it. |
+| dz.album | narrator | Design the sleeve for this album. |
+| dz.free | narrator | Design the sleeve for your song. |
 | press.2 | narrator | Pressed and put on the shelf. |
 | f.audrey | narrator | Marimba: wooden bars you hit with mallets. |
 | f.daddy | narrator | Upright bass: the biggest string player. Daddy plucks it. |
@@ -119,6 +121,7 @@ Rules for every line: 12 words or fewer, one idea. Every line is shown as text a
 | h1.rule | narrator | Look at the wish card that is still hollow. |
 | h2.layer | narrator | Try sliding {A} {n} {places} {dir}. |
 | h2.fill | narrator | Try a {tile} on beat {n}. |
+| h2.rest | narrator | Take the note out of slot {n}. It is a rest. |
 | h2.pitch | narrator | Try the note {A} in slot {n}. |
 | h2.form | narrator | Try the {A} card in place {n}. |
 | h3.show | narrator | Watch. I will place one piece. |

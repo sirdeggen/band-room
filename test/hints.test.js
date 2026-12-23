@@ -80,3 +80,11 @@ test('the finale tells her to use the other tab when this stage is met, and name
   assert.equal(h2.line.id, 'h2.form');
   assert.ok(!['verse', 'chorus', 'bridge'].includes(h2.line.vars.A), h2.line.vars.A);
 });
+
+test('a note in a rest slot is asked to come out, never named "undefined"', () => {
+  const p = PUZZLES.find((x) => x.id === 'c3p8');
+  const s = emptyState(p); s.answer = [...p.solution.answer]; s.answer[2] = 3;
+  const h = nextHint(p, s, 2);
+  assert.equal(h.line.id, 'h2.rest');
+  assert.equal(h.line.vars.n, 3);
+});
