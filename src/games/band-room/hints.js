@@ -18,6 +18,7 @@ function solutionsOf(p) {
   else if (p.kind === 'layer') list = solveAll(p).map((s) => ({ shifts: s }));
   else if (p.kind === 'form') list = solveAll(p).map((s) => ({ slots: s }));
   else if (p.kind === 'loop') list = solveAll(p).map((s) => ({ lane: s }));
+  else if (['callresp', 'chain', 'contour'].includes(p.kind)) list = [solutionState(p), ...solveAll(p, 3e4).map((s) => solutionState(p, s))];
   else list = [solutionState(p)];
   cache.set(p.id, list);
   return list;
@@ -38,21 +39,25 @@ function subSolutions(p, stage) {
 }
 
 function opsFor(q, state, sol) {
+  const ops = opsRaw(q, state, sol);
+  return ops.sort((a, b) => (a.replace ? 1 : 0) - (b.replace ? 1 : 0));
+}
+function opsRaw(q, state, sol) {
   const ops = [];
   switch (q.kind) {
     case 'fill': case 'dictate':
-      sol.tiles.forEach((t, b) => { if (t && state.tiles[b] !== t) ops.push({ type: 'tile', beat: b, tile: t, at: b }); });
+      sol.tiles.forEach((t, b) => { if (t && state.tiles[b] !== t) ops.push({ type: 'tile', beat: b, tile: t, at: b, replace: !!state.tiles[b] }); });
       break;
     case 'layer':
       for (const l of q.lanes) if (!l.fixed && state.shifts[l.who] !== sol.shifts[l.who]) ops.push({ type: 'shift', who: l.who, shift: sol.shifts[l.who], at: l.who });
       break;
     case 'callresp':
-      for (const part of ['call', 'answer']) sol[part].forEach((d, i) => { if (state[part][i] !== d) ops.push({ type: 'callresp', part, i, p: d, at: `${part}${i}` }); });
+      for (const part of ['call', 'answer']) sol[part].forEach((d, i) => { if (state[part][i] !== d) ops.push({ type: 'callresp', part, i, p: d, at: `${part}${i}`, replace: state[part][i] != null }); });
       break;
-    case 'chain': sol.bars.forEach((b, bar) => b.forEach((d, i) => { if (state.bars[bar][i] !== d) ops.push({ type: 'chain', bar, i, p: d, at: `bar${bar}-${i}` }); })); break;
-    case 'loop': sol.lane.forEach((d, i) => { if (state.lane[i] !== d) ops.push({ type: 'loop', i, p: d, at: i }); }); break;
-    case 'contour': sol.mel.forEach((d, i) => { if (state.mel[i] !== d) ops.push({ type: 'contour', i, p: d, at: i }); }); break;
-    case 'form': sol.slots.forEach((c, i) => { if (state.slots[i] !== c) ops.push({ type: 'card', slot: i, card: c, at: i }); }); break;
+    case 'chain': sol.bars.forEach((b, bar) => b.forEach((d, i) => { if (state.bars[bar][i] !== d) ops.push({ type: 'chain', bar, i, p: d, at: `bar${bar}-${i}`, replace: state.bars[bar][i] != null }); })); break;
+    case 'loop': sol.lane.forEach((d, i) => { if (state.lane[i] !== d) ops.push({ type: 'loop', i, p: d, at: i, replace: state.lane[i] != null }); }); break;
+    case 'contour': sol.mel.forEach((d, i) => { if (state.mel[i] !== d) ops.push({ type: 'contour', i, p: d, at: i, replace: state.mel[i] != null }); }); break;
+    case 'form': sol.slots.forEach((c, i) => { if (state.slots[i] !== c) ops.push({ type: 'card', slot: i, card: c, at: i, replace: state.slots[i] != null }); }); break;
     default: break;
   }
   return ops;
@@ -60,8 +65,8 @@ function opsFor(q, state, sol) {
 
 function score(q, state, sol) {
   const ops = opsFor(q, state, sol);
-  // fewer pieces to change first; among equals prefer the one that keeps what she placed
-  return ops.length;
+  // keep what she placed first (fewest replaced pieces), then fewest pieces to add
+  return ops.filter((o) => o.replace).length * 1000 + ops.length;
 }
 
 /** { ops, solved } for the nearest stored solution. Empty ops means the board already is one. */
@@ -82,14 +87,16 @@ function describe(q, op, s) {
     case 'shift': {
       const cur = s.shifts[op.who]; const N = q.cells;
       const right = ((op.shift - cur) % N + N) % N;
-      return { id: 'h2.layer', vars: { A: nameOf(op.who), dir: right <= N / 2 ? 'right' : 'left' } };
+      const step = q.lanes.find((l) => l.who === op.who)?.step || 1;
+      const n = Math.max(1, Math.round((right <= N / 2 ? right : N - right) / step));
+      return { id: 'h2.layer', vars: { A: nameOf(op.who), n, places: n === 1 ? 'place' : 'places', dir: right <= N / 2 ? 'right' : 'left' } };
     }
-    case 'card': return { id: 'h2.form', vars: { A: cardName(op.card), n: op.slot + 1 } };
+    case 'card': return { id: 'h2.form', vars: { A: cardName(op.card, q), n: op.slot + 1 } };
     default: return { id: 'h2.pitch', vars: { A: pitchName(op.p), n: (op.i ?? 0) + 1 } };
   }
 }
 const pitchName = (d) => ['C', 'D', 'E', 'G', 'A', 'C'][d] + (d === 5 ? ' high' : '');
-const cardName = (c) => ({ V: 'verse', C: 'chorus', B: 'bridge', A: 'Audrey', D: 'Daddy', E: 'Everybody' }[c] || c);
+const cardName = (c, q) => (q?.cards?.V ? { V: 'verse', C: 'chorus', B: 'bridge', A: "Audrey's tune", D: "Daddy's walk", E: 'Everybody' } : { A: "Audrey's tune", B: 'Duet', C: "Luke's break", D: "Daddy's walk", E: 'Everybody' })[c] || c;
 
 /**
  * What a press of the hint button does. `level` is 1, 2 or 3.
@@ -100,7 +107,7 @@ export function nextHint(p, state, level, stage = 1) {
   const s = part(p, stage).sub(state);
   const first = ops[0] || null;
   const clue = PUZZLE_BY_ID[p.id]?.clue;
-  if (!first) return { level, ops: 0, line: { id: 'h1.rule', vars: {} }, target: null, ghost: null, place: null, last: false };
+  if (!first) return { level, ops: 0, line: { id: p.kind === 'concert' ? 'h1.done' : 'h1.rule', vars: {} }, target: null, ghost: null, place: null, last: false };
   if (level <= 1) {
     let line; let target = { at: first.at, type: first.type };
     if (q.kind === 'layer') {

@@ -12,10 +12,10 @@ export function concertView(env) {
   let board; let tray; let geom; let geomT; let dnd; let last = null; let stage = 1;
   const cur = () => (stage === 1 ? lv : fv);
   return {
-    mount(b, t, g, gt, d) { board = b; tray = t; geom = g; geomT = gt; dnd = d; lv.mount(b, t, g, gt, d); fv.mount(b, t, g, gt, d); },
+    mount(b, t, g, gt, d) { lv.setActive(stage === 1); board = b; tray = t; geom = g; geomT = gt; dnd = d; lv.mount(b, t, g, gt, d); fv.mount(b, t, g, gt, d); },
     resize(g, gt) { geom = g; geomT = gt; lv.resize(g, gt); fv.resize(g, gt); if (last) cur().render(last); },
-    setStage(s) { stage = s; },
-    render(state) { last = state; stage = state.stage; cur().render(state); },
+    setStage(s) { stage = s; lv.setActive(s === 1); },
+    render(state) { last = state; stage = state.stage; lv.setActive(stage === 1); cur().render(state); },
     drop: (...a) => cur().drop(...a),
     sound: (...a) => cur().sound(...a),
     locate: (...a) => cur().locate(...a),

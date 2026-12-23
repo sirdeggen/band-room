@@ -115,8 +115,9 @@ Rules for every line: 12 words or fewer, one idea. Every line is shown as text a
 |---|---|---|
 | h1.clash | narrator | Look at the tangle on beat {n}. |
 | h1.gap | narrator | Look at the empty place on beat {n}. |
+| h1.done | narrator | This part is done. Try the other tab. |
 | h1.rule | narrator | Look at the wish card that is still hollow. |
-| h2.layer | narrator | Try sliding {A} one place {dir}. |
+| h2.layer | narrator | Try sliding {A} {n} {places} {dir}. |
 | h2.fill | narrator | Try a {tile} on beat {n}. |
 | h2.pitch | narrator | Try the note {A} in slot {n}. |
 | h2.form | narrator | Try the {A} card in place {n}. |

@@ -10,7 +10,7 @@ const SCRIBBLE = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 18C2 8
 export function layerView(env, q, access) {
   // q is the layer part ({ cells, lanes, rules }); access: { get(state) -> shifts, set(state, shifts) -> state }
   const N = q.cells; const lanes = q.lanes;
-  let board; let tray; let geom = { w: 800, h: 330 }; let last = null; let dnd = null; let selected = null; let preview = null;
+  let active = true; let board; let tray; let geom = { w: 800, h: 330 }; let last = null; let dnd = null; let selected = null; let preview = null;
   let cw = 90; let laneH = 64; let x0 = 100; let y0 = 40;
   const star = new Set((q.rules.find((r) => r.r === 'tutti') || { cells: [] }).cells);
   const free = new Set((q.rules.find((r) => r.r === 'keepFree') || { cells: [] }).cells);
@@ -86,6 +86,7 @@ export function layerView(env, q, access) {
   function attach() {
     let st = null;
     board.addEventListener('pointerdown', (e) => {
+      if (!active || st) return; // another stage owns the board, or a finger is already sliding
       const r = board.getBoundingClientRect();
       const l = laneAt(e.clientY); if (!l || e.clientX - r.left < x0 - 70) return;
       if (e.target.closest('button')) return;
@@ -95,7 +96,7 @@ export function layerView(env, q, access) {
       e.stopPropagation();
     });
     board.addEventListener('pointermove', (e) => {
-      if (!st || e.pointerId !== st.id) return;
+      if (!active || !st || e.pointerId !== st.id) return;
       const dx = e.clientX - st.x;
       if (!st.moved && Math.abs(dx) < 8) return;
       if (!st.moved) { st.moved = true; env.sfx.tick?.(); selected = null; }
@@ -105,7 +106,7 @@ export function layerView(env, q, access) {
       if (!preview || preview[st.who] !== s) { preview = { [st.who]: s }; render(last); }
     });
     const end = (e) => {
-      if (!st || e.pointerId !== st.id) return;
+      if (!active || !st || e.pointerId !== st.id) return;
       const s = st; st = null;
       try { board.releasePointerCapture(e.pointerId); } catch { /* ok */ }
       if (s.moved) {
@@ -126,7 +127,7 @@ export function layerView(env, q, access) {
       selected = s.who; env.sfx.tick?.(); render(last);
     };
     board.addEventListener('pointerup', end);
-    board.addEventListener('pointercancel', () => { st = null; preview = null; if (last) render(last); });
+    board.addEventListener('pointercancel', (e) => { if (!active || (st && e.pointerId !== st.id)) return; st = null; preview = null; if (last) render(last); });
   }
 
   return {
@@ -147,6 +148,7 @@ export function layerView(env, q, access) {
     playAt(cell) { const c = cell % N; board.querySelectorAll('[data-hit]').forEach((e) => e.classList.toggle('now', +e.dataset.c0 === Math.floor(c))); const ph = board.querySelector('.playhead'); if (ph) { ph.hidden = false; ph.style.left = px(x0 + (cell % N) * cw); } lanes.forEach((l) => { const b = board.querySelector(`.lane-bust[data-who="${l.who}"]`); if (b) b.classList.toggle('now', (hitsNow(l, cell % N))); }); },
     clearPlay() { board.querySelectorAll('.now').forEach((e) => e.classList.remove('now')); const ph = board.querySelector('.playhead'); if (ph) ph.hidden = true; },
     deselect() { selected = null; },
+    setActive(on) { active = on; if (!on) { selected = null; preview = null; } },
     barFull() { return false; },
   };
   function hitsNow(l, c) { const s = shiftsOf(last)[l.who] ?? 0; return l.stamp.some((x) => (x + (l.fixed ? 0 : s)) % N === Math.floor(c)); }

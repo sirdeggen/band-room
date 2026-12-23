@@ -241,20 +241,23 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     const h = nextHint(p, state, hintLevel, stage);
     clearHintOverlay();
     const text = ctx.text(h.line.id, h.line.vars);
-    const spoken = hintLevel === 1 && h.clue ? `${h.clue} ${text}` : text;
+    const spoken = hintLevel === 1 && h.clue && h.line.id === 'h1.rule' ? `${h.clue} ${text}` : text;
     ctx.say(h.line.id, h.line.vars, { text: spoken });
     setLine(spoken); lateAsk = false;
-    if (hintLevel === 1) {
+    if (h.ops === 0 && h.line.id === 'h1.done') {
+      const other = tabs.querySelector(`[data-id="stage${stage === 1 ? 2 : 1}"]`);
+      if (other) spotlight(other);
+    } else if (hintLevel === 1) {
       const t = h.target && kv.target?.(h.target);
       if (t) spotlight(t);
       else spotlightRule();
-    } else if (hintLevel === 2 || h.last) {
+    } else if ((hintLevel === 2 || h.last) && h.ghost) {
       const op = h.ghost; const loc = kv.locate(op, state);
       if (loc?.openBar != null && state.open !== loc.openBar) { state = { ...state, open: loc.openBar }; kv.render(state); }
       const loc2 = kv.locate(op, state);
       if (loc2?.from && loc2?.to) ghost(loc2.from, loc2.to);
       point(op);
-    } else if (h.place) {
+    } else if (h.place && h.op) {
       const op = h.op; const loc = kv.locate(op, state);
       if (op.type !== 'shift' && loc?.openBar != null && state.open !== loc.openBar) { state = { ...state, open: loc.openBar }; }
       commit(h.place, { player: false, snd: null });
