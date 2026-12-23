@@ -1,4 +1,4 @@
-import { viewOf } from './layout.js';
+import { stageScale, viewOf } from './layout.js';
 import { createSpeech } from './speech.js';
 import { LINES } from './lines.js';
 import { createSaver, canContinue, loadSession } from './save.js';
@@ -23,9 +23,6 @@ function readInsets() {
   return out;
 }
 
-/** On a phone the whole stage is drawn at a larger logical size and scaled down, so the layout stays composed. */
-const PHONE_SHORT = 440; // 72 px controls stay 64 px or more on the glass at 390 wide
-
 export function createApp(host, api) {
   const stage = document.createElement('div');
   stage.className = 'stage';
@@ -42,8 +39,7 @@ export function createApp(host, api) {
   const insetsCache = { v: null };
   let scale = 1;
   const applyScale = () => {
-    const short = Math.min(host.clientWidth || innerWidth, host.clientHeight || innerHeight);
-    scale = short < PHONE_SHORT ? short / PHONE_SHORT : 1;
+    scale = stageScale(host.clientWidth || innerWidth, host.clientHeight || innerHeight);
     if (scale < 1) Object.assign(stage.style, { width: `${(host.clientWidth || innerWidth) / scale}px`, height: `${(host.clientHeight || innerHeight) / scale}px`, transform: `scale(${scale})`, right: 'auto', bottom: 'auto' });
     else Object.assign(stage.style, { width: '', height: '', transform: '', right: '0', bottom: '0' });
   };

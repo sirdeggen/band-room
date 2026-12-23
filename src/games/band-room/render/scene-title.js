@@ -43,25 +43,25 @@ export function title(pr, portrait) {
   const v = pr.view;
   if (!portrait) {
     // blocks
-    pr.magenta.fill(rectPts(560, 400, 460, 360), { amp: 1 });
-    pr.teal.fill(rectPts(v.x0 - 20, v.y0 - 20, 350 - v.x0 + 20, 800 + 40 - v.y0), { amp: 0.8 });
+    pr.magenta.fill(rectPts(560, 400, Math.max(460, v.x1 + 24 - 560), Math.max(360, v.y1 + 24 - 400)), { amp: 1 });
+    pr.teal.fill(rectPts(v.x0 - 20, v.y0 - 20, 350 - v.x0 + 20, Math.max(840, v.y1 + 24) - v.y0 + 20), { amp: 0.8 });
     pr.teal.fill(rectPts(v.x0 - 20, v.y0 - 20, 690 - v.x0 + 20, 290 - v.y0 + 20), { amp: 0.8 });
     // halftone fade of the top band into the paper
     pr.teal.dots(rectPts(690, v.y0, 120, 290 - v.y0), { pitch: 8, cov: (x) => 1 - (x - 690) / 120 });
     vinyl(pr, 640, 365, 300);
     // light cone from the top right
-    const cone = [[1010, -20], [1010, 90], [470, 640], [820, 640]];
+    const cone = [[Math.max(1010, v.x1 + 10), v.y0 - 20], [Math.max(1010, v.x1 + 10), 90], [470, 640], [820, 640]];
     pr.mustard.dots(cone, { pitch: 8, cov: (x, y) => 0.5 * Math.max(0, 1 - Math.hypot(x - 1000, y) / 780) * (y > 460 ? 0.5 : 1) });
     // graphic sounds across the sky
     pr.ink.fill(rectPts(v.x0 - 10, 645, 6, 6), { amp: 0 });
     // a record sleeve edge shadow: ink parallelogram under the disc, away from the light
     pr.ink.dots(shear(rectPts(350, 640, 560, 26), -1.2, 640), { pitch: 6, cov: () => 0.3 });
   } else {
-    pr.magenta.fill(rectPts(200, 640, 600, 400), { amp: 1 });
-    pr.teal.fill(rectPts(v.x0 - 20, v.y0 - 20, 800 - v.x0, 500 - v.y0 + 20), { amp: 0.8 });
-    pr.teal.dots(rectPts(v.x0 - 20, 500, 800 - v.x0, 70), { pitch: 8, cov: (x, y) => 1 - (y - 500) / 70 });
+    pr.magenta.fill(rectPts(200, 640, Math.max(600, v.x1 + 24 - 200), Math.max(400, v.y1 + 24 - 640)), { amp: 1 });
+    pr.teal.fill(rectPts(v.x0 - 20, v.y0 - 20, Math.max(800, v.x1 + 24) - v.x0, 500 - v.y0 + 20), { amp: 0.8 });
+    pr.teal.dots(rectPts(v.x0 - 20, 500, Math.max(800, v.x1 + 24) - v.x0, 70), { pitch: 8, cov: (x, y) => 1 - (y - 500) / 70 });
     vinyl(pr, 440, 575, 330);
-    const cone = [[800, -20], [800, 80], [200, 700], [600, 760]];
+    const cone = [[Math.max(800, v.x1 + 10), v.y0 - 20], [Math.max(800, v.x1 + 10), 80], [200, 700], [600, 760]];
     pr.mustard.dots(cone, { pitch: 8, cov: (x, y) => 0.5 * Math.max(0, 1 - Math.hypot(x - 760, y) / 900) * (y > 560 ? 0.4 : 1) });
   }
 }

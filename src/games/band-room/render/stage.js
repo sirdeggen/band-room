@@ -14,13 +14,13 @@ export function mountScene(host, id, getView) {
   const paint = () => {
     if (dead) return;
     const v = getView();
-    const key = `${v.w}x${v.h}`;
+    const key = `${v.w}x${v.h}${v.frame}${v.insets?.left || 0}`;
     if (key === last) return;
     last = key;
     const draw = SCENES[id];
     if (!draw) return;
     const t0 = performance.now();
-    const pr = press(`${id}${v.portrait ? 'p' : 'l'}`, v.w, v.h, v.design);
+    const pr = press(`${id}${v.portrait ? 'p' : 'l'}`, v.w, v.h, v.design, v.frame, v.insets?.left || 0);
     try { draw(pr, v.portrait, v); } catch (e) { console.error(e); }
     pr.compose(canvas);
     canvas.style.width = `${v.w}px`; canvas.style.height = `${v.h}px`;

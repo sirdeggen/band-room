@@ -1,4 +1,4 @@
-import { coverScale } from '../layout.js';
+import { cover } from '../layout.js';
 
 /**
  * The printing press. A scene is drawn in four plates (teal, mustard, magenta, black key), each
@@ -203,11 +203,10 @@ export function pixelScale(w, h, dprIn = globalThis.devicePixelRatio || 1) {
  * Start a press for a w x h screen. `design` is the design space ({w,h}) that is scaled to cover
  * the screen. Returns the four plates and `compose(target)` which prints them onto a visible canvas.
  */
-export function press(seed, w, h, design) {
+export function press(seed, w, h, design, mode = 'cover', inset = 0) {
   const dpr = pixelScale(w, h);
   const cw = Math.round(w * dpr); const ch = Math.round(h * dpr);
-  const s = coverScale(design, w, h);
-  const ox = (w - design.w * s) / 2; const oy = (h - design.h * s) / 2;
+  const { s, ox, oy } = cover(design, w, h, mode, inset);
   const rand = rng(seed);
   const table = noiseTable(rand);
   const plates = {};

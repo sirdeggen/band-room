@@ -8,6 +8,15 @@ export const IPAD_VIEWS = [[1024, 768], [768, 1024], [1366, 1024], [1024, 1366],
 export const EXTRA_VIEWS = [[390, 844], [844, 390]];
 
 export const MIN_TARGET = 64;
+/** The ten window shapes every screen must work on (docs/BIBLE.md, "Every window shape"). */
+export const SHAPES = [[1024, 768], [768, 1024], [1180, 820], [1440, 900], [1920, 1080], [2560, 1080], [600, 1400], [390, 844], [844, 390], [667, 375]];
+/** On a phone the stage is drawn at a larger logical size and scaled down, so the layout stays composed: 440 px on the short side. */
+export const PHONE_SHORT = 440;
+export const stageScale = (w, h) => { const short = Math.min(w, h); return short < PHONE_SHORT ? short / PHONE_SHORT : 1; };
+/** The smallest a control may be on the glass: 60 px, or 56 on a phone on its side (the short side is then under 400). */
+export const glassMin = (w, h) => (w > h && h < 400 ? 56 : 60);
+/** A window as the page sees it after the stage scale: the logical view the layouts are given. */
+export const logicalView = (w, h, insets = { top: 0, right: 0, bottom: 0, left: 0 }) => { const k = stageScale(w, h); return viewOf(w / k, h / k, { top: insets.top / k, right: insets.right / k, bottom: insets.bottom / k, left: insets.left / k }); };
 export const GAP = 12;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -23,22 +32,46 @@ export function unit(w, h) {
 export function viewOf(w, h, insets = NO_INSETS) {
   const portrait = h > w;
   const u = unit(w, h);
-  return { w, h, portrait, u, insets, design: portrait ? { w: 750, h: 1000 } : { w: 1000, h: 750 }, phone: Math.min(w, h) < 600 };
+  return { w, h, portrait, u, insets, design: portrait ? { w: 750, h: 1000 } : { w: 1000, h: 750 }, phone: Math.min(w, h) < 600, compact: !portrait && h < 520, frame: 'cover' };
 }
 
-/** The cover mapping from a scene's design space to the screen. */
-export function coverScale(design, w, h) {
+/**
+ * How a scene's design space sits on the screen. Most scenes cover the screen (the picture is cropped a little on a
+ * window of another shape). The title is framed instead: its name and its five friends are tappable and must stay
+ * whole, so a wide window shows the whole height and the scenery runs on at the sides, and a tall one shows the whole
+ * width. A phone on its side shows the top of the picture (the floor is where the buttons stand).
+ */
+export function coverScale(design, w, h, mode = 'cover', inset = 0) {
+  if (mode === 'title') return titleFrame(design, w, h, inset).s;
   // very tall screens (a phone) fit the width instead of cropping the sides off the lettering
   // (a phone takes a middle way: wide enough to keep the lettering, tall enough to fill most of the screen)
   return h / w > 1.45 ? Math.max(w / design.w, 0.72 * h / design.h) : Math.max(w / design.w, h / design.h);
 }
-export function cover(design, w, h) {
+/** The title's own frame: { s, ox, oy } of the design space on a w x h window. */
+export function titleFrame(design, w, h, inset = 0) {
+  const portrait = design.h > design.w;
+  if (!portrait) {
+    if (h < 520) { // a phone on its side: the name stands at the left, the band to its right, the buttons along the bottom
+      const s = h / (design.h * 0.95);
+      return { s, ox: 96 + inset - 116 * s, oy: 0 }; // the name stands clear of the Home button
+    }
+    const s = h / design.h;
+    return { s, ox: (w - design.w * s) / 2, oy: 0 };
+  }
+  if (h / w > 1.45) { const s = w / design.w; return { s, ox: 0, oy: (h - design.h * s) * 0.5 }; }
+  const s = Math.max(w / design.w, h / design.h);
+  return { s, ox: (w - design.w * s) / 2, oy: (h - design.h * s) / 2 };
+}
+export function cover(design, w, h, mode = 'cover', inset = 0) {
+  if (mode === 'title') return titleFrame(design, w, h, inset);
   const s = coverScale(design, w, h);
   return { s, ox: (w - design.w * s) / 2, oy: (h - design.h * s) / 2 };
 }
+/** The frame of a view: its own `frame` mode, 'cover' unless a screen says otherwise. */
+export const frameOf = (view) => cover(view.design, view.w, view.h, view.frame, view.insets?.left || 0);
 /** A design-space box as css pixels. */
 export function place(view, box) {
-  const c = cover(view.design, view.w, view.h);
+  const c = frameOf(view);
   return { x: c.ox + box.x * c.s, y: c.oy + box.y * c.s, w: box.w * c.s, h: box.h * c.s, s: c.s };
 }
 
@@ -62,7 +95,8 @@ export function titleLayout(view, { hasSave }) {
   const y = ch.bottom - 84 - Math.round(2 * u);
   let buttons;
   if (!view.portrait) {
-    const w1 = 300; const w2 = hasSave ? 200 : 0; const w3 = 150; const w4 = 150;
+    // a phone on its side is 783 to 952 wide in the scaled stage: the same four buttons, a little narrower
+    const w1 = view.compact ? 236 : 300; const w2 = hasSave ? (view.compact ? 168 : 200) : 0; const w3 = view.compact ? 132 : 150; const w4 = w3;
     const total = w1 + (hasSave ? w2 + GAP : 0) + GAP + w3 + GAP + w4;
     let x = Math.max(ch.left, (view.w - total) / 2);
     buttons = { primary: rect(x, y, w1, 84) }; x += w1 + GAP;

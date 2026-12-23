@@ -1,4 +1,4 @@
-import { cover } from '../layout.js';
+import { frameOf } from '../layout.js';
 import { rng } from './plates.js';
 
 /**
@@ -25,7 +25,7 @@ export function mountFx(host, room, getView, { calm = false } = {}) {
     view = getView(); W = Math.round(view.w); H = Math.round(view.h);
     canvas.width = W; canvas.height = H; canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
     c2 = canvas.getContext('2d');
-    const cv = cover(view.design, view.w, view.h);
+    const cv = frameOf(view);
     const wins = (WINDOWS[room]?.[view.portrait ? 'port' : 'land'] || []).map(([x, y, w, h]) => ({ x: cv.ox + x * cv.s, y: cv.oy + y * cv.s, w: w * cv.s, h: h * cv.s }));
     parts = [];
     if (room === 'ch1') for (let i = 0; i < 60; i += 1) parts.push({ x: rand() * W, y: rand() * H, r: 1 + rand() * 1.8, v: 3 + rand() * 6, p: rand() * 6.28, kind: 'dust' });

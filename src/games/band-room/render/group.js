@@ -1,4 +1,4 @@
-import { cover } from '../layout.js';
+import { frameOf } from '../layout.js';
 import { figureSvg } from './cast-art.js';
 
 /**
@@ -43,7 +43,7 @@ export function stagingFor(ch, portrait, who) {
 
 /** CSS box for a figure whose head centre sits at `head` (design units) on this view. */
 export function figureBox(view, head) {
-  const c = cover(view.design, view.w, view.h);
+  const c = frameOf(view);
   const k = head.k * c.s;
   return { left: c.ox + head.x * c.s - (120 + 34) * k, top: c.oy + head.y * c.s - (100 + 20) * k, width: 308 * k, height: 356 * k };
 }
