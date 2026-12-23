@@ -430,8 +430,8 @@ const CARD_TEXT = {
   c2p6: ['No tangles'],
   c2p7: ['No tangles', 'All meet on the star'],
   c3p8: ['Same rhythm as Mia', 'End on C', 'Change two notes'],
-  c3p9: ['Question climbs', 'Question stops before home', 'Answer falls', 'Answer ends on C', 'Same rhythm both', 'Three notes or more'],
-  c3p10: ['Turns start where last ended', 'Three notes in each turn', 'No note twice running', 'No two turns the same', 'Turn three falls', 'End on C'],
+  c3p9: ['Question ends higher', 'Question stops before home', 'Answer ends lower', 'Answer ends on C', 'Same rhythm both', 'Three notes or more'],
+  c3p10: ['Turns start where last ended', 'Three notes in each turn', 'No note twice running', 'No two turns the same', 'Turn three ends lower', 'End on C'],
   c4p11: ['Every carriage the same'],
   c4p12: ['Every carriage the same'],
   c4p13: ['Follow the shape', 'Highest is note four', 'Never the tram\'s note', 'End on C'],
@@ -451,7 +451,9 @@ function cardStatesRaw(p, s, stage) {
       if (p.kind === 'dictate') return [checkDictate(p, stateSolution(p, s) || ['x'].slice(1)).length === 0 && stateSolution(p, s) !== null];
       const { cover } = coverage(p, s.tiles, false); const st = placedTiles(s.tiles); const seq = st.map(([, t]) => t);
       const full = cover.every((x) => x !== null);
-      return [full, ...p.rules.map((r) => fillRule(p, r, st, seq).length === 0)];
+      // a rule with nothing to look at is not "met": the card fills only once the board has something it speaks about
+      const started = (r) => ({ taaOnStrong: seq.includes('taa'), noAdjacent: seq.filter((t) => t === r.tile).length >= 2, echo: st.some(([b]) => b < 4) && st.some(([b]) => b >= 4), notEcho: st.some(([b]) => b < 4) && st.some(([b]) => b >= 4) }[r.r] ?? st.length > 0);
+      return [full, ...p.rules.map((r) => started(r) && fillRule(p, r, st, seq).length === 0)];
     }
     case 'layer': return layerCards(p, s.shifts);
     case 'callresp': {

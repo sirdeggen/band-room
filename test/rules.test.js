@@ -110,3 +110,19 @@ test('normalise drops what does not belong and keeps what does', () => {
   assert.deepEqual(normalise(c, { call: [0, 0, 0, 0], answer: [9, 1, 'a', 2] }).call, [2, 3, null, 4], 'the call is given');
   assert.deepEqual(stateSolution(P('c1p1'), emptyState(P('c1p1'))), null);
 });
+
+test('on an empty board no wish card is filled, and on the stored solution every card is', async () => {
+  const { PUZZLES } = await import('../src/games/band-room/puzzles.js');
+  const { emptyState, solutionState, cardStates } = await import('../src/games/band-room/rules.js');
+  for (const p of PUZZLES) {
+    const stages = p.kind === 'concert' ? [1, 2] : [1];
+    for (const stage of stages) {
+      const empty = cardStates(p, emptyState(p), stage);
+      if (p.kind === 'layer' || (p.kind === 'concert' && stage === 1) || p.kind === 'loop') continue; // layers start in a muddle on purpose; a loop's card is its own check
+      assert.ok(empty.every((m) => !m), `${p.id} stage ${stage}: an empty board shows a met card ${JSON.stringify(empty)}`);
+    }
+    const sol = cardStates(p, solutionState(p), p.kind === 'concert' ? 2 : 1);
+    const done = p.kind === 'concert' ? [...sol, ...cardStates(p, solutionState(p), 1)] : sol;
+    assert.ok(done.every(Boolean), `${p.id}: the stored solution leaves a hollow card ${JSON.stringify(done)}`);
+  }
+});

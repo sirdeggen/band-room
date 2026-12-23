@@ -415,8 +415,8 @@ Chapter close: the four bars are pressed as four singles and played together as 
 **Chapter 3, turns and pitch.** The marimba tiles appear. The lane instrument of the call is Mia's flute; answers are marimba unless said.
 
 8. **Mia Asks** (d5). Call `E G (rest) A`, fixed. Answer slots empty. Cards: "Same rhythm as Mia", "End on C", "Change two notes". 70 solutions. New: **call and response**.
-9. **Question and Answer** (d6). She builds both. Cards: "Question climbs", "Question stops before home" (does not end on C), "Answer falls", "Answer ends on C", "Same rhythm both", "Three notes or more" (both). 72,000 solutions. New: **home**; a question leaves home, an answer returns.
-10. **Pass It On** (d7). Four bars of four slots, one per friend (Daddy bass, Mia flute, Mommy cello, Audrey marimba). Daddy's bar is given: E (rest) G A. Cards: "Each turn starts where the last stopped", "Three notes or more in each turn", "No note twice running", "No two turns the same", "Turn three falls", "End on C". New: **turns**; the ribbons between bars show the hand-over. The spotlight moves from bar to bar on Play. Non-obvious: bar 3 must fall and its first note is already fixed by bar 2, so bar 2's last note limits what bar 3 can do.
+9. **Question and Answer** (d6). She builds both. Cards: "Question ends higher", "Question stops before home" (does not end on C), "Answer ends lower", "Answer ends on C", "Same rhythm both", "Three notes or more" (both). 72,000 solutions. New: **home**; a question leaves home, an answer returns.
+10. **Pass It On** (d7). Four bars of four slots, one per friend (Daddy bass, Mia flute, Mommy cello, Audrey marimba). Daddy's bar is given: E (rest) G A. Cards: "Each turn starts where the last stopped", "Three notes or more in each turn", "No note twice running", "No two turns the same", "Turn three ends lower", "End on C". New: **turns**; the ribbons between bars show the hand-over. The spotlight moves from bar to bar on Play. Non-obvious: bar 3 must fall and its first note is already fixed by bar 2, so bar 2's last note limits what bar 3 can do.
 
 **Chapter 4, patterns.**
 

@@ -61,13 +61,13 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   const speaker = roundButton({ icon: 'speaker', label: 'Hear', size: 64, aria: 'Hear it again', id: 'speaker', cls: 'speak-btn' }, () => ctx.speak(ctx.line.text));
   instr.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) { e.preventDefault(); ctx.speak(ctx.line.text); } });
   const cardsEl = el('div', 'cards');
-  const boardPanel = el('div', 'board-panel'); const boardEl = el('div', 'board'); boardPanel.append(el('i', 'under'), boardEl);
+  const boardPanel = el('div', 'board-panel'); const boardEl = el('div', 'board'); boardPanel.append(el('i', 'misprint'), boardEl);
   // the band waits behind the crate: whoever's part is being placed leans in, the rest rest their instruments
   const band = el('div', 'band-strip'); const bandFigs = {};
   ['luke', 'mia', 'mommy', 'daddy'].forEach((w, i) => { const f = figureEl(w, w === p.who ? 'playing' : 'idle', { title: '', cls: 'band-fig' }); f.style.zIndex = String(i); bandFigs[w] = f; band.append(f); });
   const tabs = el('div', 'stage-tabs');
   const trayPanel = el('div', 'tray-panel'); trayPanel.setAttribute('data-tray', 'area'); const trayEl = el('div', 'tray');
-  trayPanel.append(el('i', 'under'), el('i', 'rim'), trayEl);
+  trayPanel.append(el('i', 'misprint'), el('i', 'rim'), trayEl);
   const audrey = figureEl('audrey', 'idle', { title: 'Audrey', cls: 'aud-bust' });
   audrey.addEventListener('pointerdown', () => ctx.speak(ctx.line.text));
   audrey.style.pointerEvents = 'auto';
@@ -107,7 +107,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   /** One row if the words fit; otherwise two rows of equal cards, so the cards never need a third. */
   function cardRowsFor(width) {
     const t = cardTexts();
-    const w = t.reduce((a, x) => a + Math.min(250, x.length * 9.6 + 64) + 8, 0);
+    const w = t.reduce((a, x) => a + Math.min(300, x.length * 9.6 + 64) + 8, 0);
     if (w <= width) { cardW = null; return 1; }
     const k = Math.ceil(t.length / 2);
     cardW = Math.floor((width - 8 * (k - 1)) / k);

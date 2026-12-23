@@ -29,7 +29,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
   const sound = roundButton({ icon: ctx.session.settings.sound ? 'sound' : 'soundOff', label: 'Sound', aria: 'Sound', id: 'sound', cls: 'sound-btn' }, () => { ctx.session.settings.sound = !ctx.session.settings.sound; ctx.save(); sound.querySelector('.rbtn-ico').innerHTML = ICONS[ctx.session.settings.sound ? 'sound' : 'soundOff']('#FFF6DC'); });
   const shelf = roundButton({ icon: 'shelf', label: 'Shelf', aria: 'Shelf', id: 'shelf', cls: 'shelf-btn' }, () => ctx.go('shelf'));
   const line = el('div', 'press-line pn'); line.setAttribute('aria-live', 'polite');
-  const boardPanel = el('div', 'board-panel studio-board'); const boardEl = el('div', 'board'); boardPanel.append(el('i', 'under'), boardEl);
+  const boardPanel = el('div', 'board-panel studio-board'); const boardEl = el('div', 'board'); boardPanel.append(el('i', 'misprint'), boardEl);
   const trayPanel = el('div', 'tray-panel'); trayPanel.setAttribute('data-tray', 'area'); const trayEl = el('div', 'tray studio-tray'); trayPanel.append(el('i', 'rim'), trayEl);
   const bPlay = button({ label: 'Play', icon: 'play', ink: 'magenta', w: 84, h: 84, id: 'play', aria: 'Play' }, () => togglePlay());
   const bUndo = button({ label: 'Undo', icon: 'undo', ink: 'teal', w: 72, h: 72, id: 'undo', aria: 'Undo', repeat: true, cls: 'small' }, () => doUndo());
@@ -168,14 +168,14 @@ export function studioScreen(ctx, { replace = null } = {}) {
   }
   function useTune(t) {
     const d = copy(draft); const tr = trackOf(d, 'audrey'); clearRange(tr, 0, 16);
-    t.notes.forEach((p, i) => tr.ev.push({ c: 2 * i, len: 2, p }));
+    t.notes.forEach((p, i) => { if (p != null) tr.ev.push({ c: 2 * i, len: 2, p }); });
     commit(d, { inst: 'marimba', degree: t.notes[0] });
   }
   function askLane(who) {
     if (who === 'audrey') return;
     const d = copy(draft); const t = trackOf(d, who);
     if (t.ev.length) { t.ev = []; commit(d); return; }
-    const mel = (d.tracks.find((x) => x.who === 'audrey')?.ev) || TUNES[0].notes.map((p, i) => ({ c: 2 * i, len: 2, p }));
+    const mel = (d.tracks.find((x) => x.who === 'audrey')?.ev) || TUNES[0].notes.map((p, i) => ({ c: 2 * i, len: 2, p })).filter((e) => e.p != null);
     t.ev = askFriend(who, mel, BEATS * 2);
     commit(d, who === 'luke' ? null : { inst: FRIEND_BY_ID[who].inst, degree: t.ev[0]?.p ?? 0 });
     if (who === 'luke') sfx.drum(true);

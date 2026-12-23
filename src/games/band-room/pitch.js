@@ -76,10 +76,10 @@ export function barRoot(degrees) {
   return Math.min(...notes) >= 3 ? 3 : 0;
 }
 
-/** Public-domain tunes (all traditional), eight crotchets each. */
+/** Public-domain tunes (all traditional), eight crotchets each; null is the rest in Hot Cross Buns. */
 export const TUNES = [
   { id: 'star', picture: 'star', name: 'Twinkle', notes: [0, 0, 3, 3, 4, 4, 3, 3] },
   { id: 'lamb', picture: 'lamb', name: 'Mary', notes: [2, 1, 0, 1, 2, 2, 2, 2] },
-  { id: 'buns', picture: 'bun', name: 'Buns', notes: [2, 1, 0, 0, 2, 1, 0, 0] },
+  { id: 'buns', picture: 'bun', name: 'Buns', notes: [2, 1, 0, null, 2, 1, 0, null] },
   { id: 'bell', picture: 'bell', name: 'Sleeping', notes: [0, 1, 2, 0, 0, 1, 2, 0] },
 ];

@@ -116,8 +116,12 @@ export function pitchView(env) {
       const g = gs[0]; const n = p.under.length;
       const shape = p.rules.find((r) => r.r === 'shape')?.moves || '';
       const colW = Math.min(100, Math.floor((geom.w - 30) / n)); const x0 = (geom.w - n * colW) / 2;
-      const arrowsH = 34; const underH = 42; const colH = Math.min(230, geom.h - arrowsH - underH - 20);
-      for (let i = 0; i < shape.length; i += 1) { const a = el('span', 'arrow', arrowSvg(shape[i])); box(a, x0 + (i + 1) * colW - 17, 4, 34, 28); board.append(a); }
+      const arrowsH = 40; const underH = 70; const colH = Math.min(230, geom.h - arrowsH - underH - 20);
+      for (let i = 0; i < shape.length; i += 1) {
+        // each arrow sits on a bracket that joins the two columns it speaks about
+        const br = el('i', 'arrow-brk', `<svg viewBox="0 0 ${colW} 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11V3H${colW - 2}V11" fill="none" stroke="#17120F" stroke-width="3" stroke-linejoin="round"/></svg>`); box(br, x0 + i * colW + colW / 2, 30, colW, 12); board.append(br);
+        const a = el('span', 'arrow', arrowSvg(shape[i])); box(a, x0 + (i + 1) * colW - 17, 2, 34, 28); board.append(a);
+      }
       const pts = [];
       for (let i = 0; i < n; i += 1) pts.push(column(g.cells, g, i, x0 + i * colW, arrowsH + 6, colW - 4, colH, slotsEls));
       skyline(pts);
@@ -125,7 +129,7 @@ export function pitchView(env) {
         const u = pitchTile('mommy', d, { w: Math.min(colW - 14, 54), h: 24 }); u.classList.add('under'); box(u, x0 + i * colW + (colW - Math.min(colW - 14, 54)) / 2 - 2, arrowsH + colH + 14, Math.min(colW - 14, 54), 24); board.append(u);
         if (g.cells[i] != null && ((g.cells[i] === 5 ? 0 : g.cells[i]) === (d === 5 ? 0 : d))) { const k = el('i', 'same-knot'); box(k, x0 + i * colW + colW / 2 - 10, arrowsH + colH - 4, 20, 20); k.innerHTML = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 18C2 8 14 4 14 12S6 22 10 24 24 18 22 8 12 14 16 22" fill="none" stroke="#17120F" stroke-width="3" stroke-linecap="round"/></svg>'; board.append(k); }
       });
-      const lab = el('div', 'under-label', 'Tram'); box(lab, 4, arrowsH + colH + 12, 60, 24); board.append(lab);
+      const lab = el('div', 'under-label', 'The tram plays'); box(lab, x0, arrowsH + colH + 14 + 28, 200, 22); board.append(lab);
       slotsEls.forEach((s) => { s.given = s.el.classList.contains('given'); });
     }
     // the tray: six pitch tiles, as many as she wants
