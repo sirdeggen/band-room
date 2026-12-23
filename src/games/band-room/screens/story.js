@@ -191,13 +191,13 @@ export function storyScreen(ctx, { ch, step = 0 }) {
     const st = story.solved.c5p16 ? solutionState(p, story.solved.c5p16.s) : solutionState(p);
     const text = ctx.text('c5.e1'); capName.hidden = true; capText.textContent = text; ctx.line = { id: 'c5.e1', text }; ctx.speak(text);
     for (const w of who5) setState(fig[w], w, 'idle');
+    next.hidden = false;
     const plan = concertTracks(p, st);
     const events = toEvents(plan);
     const bywho = { A: ['audrey'], B: ['mia', 'audrey'], C: ['luke'], D: ['daddy'], E: ['audrey', 'daddy', 'mommy', 'mia', 'luke'] };
     const strip = el('div', 'programme');
     st.form.slots.forEach((c, i) => { const b = el('span', 'prog-card', c); b.dataset.i = String(i); strip.append(b); });
     extra.append(strip);
-    next.hidden = true;
     later(() => {
       capText.textContent = ctx.text('c5.e2'); ctx.say('c5.e2');
       let lastSec = -1;
@@ -223,7 +223,7 @@ export function storyScreen(ctx, { ch, step = 0 }) {
   return {
     el: root,
     relayout,
-    enter() { applyBed(); relayout(); render(); },
+    enter() { applyBed(); relayout(); render(); ctx.speech.prepare?.(steps.filter((x) => x.k === 'line').map((x) => ctx.text(x.id))); },
     destroy() { dead = true; timers.forEach(clearTimeout); stopMuddle?.(); stopSong?.(); bed?.stop(); fx.destroy(); scene.destroy(); },
     pause() { bed?.stop(); },
     resume() { applyBed(); },

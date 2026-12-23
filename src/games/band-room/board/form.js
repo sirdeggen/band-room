@@ -48,12 +48,17 @@ export function formView(env, q, access) {
       }
     }
     const row = el('div', 'card-tray');
-    const ids = Object.keys(q.cards); const perRow = Math.max(1, Math.floor((geomT.w - 12) / 112)); const trows = Math.ceil(ids.length / perRow);
-    const th = Math.max(86, Math.min(150, Math.floor((geomT.h - 12 - (trows - 1) * 12) / trows)));
+    const ids = Object.keys(q.cards);
+    let th = 86; let cwc = 92;
+    for (const rows of [1, 2, 3]) {
+      const t = Math.min(150, Math.floor((geomT.h - 12 - (rows - 1) * 12) / rows)); const w = Math.min(138, Math.max(92, Math.round(t * 0.92)));
+      th = Math.max(86, t); cwc = w;
+      if (Math.floor((geomT.w - 12 + 14) / (w + 14)) * rows >= ids.length) break;
+    }
     row.classList.toggle('tight', th < 120);
     for (const id of ids) {
       const left = cardsLeft(q, s0(state), id);
-      const c = cardEl(id, { count: Math.max(0, left), small: true }); c.style.height = px(th); c.style.width = px(Math.min(138, Math.max(92, th * 0.92)));
+      const c = cardEl(id, { count: Math.max(0, left), small: true }); c.style.height = px(th); c.style.width = px(cwc);
       c.classList.add('in-tray'); c.dataset.piece = `tray:${id}`; c.dataset.tray = id; if (left <= 0) c.classList.add('spent');
       c._piece = { id: `card:${id}`, from: null, card: id, locked: left <= 0, slots: () => slotsEls };
       row.append(c);

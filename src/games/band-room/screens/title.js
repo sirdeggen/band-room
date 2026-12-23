@@ -49,6 +49,10 @@ export function titleScreen(ctx) {
   const lettr = document.createElement('svg');
   const letterHost = document.createElement('div'); letterHost.className = 'lettering';
   const floor = document.createElement('div'); floor.className = 'floor';
+  // a one-second press on the game's name opens the grown-ups note
+  const hold = document.createElement('div'); hold.className = 'letter-hit'; let holdTimer = 0;
+  hold.addEventListener('pointerdown', () => { clearTimeout(holdTimer); holdTimer = setTimeout(() => ctx.go('about', {}, { wipe: false }), 1000); });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) hold.addEventListener(t, () => clearTimeout(holdTimer));
   const tab = document.createElement('div'); tab.className = 'tab-note';
   const tabText = save ? whereWords(ctx.session) : '';
   tab.innerHTML = `${save ? `<div class="where"></div>` : ''}<div class="caption"><span class="cap-text"></span></div>`;
@@ -68,7 +72,7 @@ export function titleScreen(ctx) {
   });
   const bSpeak = roundButton({ icon: 'speaker', label: 'Hear', size: 64, aria: 'Hear it again', id: 'speaker', cls: 'speak-btn' }, () => ctx.speak(caption, 'narrator'));
   bSpeak.classList.add('title-speak');
-  el.append(host, discLabel, letterHost, figs, floor, tab, bPrimary, ...(bNew ? [bNew] : []), bShelf, bStudio, bAbout, bHome, bSound, bSpeak);
+  el.append(host, discLabel, letterHost, hold, figs, floor, tab, bPrimary, ...(bNew ? [bNew] : []), bShelf, bStudio, bAbout, bHome, bSound, bSpeak);
 
   function go() {
     const s = ctx.session.story;
@@ -86,6 +90,8 @@ export function titleScreen(ctx) {
     // lettering svg covers the design space
     const w = view.design.w * c.s; const h = view.design.h * c.s;
     Object.assign(letterHost.style, { left: `${c.ox}px`, top: `${c.oy}px`, width: `${w}px`, height: `${h}px` });
+    const lb = view.portrait ? { x: 70, y: 40, w: 600, h: 330 } : { x: 116, y: 20, w: 520, h: 250 };
+    Object.assign(hold.style, { left: `${c.ox + lb.x * c.s}px`, top: `${c.oy + lb.y * c.s}px`, width: `${lb.w * c.s}px`, height: `${lb.h * c.s}px` });
     letterHost.innerHTML = `<svg viewBox="0 0 ${view.design.w} ${view.design.h}" width="${w}" height="${h}" role="img" aria-label="Band Room" overflow="visible">${lettering(titleWords(view.portrait), 'tl')}</svg>`;
     const dc = view.portrait ? { x: 440, y: 575 } : { x: 640, y: 365 };
     const dd = 190 * c.s;

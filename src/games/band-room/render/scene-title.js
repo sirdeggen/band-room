@@ -53,9 +53,9 @@ export function title(pr, portrait) {
     const cone = [[1010, -20], [1010, 90], [470, 640], [820, 640]];
     pr.mustard.dots(cone, { pitch: 8, cov: (x, y) => 0.5 * Math.max(0, 1 - Math.hypot(x - 1000, y) / 780) * (y > 460 ? 0.5 : 1) });
     // graphic sounds across the sky
-    rhythmRow(pr, 735, 70, 62, 44, [['square', 'magenta'], ['circle', 'ink', 0.8], ['arch', 'mustard'], ['diamond', 'teal'], ['pill', 'magenta', 1.1], ['square', 'ink', 0.7]]);
+    rhythmRow(pr, 706, 148, 52, 40, [['square', 'magenta'], ['circle', 'ink', 0.8], ['arch', 'mustard'], ['diamond', 'teal'], ['pill', 'magenta', 1.1], ['square', 'ink', 0.7]]);
     // a staircase of blocks stepping up the right edge
-    for (let i = 0; i < 6; i += 1) pr[['teal', 'mustard', 'magenta'][i % 3]].fill(rectPts(930 + i * 14 - i * 6, 160 + i * 42, 70, 36), { amp: 0.7 });
+    for (let i = 0; i < 6; i += 1) pr[['teal', 'mustard', 'magenta'][i % 3]].fill(rectPts(930 + i * 8, 222 + i * 40, 90, 34), { amp: 0.7 });
     pr.ink.fill(rectPts(v.x0 - 10, 645, 6, 6), { amp: 0 });
     // a record sleeve edge shadow: ink parallelogram under the disc, away from the light
     pr.ink.dots(shear(rectPts(350, 640, 560, 26), -1.2, 640), { pitch: 6, cov: () => 0.3 });

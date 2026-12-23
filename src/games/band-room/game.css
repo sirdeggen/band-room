@@ -366,3 +366,9 @@
 .card-tray.tight .sl-vol { padding: 0 4px; } .card-tray.tight .sl-vol em { font-size: 15px; }
 .board > .sleeve { position: absolute; }
 .tab-note .where { max-width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .title .fig-btn, .idle-sway, .figure.speaking svg, .lp-disc, .player-disc.spinning svg, .turntable.spinning .platter, .title .disc-label { animation: none !important; }
+}
+.title .letter-hit { position: absolute; z-index: 5; background: transparent; }
