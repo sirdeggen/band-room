@@ -58,7 +58,17 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   const home = roundButton({ icon: 'home', label: 'Home', aria: 'Home', id: 'home', cls: 'home-btn' }, () => ctx.onHome());
   const sound = roundButton({ icon: ctx.session.settings.sound ? 'sound' : 'soundOff', label: 'Sound', aria: 'Sound', id: 'sound', cls: 'sound-btn' }, () => { ctx.session.settings.sound = !ctx.session.settings.sound; ctx.save(); sound.querySelector('.rbtn-ico').innerHTML = ICONS[ctx.session.settings.sound ? 'sound' : 'soundOff']('#FFF6DC'); applyBed(); });
   const instr = el('div', 'instr'); const instrText = el('div', 'instr-text'); instrText.setAttribute('aria-live', 'polite'); instr.append(instrText);
-  const speaker = roundButton({ icon: 'speaker', label: 'Hear', size: 64, aria: 'Hear it again', id: 'speaker', cls: 'speak-btn' }, () => ctx.speak(ctx.line.text));
+  // a tap says the line again; a long press (DESIGN 3.7) switches the voice off or on, for a grown-up beside her
+  let heldLong = false; let holdT = 0;
+  const speaker = roundButton({ icon: 'speaker', label: 'Hear', size: 64, aria: 'Hear it again. Hold to switch the voice off or on', id: 'speaker', cls: 'speak-btn' }, () => { if (heldLong) { heldLong = false; return; } ctx.speak(ctx.line.text); });
+  const voiceNote = el('div', 'voice-note', ''); voiceNote.setAttribute('aria-live', 'polite'); voiceNote.hidden = true;
+  const showVoice = () => {
+    const st = ctx.session.settings; st.voice = !st.voice; ctx.save(); if (!st.voice) ctx.speech.cancel();
+    speaker.querySelector('.rbtn-ico').innerHTML = ICONS[st.voice ? 'speaker' : 'mute']('#FFF6DC');
+    voiceNote.textContent = st.voice ? 'Voice on' : 'Voice off'; voiceNote.hidden = false; later(() => { voiceNote.hidden = true; }, 1800);
+  };
+  speaker.addEventListener('pointerdown', () => { heldLong = false; clearTimeout(holdT); holdT = setTimeout(() => { heldLong = true; showVoice(); }, 600); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) speaker.addEventListener(ev, () => clearTimeout(holdT));
   instr.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) { e.preventDefault(); ctx.speak(ctx.line.text); } });
   const cardsEl = el('div', 'cards');
   const boardPanel = el('div', 'board-panel'); const boardEl = el('div', 'board'); boardPanel.append(el('i', 'misprint'), boardEl);
@@ -77,7 +87,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   const bPress = button({ label: 'Press', icon: 'press', ink: 'magenta', w: 84, h: 84, id: 'press', aria: 'Press the record' }, () => { ctx.go('press', { id, replay, from }); });
   bPress.hidden = true;
   const listen = p.kind === 'dictate' ? button({ label: 'Listen', icon: 'ear' in ICONS ? 'ear' : 'speaker', ink: 'teal', w: 84, h: 84, id: 'listen', aria: 'Listen to the hum' }, () => listenHum()) : null;
-  el0.append(host, veil, band, boardPanel, trayPanel, cardsEl, instr, speaker, audrey, home, sound, bPlay, bHint, bUndo, bPress, ...(listen ? [listen] : []));
+  el0.append(host, veil, band, boardPanel, trayPanel, cardsEl, instr, speaker, voiceNote, audrey, home, sound, bPlay, bHint, bUndo, bPress, ...(listen ? [listen] : []));
   if (p.kind === 'concert') boardPanel.append(tabs);
 
   const dnd = createDnd({
@@ -118,8 +128,8 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     const view = ctx.view();
     const first = playLayout(view, { cardRows: 1, boardWish: 330 });
     const rows = cardRowsFor(first.cards.w);
-    const wish = p.kind === 'concert' ? (stage === 2 ? 250 : 400) : { fill: p.bars === 1 ? 214 : 320, dictate: 300, layer: Math.min(400, 140 + (p.lanes?.length || 4) * 76), callresp: 330, chain: 330, loop: 330, contour: 330, form: 300 }[p.kind] || 330;
-    const trayWish = p.kind === 'concert' ? 250 : { fill: 190, dictate: 190, layer: 230, callresp: 230, chain: 240, loop: 210, contour: 220, form: 250 }[p.kind] || 220;
+    const wish = p.kind === 'concert' ? (stage === 2 ? 250 : 400) : { fill: p.bars === 1 ? 200 : 270, dictate: 250, layer: Math.min(380, 120 + (p.lanes?.length || 4) * 66), callresp: 260, chain: 280, loop: 260, contour: 270, form: 250 }[p.kind] || 330;
+    const trayWish = p.kind === 'concert' ? 250 : { fill: 176, dictate: 176, layer: 200, callresp: 170, chain: 210, loop: 176, contour: 190, form: 220 }[p.kind] || 220;
     L = playLayout(view, { cardRows: rows, boardWish: wish, trayWish });
     el0.style.setProperty('--u', view.u); el0.dataset.phone = view.phone ? '1' : '';
     const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
@@ -374,11 +384,11 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   return {
     el: el0,
     relayout() { relayout(); fitText(); },
-    enter() { applyBed(); prepareChapter(); begin(); updateRail(); if (!solvedNow && placedCount(p, state) === 0) setAud('thinking'); if (p.kind === 'dictate') updateLamps(); ctx.sitting.puzzleStart = performance.now(); },
+    enter() { applyBed(); prepareChapter(); begin(); updateRail(); if (p.kind === 'dictate') updateLamps(); ctx.sitting.puzzleStart = performance.now(); },
     destroy() { dead = true; clearInterval(tick); timers.forEach(clearTimeout); stopPlay(); bed?.stop(); fx.destroy(); scene.destroy(); dnd.destroy(); clearHintOverlay(); },
     pause() { stopPlay(); bed?.stop(); },
     resume() { applyBed(); },
-    state: () => ({ screen: 'puzzle', puzzleId: id, kind: p.kind, stage, ready: isSolved(p, state), placed: placedCount(p, state), line: ctx.line.text, busy: !!playing === false ? false : false, hint: hintLevel, held: !!dnd.held(), dragging: dnd.dragging() }),
+    state: () => ({ screen: 'puzzle', puzzleId: id, kind: p.kind, stage, ready: isSolved(p, state), placed: placedCount(p, state), line: instrText.textContent || ctx.line.text, busy: !!playing === false ? false : false, hint: hintLevel, held: !!dnd.held(), dragging: dnd.dragging() }),
     plan: () => makePlan(),
     kv, getState: () => state, dnd,
   };

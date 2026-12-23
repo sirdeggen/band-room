@@ -67,11 +67,11 @@
 .board-panel { --pn-bg: var(--sheet, #F6EDD6); }
 .misprint { position: absolute; inset: 0; z-index: -3; background: var(--under, var(--mustard)); transform: translate(-11px, 10px) rotate(-1.3deg); border: 4px solid var(--ink); pointer-events: none; }
 .tray-panel .misprint { display: none; }
-.puzzle.ch-1 { --sheet: #FFF3CF; --under: var(--mustard); }
-.puzzle.ch-2 { --sheet: #F8E4E2; --under: var(--magenta); }
-.puzzle.ch-3 { --sheet: #FCE3A9; --under: var(--teal); }
-.puzzle.ch-4 { --sheet: #D9EFEA; --under: var(--mustard); }
-.puzzle.ch-5 { --sheet: #FFF6DC; --under: var(--magenta); }
+.puzzle.ch-1 { --sheet: #F2C14B; --under: var(--teal); }
+.puzzle.ch-2 { --sheet: #6FC1C0; --under: var(--magenta); }
+.puzzle.ch-3 { --sheet: #EE7FA6; --under: var(--mustard); }
+.puzzle.ch-4 { --sheet: #3D9AA3; --under: var(--mustard); }
+.puzzle.ch-5 { --sheet: #F0A64A; --under: var(--magenta); }
 .tray-panel::after { inset: 20px 8px 8px; background: repeating-linear-gradient(90deg, transparent 0 92px, rgba(23,18,15,.3) 92px 96px), linear-gradient(#0b6c72, #064a4f); box-shadow: inset 0 16px 0 rgba(23,18,15,.38); }
 .tray-panel .rim { position: absolute; left: 0; right: 0; top: 0; height: 22px; z-index: 0; background: repeating-linear-gradient(90deg, var(--mustard) 0 30px, #d99a14 30px 34px); border: 4px solid var(--ink); border-bottom-width: 5px; pointer-events: none; clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
 .band-strip { position: absolute; pointer-events: none; z-index: 0; isolation: isolate; }
@@ -85,7 +85,7 @@
 .puzzle .instr-text { margin-left: 80px; margin-right: 14px; font: 700 26px/1.18 var(--read); color: var(--ink); flex: 1; max-height: 100%; overflow: hidden; display: flex; align-items: center; }
 .puzzle .speak-btn { z-index: 4; }
 .cards { position: absolute; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; z-index: 3; }
-.wish { position: relative; height: 64px; min-width: 112px; max-width: 300px; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 12px; font: 700 18px/1.12 var(--read); color: var(--ink); background: var(--paper); border: 3px dashed var(--ink); clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
+.wish { position: relative; height: 54px; min-width: 112px; max-width: 300px; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 12px; font: 700 18px/1.12 var(--read); color: var(--ink); background: var(--paper); border: 3px dashed var(--ink); clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
 .wish .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--ink); background: transparent; }
 .wish.met { border-style: solid; background: var(--fill, var(--teal)); color: var(--cream); }
 .wish.met .dot { background: var(--cream); }
@@ -483,3 +483,5 @@
 @keyframes beat-mark { 0% { background: var(--ink); transform: scale(1); } 6% { background: var(--magenta); transform: scale(1.9, 1.7); } 24%, 100% { background: transparent; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .kind-fill .meter:not(.on) { animation: none; } }
 .designer-rows { background: #FFF3CF; box-shadow: -12px 10px 0 var(--mustard), -12px 10px 0 4px var(--ink); }
+.voice-note { position: absolute; left: 50%; top: 96px; transform: translateX(-50%) rotate(-1deg); z-index: 30; background: var(--ink); color: var(--cream); border: 3px solid var(--cream); padding: 6px 16px 3px; font: 400 22px/26px var(--display); letter-spacing: .05em; text-transform: uppercase; pointer-events: none; }
+.voice-note[hidden] { display: none; }

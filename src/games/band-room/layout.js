@@ -93,7 +93,7 @@ export function playLayout(view, { cardRows = 1, boardWish = 330, trayWish = 999
   const barH = view.phone ? 100 : 76; // a phone's instruction may need a third line
   const instr = rect(L + 72 + GAP, T, R - L - 72 - GAP - 72 - GAP, barH);
   const speaker = rect(instr.x + 6, T + (barH - 64) / 2, 64, 64);
-  const cardH = 64; const cardGap = 8;
+  const cardH = 54; const cardGap = 8;
   const cardsH = cardRows * cardH + (cardRows - 1) * cardGap;
   const cardsY = T + barH + 8;
   let out;
@@ -107,7 +107,7 @@ export function playLayout(view, { cardRows = 1, boardWish = 330, trayWish = 999
     const board = rect(L, boardY, mainR - L, Math.min(boardWish * u, trayY - GAP - boardY));
     const boardBottom = board.y + board.h;
     // Audrey is big and stands free; the tray starts to her right so her marimba shows whole
-    const audH = Math.round(Math.min(B - boardBottom + 6, 330 * u));
+    const audH = Math.round(Math.min(B - boardBottom + 4, 400 * u));
     const audrey = rect(L - 8, B - audH, Math.round(audH * 0.88), audH);
     const trayLeft = audrey.x + audrey.w + 4;
     const trayTop = Math.max(boardBottom + GAP, B - trayWish * u);
@@ -127,7 +127,7 @@ export function playLayout(view, { cardRows = 1, boardWish = 330, trayWish = 999
     const lowerTop = Math.max(boardY + 300, B - actionsH - GAP - Math.round(224 * u));
     const board = rect(L, boardY, R - L, Math.min(boardWish * u * 1.3, lowerTop - GAP - boardY));
     const boardBottom = board.y + board.h;
-    const audH = Math.round(Math.min(340 * u, B - boardBottom - 2));
+    const audH = Math.round(Math.min(400 * u, B - boardBottom - 2));
     const audrey = rect(L - 6, B - audH, Math.round(audH * 0.9), audH);
     const rx = audrey.x + audrey.w + 2;
     const trayBottom = B - actionsH - GAP;

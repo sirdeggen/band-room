@@ -430,14 +430,14 @@ const CARD_TEXT = {
   c2p6: ['No tangles'],
   c2p7: ['No tangles', 'All meet on the star'],
   c3p8: ['Same rhythm as Mia', 'End on C', 'Change two notes'],
-  c3p9: ['Question ends higher', 'Question stops before home', 'Answer ends lower', 'Answer ends on C', 'Same rhythm both', 'Three notes or more'],
-  c3p10: ['Turns start where last ended', 'Three notes in each turn', 'No note twice running', 'No two turns the same', 'Turn three ends lower', 'End on C'],
+  c3p9: ['Question climbs', 'Stops before home', 'Answer falls', 'Answer lands on C', 'Same rhythm both', 'Three notes each'],
+  c3p10: ['Start where last ended', 'Three notes a turn', 'No note twice running', 'Every turn differs', 'Turn three ends lower', 'End on C'],
   c4p11: ['Every carriage the same'],
   c4p12: ['Every carriage the same'],
-  c4p13: ['Follow the shape', 'Highest is note four', 'Never the tram\'s note', 'End on C'],
+  c4p13: ['Follow the shape', 'Highest is note four', 'Avoid the tram\'s note', 'End on C'],
   c5p14: ['Sounds like the hum'],
   c5p15: ['Fill every place', 'Start with a verse', 'End on a chorus', 'No part twice running', 'Bridge between choruses'],
-  c5p16: [['No tangles', 'All meet on the star', 'Keep the last beat free'], ['Fill every place', 'Start quietly', 'End with Everybody', 'Never loud then loud', 'Never quiet then quiet', 'Luke\'s break before Daddy\'s walk', 'Never the same twice running']],
+  c5p16: [['No tangles', 'All meet on the star', 'Keep the last beat free'], ['Fill every place', 'Start quietly', 'End with Everybody', 'Never loud then loud', 'Never quiet then quiet', 'Break before walk', 'No part twice running']],
 };
 
 /** [true|false] per wish card, in the order of `wishCards`. The puzzle is solved when all are true. */

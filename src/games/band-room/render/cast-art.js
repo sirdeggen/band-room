@@ -78,7 +78,7 @@ function face(who, st, skin) {
   // mouth
   let m;
   if (st === 'glad') m = `<path d="M104 124Q120 146 136 124Z" fill="${INK}"/><path d="M108 127Q120 132 132 127" stroke="${CREAM}" stroke-width="3.5" fill="none"/>`;
-  else if (st === 'thinking') m = `<ellipse cx="124" cy="131" rx="5" ry="6" fill="none" stroke="${INK}" stroke-width="3.5"/>`;
+  else if (st === 'thinking') m = `<path d="M111 130Q124 137 135 126" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
   else if (st === 'muddled') m = `<path d="M104 132q4-7 8 0t8 0t8 0t8 0" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
   else if (st === 'shy') m = `<path d="M110 131Q121 138 131 129" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
   else if (st === 'playing') m = `<path d="M110 128Q122 134 133 127" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
