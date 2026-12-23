@@ -1,0 +1,8 @@
+{
+  "draft": { "melody": [0, 1, 2, 3, null, null, null, null, null, null, null, null, null, null, null, null], "beats": 8, "band": ["audrey", "luke"], "drum": "heart", "tempo": 80, "dynamics": 0.5, "tune": "star" },
+  "songs": [
+    { "id": "song-1", "picture": "sun", "melody": [0, 0, 3, 3, 4, 4, 3, 3, null, null, null, null, null, null, null, null], "beats": 8, "band": ["audrey", "luke"], "drum": "heart", "tempo": 80, "dynamics": 0.45 },
+    { "id": "song-2", "picture": "moon", "melody": [2, 1, 0, 1, 2, 2, 2, 2, 0, null, null, null, null, null, null, null], "beats": 12, "band": ["audrey", "daddy", "mommy"], "drum": "walk", "tempo": 72, "dynamics": 0.6 }
+  ],
+  "next": 3
+}
