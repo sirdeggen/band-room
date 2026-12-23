@@ -89,7 +89,7 @@ export function storyScreen(ctx, { ch, step = 0 }) {
     listeners.forEach((l, k) => { const b = place(view, view.portrait ? { x: 220 + k * 150, y: 740, w: 120, h: 150 } : { x: 745 + k * 70, y: 440 + k * 12, w: 80, h: 100 }); Object.assign(l.style, { left: px(b.x), top: px(b.y), width: px(b.w), height: px(b.h) }); });
     if (clutter) paintClutter(clutter, view);
     const m = Math.round(16 * view.u); const I = view.insets;
-    if (view.phone && view.portrait) {
+    if (view.standing) {
       // a phone standing up: the words take the whole width and grow upward, Next stands below them at the right
       const capW = view.w - 2 * m - I.left - I.right; const nextTop = view.h - m - I.bottom - 84;
       Object.assign(caption.style, { left: px(m + I.left), top: 'auto', bottom: px(view.h - nextTop + 10), width: px(capW), height: 'auto', minHeight: '132px' });

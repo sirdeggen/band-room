@@ -43,7 +43,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
   trayPrev.hidden = true; trayNext.hidden = true;
   const overlay = el('div', 'overlay'); overlay.hidden = true;
   root.append(host, boardPanel, trayPanel, line, bPlay, bUndo, bPress, bNew, pagePrev, pageNext, trayPrev, trayNext, home, sound, shelf, overlay);
-  const compact = () => { const v = ctx.view(); return !!(v.compact || (v.phone && v.portrait)); }; const TRAY_PAGES = 5; // a phone, standing or on its side, turns the crate's pages
+  const compact = () => { const v = ctx.view(); return !!(v.compact || (v.standing)); }; const TRAY_PAGES = 5; // a phone, standing or on its side, turns the crate's pages
   function setTrayPage(n) { tpage = Math.max(0, Math.min(TRAY_PAGES - 1, n)); sfx.tick(); paintTray(); }
   let slotsEls = [];
   const dnd = createDnd({
@@ -125,7 +125,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
       for (const e of t?.ev || []) {
         const beat = Math.floor(e.c / 2); if (beat < 8 * page || beat >= 8 * page + 8) continue;
         const b = beat - 8 * page; const half = e.c % 2; const w = Math.min(cw * (e.len / 2) - 6, e.len >= 4 ? cw * 2 - 8 : cw - 8);
-        const sz = Math.min(lh - 12, e.len === 1 ? cw / 2 - 4 : Math.min(cw - 8, lh - 12));
+        const sz = Math.min(lh - (lh >= 66 ? 6 : 12), e.len === 1 ? cw / 2 - 4 : Math.min(cw - 8, lh - (lh >= 66 ? 6 : 12)));
         const h = hitEl(who, sz); h.classList.remove('hit'); h.classList.add('ev-hit');
         if (e.len >= 4) { Object.assign(h.style, { width: px(w), height: px(sz) }); const sv = h.querySelector('svg'); if (sv) { sv.setAttribute('preserveAspectRatio', 'none'); sv.removeAttribute('width'); sv.removeAttribute('height'); sv.style.width = '100%'; sv.style.height = '100%'; } }
         box(h, labelW + 6 + b * cw + half * (cw / 2) + (e.len >= 4 ? 4 : (cw * (e.len === 1 ? 0.5 : 1) - sz) / 2), y + (lh - sz) / 2 - (who !== 'luke' && e.p != null ? (e.p - 2) * 2 : 0), e.len >= 4 ? w : sz, sz);
@@ -295,7 +295,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
     relayout() {
       const v = ctx.view(); const m = Math.round(16 * v.u); const I = v.insets;
       if (v.compact) { relayoutCompact(v); return; }
-      if (v.phone && v.portrait) { relayoutStanding(v); return; }
+      if (v.standing) { relayoutStanding(v); return; }
       trayPrev.hidden = true; trayNext.hidden = true;
       const L = playLayout(v, { cardRows: 0, boardWish: 340 });
       Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });

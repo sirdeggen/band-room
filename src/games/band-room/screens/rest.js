@@ -87,7 +87,7 @@ export function restScreen(ctx, { ch }) {
     // on a phone standing up the long "Hand over the baton" has a row of its own; the others go two by two
     let groups;
     if (oneRow) groups = [buttons];
-    else if (v.phone && v.portrait && baton) { const others = buttons.filter((b) => b !== baton); groups = []; for (let i = 0; i < others.length; i += 2) groups.push(others.slice(i, i + 2)); groups.push([baton]); }
+    else if (v.standing && baton) { const others = buttons.filter((b) => b !== baton); groups = []; for (let i = 0; i < others.length; i += 2) groups.push(others.slice(i, i + 2)); groups.push([baton]); }
     else { const perRow = Math.ceil(buttons.length / 2); groups = [buttons.slice(0, perRow), buttons.slice(perRow)]; }
     const rowsN = groups.length;
     const stripH = rowsN * bh + (rowsN - 1) * GAP + 2 * (v.compact ? 10 : 14) + I.bottom + Math.max(0, m - 14);
@@ -101,7 +101,7 @@ export function restScreen(ctx, { ch }) {
     Object.assign(sound.style, { left: px(v.w - m - I.right - 72), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(shelfBtn.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(back.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(m + I.top), width: '72px', height: '72px' });
-    const standing = v.phone && v.portrait; // on a phone standing up the words take a row of their own under the buttons
+    const standing = v.standing; // on a phone standing up the words take a row of their own under the buttons
     if (standing) Object.assign(line.style, { left: px(m + I.left), top: px(m + I.top + 80), right: px(m + I.right), height: '84px', fontSize: '20px' });
     else Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right + 168), height: v.phone ? '104px' : '76px', fontSize: v.phone ? '20px' : '' });
     Object.assign(pauseCard.style, { left: px(m + I.left), right: px(m + I.right), top: px(stripTop + 8), height: px(stripH - 16 - I.bottom) });

@@ -64,8 +64,8 @@ export function fillView(env) {
     state.tiles.forEach((t, b) => {
       if (!t) return;
       const k = Math.floor(b / 4);
-      const e = tileEl(p, t, beatW, rowH - 8, { notation: dict });
-      box(e, labelW + 12 + (b % 4) * beatW + 3, y0 + k * (rowH + gapH) + 4, TILE[t].beats * beatW - 6, rowH - 8);
+      const e = tileEl(p, t, beatW, rowH - 4, { notation: dict });
+      box(e, labelW + 12 + (b % 4) * beatW + 3, y0 + k * (rowH + gapH) + 2, TILE[t].beats * beatW - 6, rowH - 4);
       e.dataset.piece = `${t}@${b}`; e.dataset.at = String(b); e.dataset.c0 = String(2 * b); e.dataset.c1 = String(2 * (b + TILE[t].beats)); e.classList.add('placed');
       e._piece = { id: `tile:${t}`, from: b, tile: t, slots: () => slotsEls };
       board.append(e);

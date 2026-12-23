@@ -37,7 +37,7 @@ export function designerScreen(ctx, { ch = null, free = null, from = null }) {
   let cat = 0; const CATS = [['Colours', 'colour'], ['Layout', 'layout'], ['Friend', 'friend'], ['Title', 'word']];
   const catTabs = el('div', 'dz-tabs'); catTabs.hidden = true;
   CATS.forEach(([name, key], i) => { const b = el('button', 'dz-tab', name, { type: 'button', 'aria-label': `Choose ${name.toLowerCase()}` }); b.dataset.id = `cat-${key}`; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); cat = i; sfx.tock(); showCat(); }); catTabs.append(b); });
-  const tabbed = () => { const v = ctx.view(); return !!(v.compact || (v.phone && v.portrait)); };
+  const tabbed = () => { const v = ctx.view(); return !!(v.compact || (v.standing)); };
   function showCat() { const on = tabbed(); catTabs.hidden = !on; [...rows.children].forEach((r, i) => { r.hidden = on && i !== cat; }); [...catTabs.children].forEach((b, i) => b.classList.toggle('on', i === cat)); }
   root.append(host, rack, preview, catTabs, rows, line, pressBtn, home, ...(back ? [back] : []));
   const tile = (cls, html, label, fn, id) => { const b = el('button', `dtile ${cls}`, html, { type: 'button', 'aria-label': label }); b.dataset.id = id; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); }); return b; };
@@ -93,7 +93,7 @@ export function designerScreen(ctx, { ch = null, free = null, from = null }) {
       const top = m + I.top + 72 + 20; const bottom = v.h - m - I.bottom;
       root.dataset.compact = v.compact ? '1' : '';
       root.dataset.tabbed = tabbed() ? '1' : '';
-      if (v.phone && v.portrait) { // a phone standing up: the sleeve, four tabs, one row of choices, Back and Press
+      if (v.standing) { // a phone standing up: the sleeve, four tabs, one row of choices, Back and Press
         const ps = Math.min(250, Math.round(v.w * 0.58)); const ty = top;
         rack.hidden = true;
         Object.assign(preview.style, { left: px((v.w - ps) / 2), top: px(ty), width: px(ps), height: px(ps) });

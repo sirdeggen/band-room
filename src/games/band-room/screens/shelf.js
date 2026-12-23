@@ -41,7 +41,7 @@ export function shelfScreen(ctx) {
     wall.innerHTML = '';
     const v = ctx.view(); const I = v.insets;
     if (v.compact) { paintWallCompact(v); return; }
-    if (v.phone && v.portrait) { paintWallStanding(v); return; }
+    if (v.standing) { paintWallStanding(v); return; }
     const size = v.portrait ? 136 : 150; const step = Math.round(size * 0.74);
     const top0 = (v.portrait ? 292 : 110) + I.top * 0; const gapY = size + 52;
     const x0 = (v.portrait ? 26 : 34) + I.left; const maxW = v.portrait ? v.w - x0 - 26 : Math.min(690, v.w - 330) - x0;
@@ -195,7 +195,7 @@ export function shelfScreen(ctx) {
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); closeOverlay(); ctx.go('puzzle', { id: p.id, replay: true, fresh: true, from: 'shelf' }); });
       grid.append(b);
     });
-    panel.append(grid); { const cols = ctx.view().phone && ctx.view().portrait ? 1 : 2; panel.dataset.h = String(70 + Math.max(1, Math.ceil(done.length / cols)) * 94 + 24); }
+    panel.append(grid); { const cols = ctx.view().standing ? 1 : 2; panel.dataset.h = String(70 + Math.max(1, Math.ceil(done.length / cols)) * 94 + 24); }
     const close = button({ label: 'Close', icon: 'close', ink: 'ink', w: 170, h: 84, id: 'close', aria: 'Close' }, () => closeOverlay());
     overlay.append(panel, close);
     layoutOverlay();
@@ -203,7 +203,7 @@ export function shelfScreen(ctx) {
   function layoutOverlay() {
     const v = ctx.view(); const m = 20; const panel = overlay.querySelector('.grid-panel,.player-panel'); if (!panel) return;
     const isPlayer = panel.classList.contains('player-panel');
-    if (v.phone && v.portrait) { // a phone standing up: a full-width panel, and the paging buttons beside Close under it
+    if (v.standing) { // a phone standing up: a full-width panel, and the paging buttons beside Close under it
       const w = v.w - 24 - v.insets.left - v.insets.right; const h = isPlayer ? 560 : Math.min(+panel.dataset.h || 372, 600);
       const top = Math.max(v.insets.top + 12, 96);
       Object.assign(panel.style, { left: px((v.w - w) / 2), top: px(top), width: px(w), height: px(h) });
@@ -281,7 +281,7 @@ export function shelfScreen(ctx) {
         if (!overlay.hidden) { if (mode.k === 'grid') openGrid(mode.kind, mode.page); else if (mode.k === 'chapter') openChapter(mode.ch); else layoutOverlay(); }
         return;
       }
-      if (v.phone && v.portrait) {
+      if (v.standing) {
         const G = shelfStanding(v); const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
         put(home, G.home); put(sound, G.sound); put(title, G.title); put(about, G.about); put(line, G.line); put(story, G.story); put(studio, G.studio);
         line.style.right = 'auto'; aud.hidden = true; paintWall();

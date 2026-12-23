@@ -98,7 +98,7 @@ export function pitchView(env) {
       void gap;
     } else if (p.kind === 'loop') {
       const g = gs[0]; const n = p.n; const per = p.period === 'hidden' ? null : p.period;
-      const rows = geom.w >= geom.h * 1.2 ? 1 : 2; const perRow = Math.ceil(n / rows);
+      const rows = !env.narrow && geom.w >= geom.h * 1.2 ? 1 : 2; const perRow = Math.ceil(n / rows);
       const colW = Math.min(76, Math.floor((geom.w - 24) / perRow)); const colH = Math.min(220, Math.floor((geom.h - 20 - (rows - 1) * 22) / rows) - 10);
       const x0 = (geom.w - perRow * colW) / 2;
       for (let r = 0; r < rows; r += 1) {

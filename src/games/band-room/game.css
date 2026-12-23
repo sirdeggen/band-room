@@ -595,3 +595,6 @@ button.wall-poster { padding: 0; cursor: pointer; font: inherit; }
 [data-narrow="1"] .player-btns { justify-content: center; gap: 10px; }
 [data-narrow="1"] .player-btns .btn { width: 190px !important; }
 [data-narrow="1"] .chap-puzzle { width: 100%; }
+
+/* a thin note on a pitch ladder keeps its look and gets a finger-sized place to press, as tall as 64 px */
+.ptile.placed:not(.given)::after { content: ""; position: absolute; left: 50%; top: 50%; width: 100%; height: max(100%, 64px); transform: translate(-50%, -50%); }
