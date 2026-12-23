@@ -64,7 +64,7 @@ export function restScreen(ctx, { ch }) {
     const grp = GROUPS.stage[v.portrait ? 'port' : 'land'];
     who5.forEach((w, i) => {
       let head = grp[w] || { x: 880, y: 470, k: 1.1 };
-      if (ch === 5) head = v.portrait ? ({ daddy: { x: 90, y: 560, k: 0.85 }, luke: { x: 190, y: 600, k: 0.8 }, mommy: { x: 290, y: 610, k: 0.85 }, mia: { x: 470, y: 620, k: 0.85 }, audrey: { x: 380, y: 550, k: 1.15 }, wren: { x: 640, y: 600, k: 0.95 } }[w]) : ({ daddy: { x: 130, y: 520, k: 1.0 }, luke: { x: 270, y: 550, k: 0.95 }, mommy: { x: 400, y: 540, k: 1.0 }, mia: { x: 590, y: 550, k: 0.98 }, audrey: { x: 470, y: 490, k: 1.4 }, wren: { x: 850, y: 440, k: 1.1 } }[w]);
+      if (ch === 5) head = v.portrait ? ({ daddy: { x: 90, y: 560, k: 0.85 }, luke: { x: 190, y: 600, k: 0.8 }, mommy: { x: 290, y: 610, k: 0.85 }, mia: { x: 470, y: 620, k: 0.85 }, audrey: { x: 380, y: 550, k: 1.15 }, wren: { x: 640, y: 600, k: 0.95 } }[w]) : ({ daddy: { x: 90, y: 505, k: 0.95 }, luke: { x: 215, y: 530, k: 0.9 }, mommy: { x: 335, y: 510, k: 0.95 }, mia: { x: 455, y: 530, k: 0.92 }, audrey: { x: 620, y: 475, k: 1.35 }, wren: { x: 870, y: 455, k: 1.1 } }[w]);
       placeFigure(fig[w], v, { ...head, y: head.y - 30 }, 10 + (w === 'audrey' ? 6 : i));
     });
     const bar = 84 + 2 * 16; const rowY = v.h - m - I.bottom - 84;

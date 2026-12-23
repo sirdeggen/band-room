@@ -19,11 +19,12 @@ export function mountScene(host, id, getView) {
     last = key;
     const draw = SCENES[id];
     if (!draw) return;
+    const t0 = performance.now();
     const pr = press(`${id}${v.portrait ? 'p' : 'l'}`, v.w, v.h, v.design);
     try { draw(pr, v.portrait, v); } catch (e) { console.error(e); }
     pr.compose(canvas);
     canvas.style.width = `${v.w}px`; canvas.style.height = `${v.h}px`;
-    host.dataset.painted = id;
+    host.dataset.painted = id; host.dataset.paintMs = String(Math.round(performance.now() - t0));
   };
   paint();
   const resize = () => { clearTimeout(timer); timer = setTimeout(paint, 200); };

@@ -59,7 +59,7 @@ function face(who, st, skin) {
     if (st === 'glad') { l.push(`<path d="M${cx - 8} 104Q${cx} 90 ${cx + 8} 104" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`); return; }
     if (st === 'muddled') { const s = cx < 120 ? 1 : -1; l.push(`<path d="M${cx - 7 * s} 92L${cx + 7 * s} 100L${cx - 7 * s} 108" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`); return; }
     const dx = st === 'thinking' ? -4 : 0; const dy = st === 'thinking' ? -4 : st === 'shy' ? 5 : 0;
-    f.push(`<ellipse cx="${cx + dx}" cy="${100 + dy}" rx="6" ry="9" fill="${INK}"/>`);
+    f.push(`<ellipse cx="${cx + dx}" cy="${100 + dy}" rx="7" ry="8" fill="${INK}"/>`);
     f.push(`<circle cx="${cx + dx + 2}" cy="${100 + dy - 3}" r="2.2" fill="${CREAM}"/>`);
     if (st === 'playing') f.push(`<path d="M${cx - 9} 90h18v10h-18Z" fill="${skin}"/><path d="M${cx - 9} 100h18" stroke="${INK}" stroke-width="3"/>`);
   };
@@ -187,17 +187,17 @@ export function figureSvg(who, opts = {}) {
   for (const [d, c] of hairBack(who, hair)) badd(d, c);
   // torso
   if (!crop) {
-    badd('M38 330L52 212Q56 180 92 174L148 174Q184 180 188 212L202 330Z', look.top);
-    if (look.stripes) for (let y = 196; y < 330; y += 22) bodyFills.push(`<path d="M${46 - (y - 196) * 0.04} ${y}L${194 + (y - 196) * 0.04} ${y}L${194 + (y + 9 - 196) * 0.04} ${y + 9}L${46 - (y + 9 - 196) * 0.04} ${y + 9}Z" fill="${CREAM}"/>`);
-    if (who === 'audrey') badd('M88 176Q120 198 152 176L156 190Q120 220 84 190Z', look.trim);
-    if (who === 'daddy') badd('M90 176L120 204L150 176L142 172L120 186L98 172Z', look.trim);
-    if (who === 'mommy') { badd('M92 176L120 232L148 176Q120 170 92 176Z', CREAM); badd('M92 176L108 232L96 322L52 322L56 212Q58 186 92 176Z', MAGENTA, false); badd('M148 176L132 232L144 322L188 322L184 212Q182 186 148 176Z', MAGENTA, false); }
-    if (who === 'mia') badd('M92 176Q120 192 148 176L146 186Q120 202 94 186Z', look.trim);
-    if (who === 'luke') badd('M96 176Q120 190 144 176L144 184Q120 198 96 184Z', MUSTARD);
-    if (who === 'wren') { badd('M96 176L120 230L144 176Q120 170 96 176Z', PAPER); for (let i = 0; i < 4; i += 1) bodyFills.push(`<circle cx="120" cy="${208 + i * 22}" r="4.5" fill="${MUSTARD}"/>`); }
+    badd('M38 320L52 202Q56 170 92 164L148 164Q184 170 188 202L202 320Z', look.top);
+    if (look.stripes) for (let y = 186; y < 330; y += 22) bodyFills.push(`<path d="M${46 - (y - 186) * 0.04} ${y}L${194 + (y - 186) * 0.04} ${y}L${194 + (y + 9 - 186) * 0.04} ${y + 9}L${46 - (y + 9 - 186) * 0.04} ${y + 9}Z" fill="${CREAM}"/>`);
+    if (who === 'audrey') badd('M88 166Q120 188 152 166L156 180Q120 210 84 180Z', look.trim);
+    if (who === 'daddy') badd('M90 166L120 194L150 166L142 162L120 176L98 162Z', look.trim);
+    if (who === 'mommy') { badd('M92 166L120 222L148 166Q120 160 92 166Z', CREAM); badd('M92 166L108 222L96 312L52 312L56 202Q58 176 92 166Z', MAGENTA, false); badd('M148 166L132 222L144 312L188 312L184 202Q182 176 148 166Z', MAGENTA, false); }
+    if (who === 'mia') badd('M92 166Q120 182 148 166L146 176Q120 192 94 176Z', look.trim);
+    if (who === 'luke') badd('M96 166Q120 180 144 166L144 174Q120 188 96 174Z', MUSTARD);
+    if (who === 'wren') { badd('M96 166L120 220L144 166Q120 160 96 166Z', PAPER); for (let i = 0; i < 4; i += 1) bodyFills.push(`<circle cx="120" cy="${198 + i * 22}" r="4.5" fill="${MUSTARD}"/>`); }
   }
   // neck, ears, head
-  badd('M106 138h28v40q-14 14-28 0Z', skin);
+  badd('M106 138h28v30q-14 12-28 0Z', skin);
   badd(E(75, 106, 8, 10), skin); badd(E(165, 106, 8, 10), skin);
   const headFills = []; const headLines = [];
   const hadd = (d, fill, line = true) => { headFills.push(`<path d="${d}" fill="${fill}"/>`); if (line) headLines.push(`<path d="${d}"/>`); };
@@ -217,7 +217,7 @@ export function figureSvg(who, opts = {}) {
   if (!crop) {
     const [h1, h2] = inst.hands;
     const sleeve = who === 'mommy' ? MAGENTA : look.top;
-    const sh1 = [66, 196]; const sh2 = [174, 196];
+    const sh1 = [66, 186]; const sh2 = [174, 186];
     if (st === 'muddled') {
       aadd(arm(sh1, [78, 120], 15, 12), sleeve); aadd(arm(sh2, [162, 120], 15, 12), sleeve);
       aadd(E(78, 112, 15, 15), skin); aadd(E(162, 112, 15, 15), skin);
@@ -246,7 +246,7 @@ export function figureSvg(who, opts = {}) {
     <pattern id="${id}d" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="1.6" fill="${INK}" opacity="0.5"/></pattern>
     <pattern id="${id}c" width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.2" cy="2.2" r="1.5" fill="${MAGENTA}"/></pattern>
     <clipPath id="${id}h"><ellipse cx="120" cy="100" rx="46" ry="50"/></clipPath>
-    <clipPath id="${id}b"><path d="M38 330L52 212Q56 180 92 174L148 174Q184 180 188 212L202 330Z"/></clipPath>
+    <clipPath id="${id}b"><path d="M38 320L52 202Q56 170 92 164L148 164Q184 170 188 202L202 320Z"/></clipPath>
   </defs>`;
   const aria = opts.title ? `role="img" aria-label="${opts.title}"` : 'aria-hidden="true"';
   return `<svg class="${cls}" viewBox="${vb}" ${aria} xmlns="http://www.w3.org/2000/svg">${defs}<g class="fig-body" transform="translate(0 ${bodyDy})">${bodyFills.join('')}${bodyShadow}${lineGrp(bodyLines.join(''))}${instFills.join('')}${lineGrp(instLines.join(''))}${inst.raw.join('')}${headG}${armFills.join('')}${lineGrp(armLines.join(''))}${extra.join('')}</g></svg>`;

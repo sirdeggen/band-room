@@ -29,7 +29,7 @@ export function storyScreen(ctx, { ch, step = 0 }) {
   const keptBaton = () => story.choices[ch]?.pick === 'audrey' && !story.choices[ch]?.mended;
   const who5 = ch === 5 ? [...ORDER, 'wren'] : ORDER;
   who5.forEach((w, i) => { const f = figureEl(w, 'idle', { title: w === 'wren' ? 'Mrs. Wren' : CAST[w].name }); f.style.animationDelay = `${-i * 0.6}s`; f.classList.add('idle-sway'); fig[w] = f; figs.append(f); });
-  const listeners = ch === 5 ? [0, 1, 2].map((k) => { const l = el('div', 'listener-wrap', listenerSvg(k)); figs.prepend(l); return l; }) : [];
+  const listeners = ch === 5 ? [0, 1].map((k) => { const l = el('div', 'listener-wrap', listenerSvg(k)); figs.prepend(l); return l; }) : [];
   const caption = el('div', 'caption-panel pn'); const capName = el('div', 'cap-name'); const capText = el('div', 'cap-text-big'); capText.setAttribute('aria-live', 'polite');
   caption.append(capName, capText);
   const speaker = roundButton({ icon: 'speaker', label: 'Hear', size: 64, aria: 'Hear it again', id: 'speaker', cls: 'speak-btn' }, () => ctx.speak(ctx.line.text, whoNow));
@@ -48,10 +48,10 @@ export function storyScreen(ctx, { ch, step = 0 }) {
     const grp = GROUPS.stage[view.portrait ? 'port' : 'land'];
     who5.forEach((w, i) => {
       let head = grp[w] || { x: 900, y: 520, k: 1.0 };
-      if (ch === 5) head = view.portrait ? ({ daddy: { x: 90, y: 600, k: 0.85 }, luke: { x: 200, y: 640, k: 0.8 }, mommy: { x: 290, y: 650, k: 0.85 }, mia: { x: 470, y: 660, k: 0.85 }, audrey: { x: 380, y: 590, k: 1.15 }, wren: { x: 640, y: 640, k: 0.95 } }[w]) : ({ daddy: { x: 130, y: 560, k: 1.0 }, luke: { x: 270, y: 590, k: 0.95 }, mommy: { x: 400, y: 570, k: 1.0 }, mia: { x: 590, y: 590, k: 0.98 }, audrey: { x: 470, y: 520, k: 1.4 }, wren: { x: 850, y: 470, k: 1.1 } }[w]);
+      if (ch === 5) head = view.portrait ? ({ daddy: { x: 90, y: 600, k: 0.85 }, luke: { x: 200, y: 640, k: 0.8 }, mommy: { x: 290, y: 650, k: 0.85 }, mia: { x: 470, y: 660, k: 0.85 }, audrey: { x: 380, y: 590, k: 1.15 }, wren: { x: 640, y: 640, k: 0.95 } }[w]) : ({ daddy: { x: 90, y: 540, k: 0.95 }, luke: { x: 215, y: 565, k: 0.9 }, mommy: { x: 335, y: 545, k: 0.95 }, mia: { x: 455, y: 565, k: 0.92 }, audrey: { x: 620, y: 510, k: 1.35 }, wren: { x: 870, y: 490, k: 1.1 } }[w]);
       placeFigure(fig[w], view, head, 10 + (w === 'audrey' ? 6 : i));
     });
-    listeners.forEach((l, k) => { const b = place(view, view.portrait ? { x: 220 + k * 150, y: 740, w: 120, h: 150 } : { x: 600 + k * 120, y: 470, w: 100, h: 130 }); Object.assign(l.style, { left: px(b.x), top: px(b.y), width: px(b.w), height: px(b.h) }); });
+    listeners.forEach((l, k) => { const b = place(view, view.portrait ? { x: 220 + k * 150, y: 740, w: 120, h: 150 } : { x: 745 + k * 70, y: 440 + k * 12, w: 80, h: 100 }); Object.assign(l.style, { left: px(b.x), top: px(b.y), width: px(b.w), height: px(b.h) }); });
     const m = Math.round(16 * view.u); const I = view.insets;
     const capH = view.portrait ? 200 : 150; const capW = view.w - 2 * m - I.left - I.right - 150 - 2 * GAP - 64;
     Object.assign(caption.style, { left: px(m + I.left + 72 + GAP), top: px(view.h - m - I.bottom - capH), width: px(capW - 72 - GAP + 64), height: px(capH) });
