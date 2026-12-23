@@ -24,8 +24,8 @@ export function formView(env, q, access) {
   function render(state) {
     last = state; const s = access.get(state);
     board.innerHTML = ''; tray.innerHTML = '';
-    const n = q.slots; const gx = 26; const rows = (geom.w - 24 - (n - 1) * gx) / n >= 88 || n <= 3 ? 1 : 2; const per = Math.ceil(n / rows);
-    const gapX = 26; const cw = Math.min(170, Math.floor((geom.w - 24 - (per - 1) * gapX) / per)); const ch = Math.min(200, Math.floor((geom.h - 16 - (rows - 1) * 16) / rows));
+    const n = q.slots; const gx = env.compact ? 14 : 26; const rows = (geom.w - 24 - (n - 1) * gx) / n >= 88 || n <= 3 ? 1 : 2; const per = Math.ceil(n / rows);
+    const gapX = gx; const cw = Math.min(170, Math.floor((geom.w - 24 - (per - 1) * gapX) / per)); const ch = Math.min(200, Math.floor((geom.h - 16 - (rows - 1) * 16) / rows));
     const x0 = (geom.w - (per * cw + (per - 1) * gapX)) / 2;
     const slotsEls = [];
     for (let i = 0; i < n; i += 1) {

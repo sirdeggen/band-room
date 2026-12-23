@@ -40,12 +40,12 @@ export function fillView(env) {
     board.innerHTML = ''; tray.innerHTML = '';
     const bars = p.bars; const labelW = 88; const innerW = geom.w - labelW - 28; beatW = innerW / 4;
     const slotsEls = [];
-    const gapH = 38;
-    rowH = Math.max(64, Math.min(bars === 1 ? 190 : 126, (geom.h - 20 - bars * gapH) / bars));
+    const cmp = env.compact; const gapH = cmp ? 28 : 38; const y0 = cmp ? 6 : 12; // a phone on its side: shorter rows, labels tucked closer
+    rowH = Math.max(cmp ? 56 : 64, Math.min(bars === 1 ? 190 : 126, (geom.h - 2 * y0 - 8 - bars * gapH) / bars));
     const cover = Array(4 * bars).fill(false);
     state.tiles.forEach((t, b) => { if (t) for (let k = 0; k < TILE[t].beats; k += 1) cover[b + k] = true; });
     for (let k = 0; k < bars; k += 1) {
-      const y = 12 + k * (rowH + gapH);
+      const y = y0 + k * (rowH + gapH);
       board.append(box(el('div', 'row-bg'), 8, y - 6, geom.w - 16, rowH + 12));
       const lab = bustEl(dict ? 'mia' : p.who, 'idle', 72); box(lab, 12, y + (rowH - 72) / 2, 72, 72); lab.classList.add('lane-bust'); board.append(lab);
       for (let i = 0; i < 4; i += 1) {
@@ -53,8 +53,8 @@ export function fillView(env) {
         const s = el('div', `slot slot-beat${cover[b] ? ' covered' : ''}`); box(s, labelW + 12 + i * beatW + 2, y, beatW - 4, rowH);
         s._slot = { id: b }; s.dataset.slot = String(b); s.dataset.beatNo = String((b % 4) + 1); s.dataset.c0 = String(2 * b); s.dataset.c1 = String(2 * b + 2);
         board.append(s); slotsEls.push({ id: b, el: s });
-        const n = el('div', 'beat-no', String(i + 1)); box(n, labelW + 12 + i * beatW, y + rowH + 2, beatW, 24); board.append(n);
-        const dot = el('i', `meter${cover[b] ? ' on' : ''}`); dot.style.animationDelay = `${i * 0.75}s`; box(dot, labelW + 12 + i * beatW + beatW / 2 - 6, y + rowH + 26, 12, 8); board.append(dot);
+        const n = el('div', 'beat-no', String(i + 1)); box(n, labelW + 12 + i * beatW, y + rowH + 1, beatW, cmp ? 20 : 24); board.append(n);
+        const dot = el('i', `meter${cover[b] ? ' on' : ''}`); dot.style.animationDelay = `${i * 0.75}s`; box(dot, labelW + 12 + i * beatW + beatW / 2 - 6, y + rowH + (cmp ? 21 : 26), 12, 8); board.append(dot);
       }
       if (dict) {
         for (let i = 0; i < 4; i += 1) { const lamp = el('i', 'lamp'); lamp.dataset.lamp = String(4 * k + i); box(lamp, labelW + 12 + i * beatW + beatW / 2 - 9, y - 3, 18, 18); board.append(lamp); }
@@ -65,7 +65,7 @@ export function fillView(env) {
       if (!t) return;
       const k = Math.floor(b / 4);
       const e = tileEl(p, t, beatW, rowH - 8, { notation: dict });
-      box(e, labelW + 12 + (b % 4) * beatW + 3, 12 + k * (rowH + gapH) + 4, TILE[t].beats * beatW - 6, rowH - 8);
+      box(e, labelW + 12 + (b % 4) * beatW + 3, y0 + k * (rowH + gapH) + 4, TILE[t].beats * beatW - 6, rowH - 8);
       e.dataset.piece = `${t}@${b}`; e.dataset.at = String(b); e.dataset.c0 = String(2 * b); e.dataset.c1 = String(2 * (b + TILE[t].beats)); e.classList.add('placed');
       e._piece = { id: `tile:${t}`, from: b, tile: t, slots: () => slotsEls };
       board.append(e);

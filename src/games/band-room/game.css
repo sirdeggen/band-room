@@ -520,3 +520,58 @@ button.wall-poster { padding: 0; cursor: pointer; font: inherit; }
 /* an empty beat shows its number, big and faint, so the beat is something she can count along */
 .slot-beat:not(.covered)::after { content: attr(data-beat-no); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 400 54px var(--display); color: rgba(23,18,15,.15); pointer-events: none; }
 .puzzle[data-phone="1"] .legend .tray-hint { display: none; }
+
+/* ---- the play screen on a phone on its side: a calm, tight composition (docs/DESIGN.md 3.1, compact) */
+.puzzle[data-compact="1"] .instr-text { margin-left: 18px; margin-right: 10px; font-size: 22px; line-height: 1.12; }
+.puzzle[data-compact="1"] .wish { height: 30px; min-width: 0; font-size: 15px; gap: 6px; padding: 0 10px 0 8px; border-width: 2px; }
+.puzzle[data-compact="1"] .wish .dot { width: 14px; height: 14px; border-width: 2px; }
+[data-compact="1"] .btn .btn-ico { top: 4px; height: 30px; }
+[data-compact="1"] .btn .btn-ico svg { height: 28px; width: 28px; }
+[data-compact="1"] .btn .btn-sticker { bottom: 5px; font-size: 15px; line-height: 18px; padding: 2px 6px 0; }
+.puzzle[data-compact="1"] .cards { gap: 6px; }
+.puzzle[data-compact="1"] .stage-tab { min-height: 0; padding: 0; gap: 0; }
+.puzzle[data-compact="1"] .stage-tab span { display: none; }
+.puzzle[data-compact="1"] .stage-tab b { width: 44px; height: 44px; font-size: 24px; }
+.puzzle[data-compact="1"] .nudge { width: 68px; height: 68px; }
+.puzzle[data-compact="1"] .nudge-row { gap: 16px; }
+.puzzle[data-compact="1"] .nudge-hint, .puzzle[data-compact="1"] .tray-hint { font-size: 18px; }
+
+/* ---- the sleeve designer on a phone on its side: one row of choices at a time, four tabs to pick which */
+.dz-tabs { position: absolute; z-index: 11; display: flex; gap: 8px; }
+.dz-tab { flex: 1; height: 100%; background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); font: 400 18px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
+.dz-tab.on { background: var(--mustard); }
+.designer[data-compact="1"] .designer-rows { justify-content: center; gap: 0; padding: 8px 12px; box-shadow: -8px 8px 0 var(--mustard), -8px 8px 0 4px var(--ink); }
+.designer[data-compact="1"] .drow-name { display: none; }
+.designer[data-compact="1"] .dtile { width: 76px; height: 76px; }
+.designer[data-compact="1"] .dtile.word { width: 112px; }
+.designer[data-compact="1"] .drow-tiles { gap: 8px; }
+
+/* ---- the shelf on a phone on its side */
+[data-compact="1"] .grid { gap: 10px; }
+[data-compact="1"] .grid-sleeve { width: 118px; }
+[data-compact="1"] .grid-sleeve svg { width: 96px; height: 96px; }
+[data-compact="1"] .grid-panel h2 { font-size: 24px; margin-bottom: 4px; }
+[data-compact="1"] .grid-panel, [data-compact="1"] .player-panel { padding: 12px 18px; }
+[data-compact="1"] .player-art svg { width: 170px; height: 170px; }
+[data-compact="1"] .player-art-wrap { width: 320px; height: 190px; }
+[data-compact="1"] .player-disc { width: 140px; height: 140px; left: 18px; top: 24px; }
+[data-compact="1"] .player-disc.slid { transform: translateX(112px); }
+[data-compact="1"] .player-info h2 { font-size: 26px; }
+[data-compact="1"] .player-info p { font-size: 17px; }
+[data-compact="1"] .player-btns { gap: 10px; padding-top: 4px; }
+[data-compact="1"] .player-btns .btn { height: 68px !important; width: 148px !important; }
+[data-compact="1"] .player-btns .btn .btn-sticker { font-size: 15px; padding: 2px 4px 0; }
+[data-compact="1"] .overlay .btn[data-id="close"] .btn-sticker { font-size: 17px; }
+.shelf[data-compact="1"] .press-line, [data-compact="1"] .shelf .press-line { font-size: 18px; line-height: 1.14; padding: 0 14px 0 20px; }
+
+/* ---- the studio on a phone on its side: one page of the crate at a time */
+.studio-tray-in.one-page { justify-content: center; }
+[data-compact="1"] .studio .trow { gap: 8px; flex-wrap: nowrap; }
+[data-compact="1"] .studio .icon-btn { width: 72px; height: 68px; flex: none; }
+[data-compact="1"] .compact-ask { position: relative; }
+[data-compact="1"] .compact-ask .bust { border-width: 2px; }
+[data-compact="1"] .studio .press-line { font-size: 18px; line-height: 1.14; }
+.overlay .btn, .overlay .rbtn { z-index: 70; }
+.studio .page-btn .rbtn-sticker { display: none; }
+[data-compact="1"] .studio .page-btn .rbtn-sticker { display: block; }
+.puzzle[data-compact="1"] .wish { white-space: nowrap; max-width: none; }

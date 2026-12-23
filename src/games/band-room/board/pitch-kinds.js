@@ -33,20 +33,23 @@ export function pitchView(env) {
     let lines = ''; for (let k = 0; k < LADDER; k += 1) lines += `<i style="top:${(k + 0.5) * (100 / LADDER)}%"></i>`;
     col.innerHTML = `<span class="ladder">${lines}</span>`;
     if (d == null) col.insertAdjacentHTML('beforeend', '<span class="rest-ring"></span>');
-    if (opts.ghost != null && d == null) { const gt = pitchTile(g.who, opts.ghost, { w: Math.min(w - 8, 64), h: 30, ghost: true }); gt.style.top = px(Math.max(8, (5 - opts.ghost + 0.5) * (h / LADDER) - 15)); gt.style.left = px((w - Math.min(w - 8, 64)) / 2); col.append(gt); }
+    // a note stands at the height of its pitch; in a short column (a phone on its side) the tile keeps its size and the ladder is spread over what is left
+    const tileH = env.compact ? 30 : Math.min(34, h / LADDER - 2);
+    const centreOf = (deg) => (env.compact ? tileH / 2 + ((5 - deg) / 5) * (h - tileH) : (5 - deg + 0.5) * (h / LADDER));
+    if (opts.ghost != null && d == null) { const gt = pitchTile(g.who, opts.ghost, { w: Math.min(w - 8, 64), h: 30, ghost: true }); gt.style.top = px(env.compact ? centreOf(opts.ghost) - 15 : Math.max(8, (5 - opts.ghost + 0.5) * (h / LADDER) - 15)); gt.style.left = px((w - Math.min(w - 8, 64)) / 2); col.append(gt); }
     board.append(col);
     slotsEls.push({ id, el: col });
     let tileEl = null;
     if (d != null) {
-      const tw = Math.min(w - 8, 68); const th = Math.min(34, h / LADDER - 2);
+      const tw = Math.min(w - 8, 68); const th = tileH;
       tileEl = pitchTile(g.who, d, { w: tw, h: th });
-      box(tileEl, x + (w - tw) / 2, y + (5 - d + 0.5) * (h / LADDER) - th / 2, tw, th);
+      box(tileEl, x + (w - tw) / 2, y + centreOf(d) - th / 2, tw, th);
       tileEl.dataset.piece = `${g.part}${i}`; tileEl.dataset.at = id; tileEl.classList.add('placed'); tileEl.dataset.c0 = col.dataset.c0; tileEl.dataset.c1 = col.dataset.c1;
       if (g.given[i]) tileEl.classList.add('given');
       else tileEl._piece = { id: `pitch:${d}`, from: id, degree: d, slots: () => slotsEls.filter((s) => !s.given) };
       board.append(tileEl);
     }
-    return { cx: x + w / 2, cy: tileEl ? y + (5 - d + 0.5) * (h / LADDER) : null, d, col, tile: tileEl };
+    return { cx: x + w / 2, cy: tileEl ? y + centreOf(d) : null, d, col, tile: tileEl };
   }
 
   function skyline(pts) {
@@ -62,7 +65,7 @@ export function pitchView(env) {
     const slotsEls = [];
     const gs = groups(state);
     if (p.kind === 'callresp') {
-      const labelH = 40; const gap = 28; const colW = Math.min(112, Math.floor((geom.w - 2 * 14 - gap) / 8)); const colH = Math.min(260, geom.h - labelH - 22);
+      const labelH = env.compact ? 34 : 40; const gap = 28; const colW = Math.min(112, Math.floor((geom.w - 2 * 14 - gap) / 8)); const colH = Math.min(260, geom.h - labelH - 22);
       const totalW = 8 * colW + gap; const x0 = (geom.w - totalW) / 2;
       gs.forEach((g, gi) => {
         const gx = x0 + gi * (4 * colW + gap);
@@ -74,7 +77,7 @@ export function pitchView(env) {
       });
       slotsEls.forEach((s) => { s.given = s.el.classList.contains('given'); });
     } else if (p.kind === 'chain') {
-      const g = gs[0]; const thumbH = 76; const gap = 8; const tw = Math.floor((geom.w - 24 - 3 * 34) / 4);
+      const g = gs[0]; const thumbH = env.compact ? 68 : 76; const gap = 8; const tw = Math.floor((geom.w - 24 - 3 * 34) / 4);
       // thumbnails with ribbons between them
       const lastNote = (b) => [...b].reverse().find((d) => d != null);
       for (let b = 0; b < 4; b += 1) {
@@ -87,7 +90,7 @@ export function pitchView(env) {
           board.insertAdjacentHTML('beforeend', `<svg class="ribbon ${ok ? 'taut' : 'slack'}" style="left:${px(tx + tw)};top:${px(4 + thumbH / 2 - 10)}" width="34" height="30" aria-hidden="true"><path d="${ok ? 'M0 12H34' : 'M0 12Q17 30 34 12'}" fill="none" stroke="${ok ? '#0C8087' : '#17120F'}" stroke-width="${ok ? 6 : 3}" ${ok ? '' : 'stroke-dasharray="5 5"'} stroke-linecap="round"/></svg>`);
         }
       }
-      const top = thumbH + 16; const colH = Math.min(230, geom.h - top - 10); const colW = Math.min(120, Math.floor((geom.w - 40) / 4)); const x0 = (geom.w - 4 * colW) / 2;
+      const top = thumbH + (env.compact ? 8 : 16); const colH = Math.min(230, geom.h - top - (env.compact ? 4 : 10)); const colW = Math.min(120, Math.floor((geom.w - 40) / 4)); const x0 = (geom.w - 4 * colW) / 2;
       const pts = [];
       for (let i = 0; i < 4; i += 1) pts.push(column(g.cells, g, i, x0 + i * colW, top, colW - 6, colH, slotsEls, { ghost: i === 0 && state.bars[state.open][0] == null && state.open > 0 ? lastNote(state.bars[state.open - 1]) : null }));
       skyline(pts);
@@ -116,7 +119,7 @@ export function pitchView(env) {
       const g = gs[0]; const n = p.under.length;
       const shape = p.rules.find((r) => r.r === 'shape')?.moves || '';
       const colW = Math.min(100, Math.floor((geom.w - 30) / n)); const x0 = (geom.w - n * colW) / 2;
-      const arrowsH = 40; const underH = 70; const colH = Math.min(230, geom.h - arrowsH - underH - 20);
+      const arrowsH = env.compact ? 36 : 40; const underH = env.compact ? 62 : 70; const colH = Math.min(230, geom.h - arrowsH - underH - 20);
       for (let i = 0; i < shape.length; i += 1) {
         // each arrow sits on a bracket that joins the two columns it speaks about
         const br = el('i', 'arrow-brk', `<svg viewBox="0 0 ${colW} 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11V3H${colW - 2}V11" fill="none" stroke="#17120F" stroke-width="3" stroke-linejoin="round"/></svg>`); box(br, x0 + i * colW + colW / 2, 30, colW, 12); board.append(br);
@@ -134,7 +137,7 @@ export function pitchView(env) {
     }
     // the tray: six pitch tiles, as many as she wants
     const who = p.kind === 'callresp' ? 'audrey' : p.kind === 'chain' ? ['daddy', 'mia', 'mommy', 'audrey'][state.open] : 'audrey';
-    const per = geomT.w < 440 ? 3 : 6; const th = per === 3 ? Math.max(56, Math.min(64, Math.floor((geomT.h - 40) / 2))) : Math.max(56, Math.min(64, geomT.h - 40)); const tw = Math.min(96, Math.floor((geomT.w - 20 - (per - 1) * 10) / per));
+    const per = geomT.w < 440 ? 3 : 6; const th = env.compact ? Math.max(56, Math.min(68, geomT.h - 20)) : per === 3 ? Math.max(56, Math.min(64, Math.floor((geomT.h - 40) / 2))) : Math.max(56, Math.min(64, geomT.h - 40)); const tw = Math.min(96, Math.floor((geomT.w - 20 - (per - 1) * 10) / per));
     const row = el('div', 'pitch-tray');
     for (let d = 0; d < 6; d += 1) {
       const t = pitchTile(who, d, { w: tw, h: th });

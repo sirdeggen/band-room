@@ -122,7 +122,8 @@ export function titleLayout(view, { hasSave }) {
  * The play screen. `rows` is how many lines of wish cards (1 or 2), `boardH` the board's own
  * height wish; the board takes what is left between the cards and the tray.
  */
-export function playLayout(view, { cardRows = 1, boardWish = 330, trayWish = 9999 } = {}) {
+export function playLayout(view, { cardRows = 1, boardWish = 330, trayWish = 9999, listen = false, tabs = false, stage = 1 } = {}) {
+  if (view.compact) return compactPlay(view, { cardRows, boardWish, trayWish, listen, tabs, stage });
   const ch = chrome(view); const { u } = view;
   const L = ch.left; const T = ch.top; const R = ch.right; const B = ch.bottom;
   const barH = view.phone ? 124 : 76; // a phone's instruction may need a third line
@@ -177,6 +178,36 @@ export function playLayout(view, { cardRows = 1, boardWish = 330, trayWish = 999
   return out;
 }
 
+/**
+ * The play screen on a phone on its side (the stage is 440 high). Everything that is a control keeps its size; what
+ * gives way is the picture: Audrey and the band step out, the wish cards become one row of small chips, the board
+ * and the crate share what is left. Home, Hear and Sound make one row at the top, the four big buttons one column.
+ */
+function compactPlay(view, { cardRows, boardWish, trayWish, listen, tabs, stage }) {
+  const ch = chrome(view); const { left: L, top: T, right: R, bottom: B } = ch;
+  const home = ch.home; const sound = ch.sound;
+  const speaker = rect(L + 72 + 8, T, 72, 72);
+  const listenR = listen ? rect(sound.x - 8 - 84, T, 84, 72) : null;
+  const instrR = (listenR ? listenR.x : sound.x) - 8;
+  // the finale's two stages are two round buttons at the top, so that the board keeps all its height
+  const tabRects = tabs ? [rect(speaker.x + 72 + 8, T, 72, 72), rect(speaker.x + 2 * (72 + 8), T, 72, 72)] : null;
+  const instrX = tabs ? tabRects[1].x + 72 + 8 : speaker.x + 72 + 8;
+  const instr = rect(instrX, T, instrR - instrX, 72);
+  const railW = 84; const railH = 68;
+  const rail = {}; let y = T + 72 + 8;
+  for (const k of ['play', 'hint', 'undo', 'press']) { rail[k] = rect(R - railW, y, railW, railH); y += railH + 6; }
+  const mainR = R - railW - 10;
+  const cardH = 30; const cardsH = cardRows * cardH + (cardRows - 1) * 6;
+  const cards = rect(L, T + 72 + 8, mainR - L, cardsH);
+  const boardY = cards.y + cardsH + 8;
+  const trayH = tabs ? (stage === 1 ? 100 : 124) : 112; void trayWish;
+  const trayY = B - trayH;
+  const board = rect(L, boardY, mainR - L, Math.min(boardWish, trayY - 6 - boardY));
+  const tray = rect(L, trayY, mainR - L, trayH);
+  const none = rect(0, 0, 0, 0);
+  return { ...ch, home, sound, instr, speaker, cards, board, tray, audrey: none, rail, band: none, listen: listenR, tabs: tabRects };
+}
+
 /** Cell width for a board of `cells` cells in `width` px with a label column. */
 export function cellWidth(width, cells, label = 96) { return Math.floor((width - label) / cells); }
 
@@ -186,7 +217,8 @@ export function controlRects(l) {
   const add = (name, r, min = MIN_TARGET) => { if (r) out.push({ name, ...r, min }); };
   add('home', l.home, 72); add('sound', l.sound, 64);
   if (l.speaker) add('speaker', l.speaker, l.speaker.w);
-  if (l.rail) for (const [k, r] of Object.entries(l.rail)) add(k, r, k === 'undo' ? 72 : 84);
+  if (l.listen) add('listen', l.listen, 68);
+  if (l.rail) for (const [k, r] of Object.entries(l.rail)) add(k, r, r.h < 84 ? 68 : k === 'undo' ? 72 : 84);
   if (l.buttons) for (const [k, r] of Object.entries(l.buttons)) add(k, r, 84);
   if (l.about) add('about', l.about, 64);
   return out;

@@ -21,12 +21,12 @@ export function layerView(env, q, access) {
     last = state;
     board.innerHTML = '';
     const sh = shiftsOf(state);
-    const labelW = 92; x0 = labelW + 8; cw = Math.floor((geom.w - x0 - 14 - 56) / N); // 56 px of gutter on the right for the slide arrows, so no hit ever sits under them
-    laneH = Math.max(52, Math.min(108, Math.floor((geom.h - 50) / lanes.length)));
-    y0 = 42;
+    const cmp = env.compact; const labelW = cmp ? 72 : 92; x0 = labelW + 8; cw = Math.floor((geom.w - x0 - 14 - (cmp ? 48 : 56)) / N); // 56 px of gutter on the right for the slide arrows, so no hit ever sits under them
+    y0 = cmp ? 30 : 42; // a phone on its side: a slimmer ruler and lanes that share the height
+    laneH = cmp ? Math.max(26, Math.min(108, Math.floor((geom.h - y0 - 4) / lanes.length))) : Math.max(52, Math.min(108, Math.floor((geom.h - 50) / lanes.length)));
     // ruler
-    for (let b = 0; b < N / 2; b += 1) { const n = el('div', 'beat-no', String(b + 1)); box(n, x0 + b * 2 * cw, 4, 2 * cw, 26); board.append(n); }
-    for (let c = 0; c <= N; c += 1) { const t = el('i', c % 2 ? 'tick half' : 'tick'); box(t, x0 + c * cw - 1, 28, 2, c % 2 ? 6 : 12); board.append(t); }
+    for (let b = 0; b < N / 2; b += 1) { const n = el('div', 'beat-no', String(b + 1)); box(n, x0 + b * 2 * cw, cmp ? 0 : 4, 2 * cw, cmp ? 20 : 26); board.append(n); }
+    for (let c = 0; c <= N; c += 1) { const t = el('i', c % 2 ? 'tick half' : 'tick'); box(t, x0 + c * cw - 1, cmp ? 20 : 28, 2, c % 2 ? 4 : 8); board.append(t); }
     const hits = layerHits({ cells: N, lanes }, sh); const tg = tangles({ cells: N, lanes, rules: q.rules }, sh);
     // lane rows
     lanes.forEach((l, i) => {

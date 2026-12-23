@@ -50,6 +50,9 @@ export function createApp(host, api) {
     return viewOf(stage.clientWidth || innerWidth, stage.clientHeight || innerHeight, { top: I.top / scale, right: I.right / scale, bottom: I.bottom / scale, left: I.left / scale });
   };
   ctx.scale = () => scale;
+  // CSS can tell a phone on its side from the stage itself
+  const markCompact = () => { stage.dataset.compact = ctx.view().compact ? '1' : ''; };
+  markCompact();
 
   /** Text of a line with {A}, {B}, {n}, {dir}, {tile} filled in. */
   ctx.text = (id, vars = {}) => {
@@ -118,7 +121,7 @@ export function createApp(host, api) {
     }).catch((e) => { console.error(e); try { run(); } catch { /* ignore */ } }).finally(() => { wipeEl.remove(); ctx.busy = false; flushPending(); });
   };
 
-  const onResize = () => { try { applyScale(); ctx.current?.relayout?.(); } catch (e) { console.error(e); } };
+  const onResize = () => { try { applyScale(); markCompact(); ctx.current?.relayout?.(); } catch (e) { console.error(e); } };
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
   const flush = () => ctx.saver.flush();
