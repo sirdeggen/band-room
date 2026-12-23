@@ -929,7 +929,7 @@ Where the build found a flaw or made a choice that this document did not, the ch
 
 **Mismatches to report**
 
-- The task text asks for the commit trailer "Claude Opus 5.6"; the session's own attribution reminder says "Claude Sonnet 5.5". The first eleven commits of review round 1 carry "Opus 5.6", the rest follow the session's line.
+- The task text asks for the commit trailer "Claude Opus 5.6"; the session's own attribution reminder says "Claude Sonnet 5.5". The earlier commits of review round 1 carry "Opus 5.6", the later ones follow the session's line.
 - The gate's `reload` waits one second and the play script waits for the block wipe (`state().busy`) before every tap; a tap during the wipe is swallowed by design.
 
 ## 11. Review round 1: what changed (this section wins over the older text above)
