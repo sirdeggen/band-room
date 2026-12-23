@@ -27,7 +27,7 @@ export function mount(root, api) {
   }
   const ctx = createApp(root, { ...api, dev });
   ctx.screens = { title: titleScreen, story: storyScreen, puzzle: puzzleScreen, press: pressScreen, rest: restScreen, designer: designerScreen, shelf: shelfScreen, studio: studioScreen, confirm: confirmScreen, about: aboutScreen, scene: sceneOnly };
-  installTestHook(ctx, root);
+  installTestHook(ctx, ctx.root);
   // a dev shortcut: ?room=puzzle:c3p8, ?room=story:2, ?room=rest:3 ...
   const [name, arg, arg2] = (dev || 'title').split(':');
   const params = { scene: { id: arg }, puzzle: { id: arg }, story: { ch: +arg || 1, step: +arg2 || 0 }, rest: { ch: +arg || 1 }, press: { id: arg }, designer: { ch: +arg || 1 } }[name] || {};

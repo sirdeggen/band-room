@@ -1,3 +1,5 @@
+import { coverScale } from '../layout.js';
+
 /**
  * The printing press. A scene is drawn in four plates (teal, mustard, magenta, black key), each
  * a flat single-ink canvas, then laid on cream paper with `multiply` and a small misregistration,
@@ -204,7 +206,7 @@ export function pixelScale(w, h, dprIn = globalThis.devicePixelRatio || 1) {
 export function press(seed, w, h, design) {
   const dpr = pixelScale(w, h);
   const cw = Math.round(w * dpr); const ch = Math.round(h * dpr);
-  const s = Math.max(w / design.w, h / design.h);
+  const s = coverScale(design, w, h);
   const ox = (w - design.w * s) / 2; const oy = (h - design.h * s) / 2;
   const rand = rng(seed);
   const table = noiseTable(rand);

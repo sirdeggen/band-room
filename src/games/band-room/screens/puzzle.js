@@ -115,7 +115,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     const view = ctx.view();
     const first = playLayout(view, { cardRows: 1, boardWish: 330 });
     const rows = cardRowsFor(first.cards.w);
-    const wish = p.kind === 'concert' ? (stage === 2 ? 250 : 400) : { fill: 300, dictate: 300, layer: 360, callresp: 330, chain: 330, loop: 330, contour: 330, form: 300 }[p.kind] || 330;
+    const wish = p.kind === 'concert' ? (stage === 2 ? 250 : 400) : { fill: p.bars === 1 ? 250 : 320, dictate: 300, layer: 360, callresp: 330, chain: 330, loop: 330, contour: 330, form: 300 }[p.kind] || 330;
     L = playLayout(view, { cardRows: rows, boardWish: wish });
     el0.style.setProperty('--u', view.u);
     const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
@@ -243,6 +243,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     const text = ctx.text(h.line.id, h.line.vars);
     const spoken = hintLevel === 1 && h.clue ? `${h.clue} ${text}` : text;
     ctx.say(h.line.id, h.line.vars, { text: spoken });
+    setLine(spoken); lateAsk = false;
     if (hintLevel === 1) {
       const t = h.target && kv.target?.(h.target);
       if (t) spotlight(t);
@@ -323,13 +324,14 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   }, 1000);
 
   /* ------------------------------------------------------------- opening lines */
+  let lateAsk = true;
   function begin() {
     const word = p.word; const first = !story.seen.words.includes(id);
     if (first) {
       story.seen.words.push(id);
       ctx.say('word', {}, { text: word, who: 'narrator' });
       const ms = Math.max(3200, word.split(' ').length * 420 + 800);
-      later(() => { if (!ctx.speech) return; ctx.say('ask', {}, { text: p.ask, who: 'narrator' }); setLine(p.ask); }, ms);
+      later(() => { if (!lateAsk) return; ctx.say('ask', {}, { text: p.ask, who: 'narrator' }); setLine(p.ask); }, ms);
       setLine(word);
     } else { ctx.say('ask', {}, { text: p.ask, who: 'narrator' }); setLine(p.ask); }
   }

@@ -1,3 +1,4 @@
+.stage { position: absolute; left: 0; top: 0; right: 0; bottom: 0; transform-origin: 0 0; overflow: hidden; }
 .screen { position: absolute; inset: 0; overflow: hidden; background: var(--paper); touch-action: none; }
 .scene-host { position: absolute; inset: 0; }
 .scene-canvas { position: absolute; left: 0; top: 0; display: block; }
@@ -364,3 +365,4 @@
 .card-tray.tight .sl-name { font-size: 15px; padding: 0 4px; }
 .card-tray.tight .sl-vol { padding: 0 4px; } .card-tray.tight .sl-vol em { font-size: 15px; }
 .board > .sleeve { position: absolute; }
+.tab-note .where { max-width: 100%; }

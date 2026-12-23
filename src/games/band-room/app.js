@@ -23,7 +23,14 @@ function readInsets() {
   return out;
 }
 
-export function createApp(root, api) {
+/** On a phone the whole stage is drawn at a larger logical size and scaled down, so the layout stays composed. */
+const PHONE_SHORT = 600;
+
+export function createApp(host, api) {
+  const stage = document.createElement('div');
+  stage.className = 'stage';
+  host.append(stage);
+  const root = stage;
   const session = loadSession();
   const ctx = {
     root, audio: api.audio, onHome: api.onHome, dev: api.dev || null,
@@ -33,10 +40,20 @@ export function createApp(root, api) {
   };
   ctx.saver = createSaver(() => ctx.session);
   const insetsCache = { v: null };
+  let scale = 1;
+  const applyScale = () => {
+    const short = Math.min(host.clientWidth || innerWidth, host.clientHeight || innerHeight);
+    scale = short < PHONE_SHORT ? short / PHONE_SHORT : 1;
+    if (scale < 1) Object.assign(stage.style, { width: `${(host.clientWidth || innerWidth) / scale}px`, height: `${(host.clientHeight || innerHeight) / scale}px`, transform: `scale(${scale})`, right: 'auto', bottom: 'auto' });
+    else Object.assign(stage.style, { width: '', height: '', transform: '', right: '0', bottom: '0' });
+  };
+  applyScale();
   ctx.view = () => {
     insetsCache.v = insetsCache.v || readInsets();
-    return viewOf(root.clientWidth || innerWidth, root.clientHeight || innerHeight, insetsCache.v);
+    const I = insetsCache.v;
+    return viewOf(stage.clientWidth || innerWidth, stage.clientHeight || innerHeight, { top: I.top / scale, right: I.right / scale, bottom: I.bottom / scale, left: I.left / scale });
   };
+  ctx.scale = () => scale;
 
   /** Text of a line with {A}, {B}, {n}, {dir}, {tile} filled in. */
   ctx.text = (id, vars = {}) => {
@@ -105,7 +122,7 @@ export function createApp(root, api) {
     }).catch((e) => { console.error(e); try { run(); } catch { /* ignore */ } }).finally(() => { wipeEl.remove(); ctx.busy = false; flushPending(); });
   };
 
-  const onResize = () => { try { ctx.current?.relayout?.(); } catch (e) { console.error(e); } };
+  const onResize = () => { try { applyScale(); ctx.current?.relayout?.(); } catch (e) { console.error(e); } };
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
   const flush = () => ctx.saver.flush();

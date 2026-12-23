@@ -28,8 +28,12 @@ export function viewOf(w, h, insets = NO_INSETS) {
 }
 
 /** The cover mapping from a scene's design space to the screen. */
+export function coverScale(design, w, h) {
+  // very tall screens (a phone) fit the width instead of cropping the sides off the lettering
+  return h / w > 1.45 ? w / design.w : Math.max(w / design.w, h / design.h);
+}
 export function cover(design, w, h) {
-  const s = Math.max(w / design.w, h / design.h);
+  const s = coverScale(design, w, h);
   return { s, ox: (w - design.w * s) / 2, oy: (h - design.h * s) / 2 };
 }
 /** A design-space box as css pixels. */
