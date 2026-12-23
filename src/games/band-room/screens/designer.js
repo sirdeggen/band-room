@@ -6,6 +6,7 @@ import { CHAPTERS } from '../story.js';
 import { CAST } from '../../../cast.js';
 import { el, px } from '../board/common.js';
 import { countedIn } from './press.js';
+import { GAP } from '../layout.js';
 
 import { sfxFor } from '../sound-ui.js';
 import { mountScene } from '../render/stage.js';
@@ -36,7 +37,8 @@ export function designerScreen(ctx, { ch = null, free = null, from = null }) {
   let cat = 0; const CATS = [['Colours', 'colour'], ['Layout', 'layout'], ['Friend', 'friend'], ['Title', 'word']];
   const catTabs = el('div', 'dz-tabs'); catTabs.hidden = true;
   CATS.forEach(([name, key], i) => { const b = el('button', 'dz-tab', name, { type: 'button', 'aria-label': `Choose ${name.toLowerCase()}` }); b.dataset.id = `cat-${key}`; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); cat = i; sfx.tock(); showCat(); }); catTabs.append(b); });
-  function showCat() { const on = !!ctx.view().compact; catTabs.hidden = !on; [...rows.children].forEach((r, i) => { r.hidden = on && i !== cat; }); [...catTabs.children].forEach((b, i) => b.classList.toggle('on', i === cat)); }
+  const tabbed = () => { const v = ctx.view(); return !!(v.compact || (v.phone && v.portrait)); };
+  function showCat() { const on = tabbed(); catTabs.hidden = !on; [...rows.children].forEach((r, i) => { r.hidden = on && i !== cat; }); [...catTabs.children].forEach((b, i) => b.classList.toggle('on', i === cat)); }
   root.append(host, rack, preview, catTabs, rows, line, pressBtn, home, ...(back ? [back] : []));
   const tile = (cls, html, label, fn, id) => { const b = el('button', `dtile ${cls}`, html, { type: 'button', 'aria-label': label }); b.dataset.id = id; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); }); return b; };
   function build() {
@@ -90,6 +92,22 @@ export function designerScreen(ctx, { ch = null, free = null, from = null }) {
       Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right), height: '72px' });
       const top = m + I.top + 72 + 20; const bottom = v.h - m - I.bottom;
       root.dataset.compact = v.compact ? '1' : '';
+      root.dataset.tabbed = tabbed() ? '1' : '';
+      if (v.phone && v.portrait) { // a phone standing up: the sleeve, four tabs, one row of choices, Back and Press
+        const ps = Math.min(250, Math.round(v.w * 0.58)); const ty = top;
+        rack.hidden = true;
+        Object.assign(preview.style, { left: px((v.w - ps) / 2), top: px(ty), width: px(ps), height: px(ps) });
+        const tabsY = ty + ps + 16; const rw = v.w - 2 * m - I.left - I.right;
+        Object.assign(catTabs.style, { left: px(m + I.left), top: px(tabsY), width: px(rw), height: '68px' });
+        const rowsTop = tabsY + 68 + 10; const rowsBottom = bottom - 84 - 14;
+        Object.assign(rows.style, { left: px(m + I.left), top: px(rowsTop), width: px(rw), height: px(rowsBottom - rowsTop), right: 'auto', bottom: 'auto' });
+        const bw = Math.floor((rw - GAP) / 2);
+        Object.assign(pressBtn.style, { left: px(m + I.left + rw - bw), top: px(bottom - 84), width: px(bw), height: '84px' });
+        if (back) Object.assign(back.style, { left: px(m + I.left), top: px(bottom - 84), width: px(bw), height: '84px' });
+        showCat(); paint();
+        const svg1 = preview.firstChild; if (svg1) { svg1.removeAttribute('width'); svg1.style.height = '100%'; svg1.style.width = '100%'; }
+        return;
+      }
       if (v.compact) {
         const ps = 200; const rx = m + I.left + ps + 24; const rw = v.w - m - I.right - rx; const ty = m + I.top + 72 + 10;
         Object.assign(preview.style, { left: px(m + I.left), top: px(ty + 4), width: px(ps), height: px(ps) });
