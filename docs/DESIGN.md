@@ -970,3 +970,39 @@ Two critics reviewed the build. These are the rules that now hold; each is check
 **Studio.** A first visit starts with Twinkle in Audrey's lane. Lanes carry their friend's tint, the portraits say "Ask", Hot Cross Buns has its rests. When the shelf holds 24 records, a new song asks which record to replace (nothing is overwritten silently). Tapping a tray piece of the same kind while holding a placed one puts the placed one back.
 
 **Deliberately not done.** Ghost outlines for every chapter's album that is still to come: the bible forbids teasing locked things, so only the next place she can fill is outlined.
+
+## 12. Review round 2: what changed (this section wins over the older text above)
+
+Two more critics reviewed the build. Each finding was reproduced; these rules now hold.
+
+**Positions.** Only the story's own sleeve step (chapter 5, opened `from: 'story'`) records `story.pos`. The Studio, the shelf and the album designer opened from a resting scene are visits and never move Continue. `play.mjs` proves it for the replay path.
+
+**Design lines.** Each album designer says its own line: `dz.album` for chapters 1 to 4, `c5.e6` (the finale's) only in chapter 5, `dz.free` for a Studio song. `press.1` now reads "Pick the colours, then press it", because the record is not pressed yet.
+
+**Playing a chapter again.** Each chapter poster on the shelf is a button (`poster-N`, 88 px wide, 112 px high in landscape). It opens a picker of that chapter's solved puzzles (`again-<id>`); a puzzle opens on an empty board with `replay` and `fresh`, goes through the pressing room and returns to the shelf. `story.pos`, `story.chapter` and the solved flags are never written. The last resting scene has a fourth equal button, Play again, which goes to the shelf.
+
+**Hints.** A note that must come out of a rest slot is asked for with `h2.rest` ("Take the note out of slot N. It is a rest."), never "the note undefined".
+
+**Words.** "Who counts us in? Luke has not counted in yet." (a baton is what a turn means here, so chapter 2 no longer claims Luke and Mia have had no turn). The single's title skips possessives (Mommy's Long Note is "Long"). The finale card reads "No part twice running". Wish cards are three words or fewer and one line (c3p9, c3p10, c4p13, c5p16).
+
+**The play screen.** The board is a plate in the chapter's own colour (`--sheet`), cream lanes on it; wish chips are 54 px (44 on a phone); boards are shorter (270 px at most for pitch kinds) so the band's faces show beside the board and the scene shows between board and crate. Audrey is up to 400 px tall (about 43% of a 768 px screen) with a closed soft smile; the pursed-lip face is the thinking face only, and she starts a puzzle idle. A layer clash is a hatched column across every lane that touches it, the knot mark is 44 px, and the slide arrows have a 56 px gutter of their own. Lanes grow to fill a tall board.
+
+**Choice scene.** The three sleeves hang from the top of the stage on a cord with pegs, above every head: nothing covers a face in landscape or portrait.
+
+**Titles.** Portrait: the lettering is lower and smaller so the Grown-ups and Sound labels clear the D; the caption is one line and sits above every head; Begin/Continue is a 480 px sticker; the second record behind Audrey is hidden (the vinyl O is the record). Landscape: the record sits behind Mia, where it reads as a record. Phone: the stage fills 72% of the screen height, the caption rides the black band above the buttons, `PHONE_SHORT` is 440 so 72 px controls are at least 64 px on glass at 390 wide, the speaker is 72 px on a phone, and wish cards sit two to a row.
+
+**Scenes.** The tram has a grab rail and hanging straps. Maple House has bunting, a finished piano (lid runner, candles, a music desk with a printed sheet) and Mrs. Wren fully in frame. Chapter 1's muddle has one bubble per friend, pointing at them, each with their instrument's mark. The concert dims the room and a spotlight beam finds each friend in turn. The pause card sits on the black strip in place of the buttons, so the featured record stays in view. Handing over the baton names the friend ("Audrey hands the baton to Luke") and shows their count-in bubble ticking 1 2 3 4.
+
+**Pressing room.** A real turntable (plinth, strobe-dotted platter, felt mat, spindle, speed sticker). The record drops in below the caption, fading in, never over it.
+
+**Hands and tiles.** Hands are mittens with a thumb and two knuckle lines. A lifted tile tilts 4 degrees over a magenta shadow plate, and a landed piece pops its sound shape (a ghost of the same shape swells and fades).
+
+**Studio.** A held note's shape stretches to the whole note, so its letter sits on it.
+
+**Voice.** A long press (600 ms) on the speaker in a puzzle switches the voice off or on and says so ("Voice off") for 1.8 s.
+
+**The designer.** Her other records lean on a shelf under the sleeve she is designing (landscape).
+
+**Ramp.** Clack-a-Clack no longer gives the first carriage whole: cells 0 and 2 are blank and are found from the later carriages (still one solution).
+
+**Deliberately not done.** (1) Room 2's "Room for Mia" stays a one-slide puzzle: it is the first layer puzzle (difficulty 3) and exists to teach the slide. (2) The heap growth over screen changes was measured again and is about 11 KB a cycle for the shelf and the same for the grown-ups note (the control): no leak found. (3) The finale's order and the difficulty numbers of chapter 5 are unchanged: the form puzzle is meant to be a calm step before the finale.
