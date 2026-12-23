@@ -82,9 +82,10 @@ export function restScreen(ctx, { ch }) {
     const v = ctx.view(); const m = Math.round(16 * v.u); const I = v.insets;
     const bw = v.w - 2 * m - I.left - I.right;
     const widths = buttons.map((b) => (b === baton ? 230 : 190)); const tot = widths.reduce((a, c) => a + c, 0) + (buttons.length - 1) * GAP;
-    const rowsN = tot > bw ? 2 : 1; const perRow = Math.ceil(buttons.length / rowsN);
-    const stripH = rowsN * 84 + (rowsN - 1) * GAP + 2 * 14 + I.bottom + Math.max(0, m - 14);
-    const stripTop = v.h - stripH; const rowY = stripTop + 14;
+    const bh = v.compact ? 68 : 84; // a phone on its side: one row of shorter buttons, the labels a little narrower
+    const rowsN = tot > bw && !(v.compact && tot * 0.82 <= bw) ? 2 : 1; const perRow = Math.ceil(buttons.length / rowsN);
+    const stripH = rowsN * bh + (rowsN - 1) * GAP + 2 * (v.compact ? 10 : 14) + I.bottom + Math.max(0, m - 14);
+    const stripTop = v.h - stripH; const rowY = stripTop + (v.compact ? 10 : 14);
     Object.assign(strip.style, { left: '0', right: '0', top: px(stripTop), height: px(stripH) });
     // the band stands behind: smaller than in the story, feet on the strip
     const c = place(v, { x: 0, y: 0, w: 1, h: 1 }); const stripD = (stripTop - c.y) / c.s;
@@ -102,7 +103,7 @@ export function restScreen(ctx, { ch }) {
       const group = buttons.slice(r2 * perRow, r2 * perRow + perRow);
       const ws = rowsN === 1 ? group.map((b) => (b === baton ? 230 : 190) * Math.min(1, bw / tot)) : group.map(() => (bw - (perRow - 1) * GAP) / perRow);
       const total = ws.reduce((a, c2) => a + c2, 0) + (group.length - 1) * GAP; let x = (v.w - total) / 2;
-      group.forEach((b, i) => { Object.assign(b.style, { left: px(x), top: px(rowY + r2 * (84 + GAP)), width: px(ws[i]), height: '84px' }); x += ws[i] + GAP; });
+      group.forEach((b, i) => { Object.assign(b.style, { left: px(x), top: px(rowY + r2 * (bh + GAP)), width: px(ws[i]), height: `${bh}px` }); x += ws[i] + GAP; });
     }
     void bwEach;
     // the stand: the chapter's record, big, lit from above; the bench of the other records under it
