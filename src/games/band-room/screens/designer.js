@@ -32,7 +32,12 @@ export function designerScreen(ctx, { ch = null, free = null, from = null }) {
   const home = roundButton({ icon: 'home', label: 'Home', aria: 'Home', id: 'home', cls: 'home-btn' }, () => ctx.onHome());
   const line = el('div', 'press-line pn'); line.setAttribute('aria-live', 'polite');
   const back = from === 'rest' || from === 'studio' ? button({ label: 'Back', icon: 'back', ink: 'teal', w: 140, h: 84, id: 'close', aria: 'Back' }, () => (from === 'rest' ? ctx.go('rest', { ch }) : ctx.go('studio'))) : null;
-  root.append(host, rack, preview, rows, line, pressBtn, home, ...(back ? [back] : []));
+  // on a phone on its side only one row of choices shows at a time; four tabs choose which
+  let cat = 0; const CATS = [['Colours', 'colour'], ['Layout', 'layout'], ['Friend', 'friend'], ['Title', 'word']];
+  const catTabs = el('div', 'dz-tabs'); catTabs.hidden = true;
+  CATS.forEach(([name, key], i) => { const b = el('button', 'dz-tab', name, { type: 'button', 'aria-label': `Choose ${name.toLowerCase()}` }); b.dataset.id = `cat-${key}`; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); cat = i; sfx.tock(); showCat(); }); catTabs.append(b); });
+  function showCat() { const on = !!ctx.view().compact; catTabs.hidden = !on; [...rows.children].forEach((r, i) => { r.hidden = on && i !== cat; }); [...catTabs.children].forEach((b, i) => b.classList.toggle('on', i === cat)); }
+  root.append(host, rack, preview, catTabs, rows, line, pressBtn, home, ...(back ? [back] : []));
   const tile = (cls, html, label, fn, id) => { const b = el('button', `dtile ${cls}`, html, { type: 'button', 'aria-label': label }); b.dataset.id = id; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); }); return b; };
   function build() {
     rows.innerHTML = '';
@@ -41,6 +46,7 @@ export function designerScreen(ctx, { ch = null, free = null, from = null }) {
     const t2 = row('Layout'); LAYOUTS.forEach((n, i) => t2.append(tile(look.layout === i ? 'on' : '', sleeveSvg({ ...mk(), look: { ...look, layout: i } }, { size: 84, peek: false }), `Layout: ${n}`, () => set({ layout: i }), `layout${i}`)));
     const t3 = row('Cover friend'); COVER_FRIENDS.forEach((f, i) => t3.append(tile(look.friend === f ? 'on' : '', `<span class="face-tile">${figureSvg(f, { crop: 'face', state: 'idle' })}</span>`, `Cover: ${CAST[f].name}`, () => set({ friend: f }), `friend${i}`)));
     const t4 = row('Title'); words.forEach((w, i) => t4.append(tile(look.word === w ? 'on word' : 'word', `<span class="wd">${free ? '' : ''}${w}</span>`, `Title: ${w}`, () => set({ word: w, motif: WORD_ICON[w] || '' }), `word${i}`)));
+    showCat();
   }
   function paint() { preview.innerHTML = sleeveSvg(mk(), { size: 300, peek: true }); }
   function set(p) { look = { ...look, ...p }; sfx.tock(); build(); paint(); preview.animate([{ transform: 'translateX(14px)', opacity: 0.6 }, { transform: 'none', opacity: 1 }], { duration: ctx.reduced() ? 1 : 200 }); }
@@ -83,6 +89,20 @@ export function designerScreen(ctx, { ch = null, free = null, from = null }) {
       Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });
       Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right), height: '72px' });
       const top = m + I.top + 72 + 20; const bottom = v.h - m - I.bottom;
+      root.dataset.compact = v.compact ? '1' : '';
+      if (v.compact) {
+        const ps = 200; const rx = m + I.left + ps + 24; const rw = v.w - m - I.right - rx; const ty = m + I.top + 72 + 10;
+        Object.assign(preview.style, { left: px(m + I.left), top: px(ty + 4), width: px(ps), height: px(ps) });
+        rack.hidden = true;
+        Object.assign(catTabs.style, { left: px(rx), top: px(ty), width: px(rw), height: '68px' });
+        Object.assign(rows.style, { left: px(rx), top: px(ty + 68 + 8), width: px(rw), height: px(bottom - 84 - 12 - (ty + 68 + 8)), right: 'auto', bottom: 'auto' });
+        Object.assign(pressBtn.style, { left: px(v.w - m - I.right - 190), top: px(bottom - 84), width: '190px', height: '84px' });
+        if (back) Object.assign(back.style, { left: px(m + I.left), top: px(bottom - 84), width: '140px', height: '84px' });
+        showCat(); paint();
+        const svg0 = preview.firstChild; if (svg0) { svg0.removeAttribute('width'); svg0.style.height = '100%'; svg0.style.width = '100%'; }
+        return;
+      }
+      showCat();
       if (!v.portrait) {
         const pw = Math.round(v.w * 0.38);
         Object.assign(preview.style, { left: px(m + I.left), top: px(top + 10), width: px(pw), height: px(pw * 0.8) });
