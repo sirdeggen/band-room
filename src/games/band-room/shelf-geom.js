@@ -25,3 +25,22 @@ export function shelfCompact(view, { posters = 1 } = {}) {
   });
   return { home: c.home, sound, title, about, line, story, studio, poster, racks, maxX, colX, bottom: c.bottom };
 }
+
+/**
+ * The shelf on a phone standing up (the stage is 440 wide): the buttons in one row, Audrey's words under them,
+ * the chapter posters in one row of small tabs, then the three racks, with Story and Studio at the bottom.
+ */
+export function shelfStanding(view, { posters = 1 } = {}) {
+  const c = chrome(view); const { left: L, top: T, right: Rt, bottom: B } = c;
+  const sound = c.sound; const title = R(sound.x - 8 - 72, T, 72, 72); const about = R(title.x - 8 - 72 - 22, T, 72, 72);
+  const line = R(L, T + 72 + 8, Rt - L, 84);
+  const py = line.y + 84 + 10; const poster = (i) => R(L + i * 74, py, 68, 68);
+  const size = 120; const step = Math.round(size * 0.74); const y0 = py + 68 + 30; const gapY = size + 44;
+  const maxX = Rt;
+  const racks = [0, 1, 2].map((k) => {
+    const y = y0 + k * gapY;
+    return { y, plaque: R(L + 8, y + size, 176, 68), x0: L + 4, fit: Math.max(1, Math.floor((maxX - (L + 4) - size) / step) + 1), board: R(L - 8, y + size - 6, maxX - L + 16, 46) };
+  });
+  const story = R(Rt - 150 - 16 - 150, B - 84, 150, 84); const studio = R(Rt - 150, B - 84, 150, 84);
+  return { home: c.home, sound, title, about, line, poster, racks, story, studio, size, step, bottom: B };
+}
