@@ -26,7 +26,7 @@ export function shelfScreen(ctx) {
   const title = roundButton({ icon: 'close', label: 'Title', aria: 'Back to the title', id: 'title', cls: 'title-btn' }, () => ctx.go('title'));
   const story = button({ label: 'Story', icon: 'play', ink: 'magenta', w: 150, h: 84, id: 'story', aria: 'Story' }, () => resume());
   const studio = button({ label: 'Studio', icon: 'studio', ink: 'mustard', w: 150, h: 84, id: 'studio', aria: 'Studio' }, () => ctx.go('studio'));
-  const about = roundButton({ icon: 'grownups', label: 'Grown-ups', size: 64, aria: 'Grown-ups', id: 'about', cls: 'about-btn' }, () => ctx.go('about', {}, { wipe: false }));
+  const about = roundButton({ icon: 'grownups', label: 'Grown-ups', size: 72, aria: 'Grown-ups', id: 'about', cls: 'about-btn' }, () => ctx.go('about', {}, { wipe: false }));
   const line = el('div', 'press-line pn'); line.setAttribute('aria-live', 'polite');
   const overlay = el('div', 'overlay'); overlay.hidden = true;
   root.append(host, wall, aud, line, story, studio, about, home, sound, title, overlay);
@@ -161,8 +161,8 @@ export function shelfScreen(ctx) {
       Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });
       Object.assign(sound.style, { left: px(v.w - m - I.right - 72), top: px(m + I.top), width: '72px', height: '72px' });
       Object.assign(title.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(m + I.top), width: '72px', height: '72px' });
-      Object.assign(about.style, { left: px(v.w - m - I.right - 72 - 2 * (GAP + 72) - 0), top: px(m + I.top + 4), width: '64px', height: '64px' });
-      Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right + 3 * (72 + GAP) + 8), height: '72px' });
+      Object.assign(about.style, { left: px(v.w - m - I.right - 72 - 2 * (GAP + 72) - 22), top: px(m + I.top), width: '72px', height: '72px' });
+      Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right + 3 * (72 + GAP) + 30), height: '72px' });
       const bottom = v.h - m - I.bottom;
       if (!v.portrait) { Object.assign(story.style, { left: px(v.w - m - I.right - 150 - 16 - 150), top: px(bottom - 84), width: '150px', height: '84px' }); Object.assign(studio.style, { left: px(v.w - m - I.right - 150), top: px(bottom - 84), width: '150px', height: '84px' }); }
       else { Object.assign(story.style, { left: px(v.w - m - I.right - 150 - 16 - 150), top: px(bottom - 84), width: '150px', height: '84px' }); Object.assign(studio.style, { left: px(v.w - m - I.right - 150), top: px(bottom - 84), width: '150px', height: '84px' }); }

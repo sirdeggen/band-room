@@ -48,7 +48,8 @@ export function installTestHook(ctx, root) {
         if (r.width > owner.width * (e.matches('.rbtn-sticker') ? 1.5 : 1) + 2 * k) out.push({ el: e.textContent, problem: 'label-wider-than-button', w: r.width, h: owner.width });
         if (r.right > innerWidth + 1 || r.left < -1) out.push({ el: e.textContent, problem: 'label-off-screen', w: r.right, h: r.left });
       }
-      const btns = [...root.querySelectorAll('button[data-id],[role=button]')].filter(visible).filter((b) => !b.closest('.ghost'));
+      const ov = root.querySelector('.overlay:not([hidden])'); // an open overlay covers everything behind it
+      const btns = [...root.querySelectorAll('button[data-id],[role=button]')].filter(visible).filter((b) => !b.closest('.ghost')).filter((b) => !ov || ov.contains(b));
       for (const b of btns) { const r = b.getBoundingClientRect(); if (r.width < 60 || r.height < 60) out.push({ el: b.dataset.id || b.className, problem: 'small', w: r.width, h: r.height }); }
       for (let i = 0; i < btns.length; i += 1) for (let j = i + 1; j < btns.length; j += 1) {
         const a = btns[i].getBoundingClientRect(); const b = btns[j].getBoundingClientRect();

@@ -68,7 +68,7 @@ export function titleScreen(ctx) {
   const bNew = save ? button({ label: 'New game', icon: 'plus', ink: 'ink', w: 200, h: 84, id: 'newGame' }, () => ctx.go('confirm')) : null;
   const bShelf = button({ label: 'Shelf', icon: 'shelf', ink: 'teal', w: 150, h: 84, id: 'shelf' }, () => ctx.go('shelf'));
   const bStudio = button({ label: 'Studio', icon: 'studio', ink: 'mustard', w: 150, h: 84, id: 'studio' }, () => ctx.go('studio'));
-  const bAbout = roundButton({ icon: 'grownups', label: 'Grown-ups', size: 64, aria: 'Grown-ups', id: 'about', cls: 'about-btn' }, () => ctx.go('about', {}, { wipe: false }));
+  const bAbout = roundButton({ icon: 'grownups', label: 'Grown-ups', size: 72, aria: 'Grown-ups', id: 'about', cls: 'about-btn' }, () => ctx.go('about', {}, { wipe: false }));
   const bHome = roundButton({ icon: 'home', label: 'Home', aria: 'Home', id: 'home', cls: 'home-btn' }, () => ctx.onHome());
   const bSound = roundButton({ icon: ctx.session.settings.sound ? 'sound' : 'soundOff', label: 'Sound', aria: 'Sound', id: 'sound', cls: 'sound-btn' }, () => {
     ctx.session.settings.sound = !ctx.session.settings.sound; ctx.save(); ctx.applySound?.();

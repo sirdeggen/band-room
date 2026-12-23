@@ -1,6 +1,6 @@
 // Plays Band Room with real pointer input, for the studio gate (qa/gate.mjs).
 // It reads window.__sparkleTest (never changes it), and it never taps Home.
-export async function play({ page, shot, reload, assert, tap, drag }) {
+export async function play({ page, shot, reload, assert, tap, drag, viewport = { width: 1024, height: 768 } }) {
   const S = () => page.evaluate(() => window.__sparkleTest.state());
   const T = () => page.evaluate(() => window.__sparkleTest.targets());
   const until = async (fn, what, ms = 20000) => {
@@ -81,6 +81,23 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   assert(s.placed === 1, `the board was restored (${s.placed} pieces)`);
   await solve(third); await pressRecord();
   await shot('end');
+  await reload();
+  await until(async () => (await S()).screen === 'title', 'the title');
+  // the shelf is a visit, not a move: Story still goes back into the story, and the record player can be closed
+  await press('shelf'); await until(async () => (await S()).screen === 'shelf', 'the shelf'); await idle();
+  await page.waitForTimeout(500); await fit('shelf'); await shot('shelf');
+  const onShelf = await T(); const recId = Object.keys(onShelf).filter((k) => k.startsWith('rec-')).pop();
+  assert(recId, 'her records stand on the shelf');
+  await tap(onShelf[recId].x, onShelf[recId].y);
+  await until(async () => (await S()).overlay === 'player', 'the record player');
+  await page.waitForTimeout(400);
+  const cl = (await T()).close;
+  assert(cl && cl.x > 0 && cl.y > 0 && cl.x < viewport.width && cl.y < viewport.height, `Close is on screen in the record player ${JSON.stringify(cl)}`);
+  await fit('player'); await shot('player');
+  await press('close'); await until(async () => (await S()).overlay === 'wall', 'the shelf wall again');
+  await press('story');
+  const back = await until(async () => { const n = await S(); return n.screen !== 'shelf' && n.screen !== 'title' && n; }, 'the story after the shelf');
+  assert(['opening', 'choice', 'puzzle', 'rest'].includes(back.screen), `Story after the shelf lands in the story, not ${back.screen}`);
   await reload();
   await until(async () => (await S()).screen === 'title', 'the title');
   await press('newGame');
