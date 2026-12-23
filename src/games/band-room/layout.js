@@ -1,59 +1,146 @@
-/** Tap sizes for an iPad, portrait and landscape, including the home-indicator inset. */
-
-export const MIN_TAP = 84;
-export const BAR = 84;
-
-export const IPAD_VIEWS = [
-  [1024, 768, { top: 0, right: 0, bottom: 0, left: 0 }],
-  [768, 1024, { top: 0, right: 0, bottom: 0, left: 0 }],
-  [1024, 768, { top: 24, right: 0, bottom: 21, left: 0 }],
-  [768, 1024, { top: 47, right: 0, bottom: 34, left: 0 }],
-  [744, 1133, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [1133, 744, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [1366, 1024, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [1024, 1366, { top: 24, right: 0, bottom: 20, left: 0 }],
-];
-
 /**
- * The pegboard is the whole game, so an 8-beat board keeps every hole a comfortable tap.
- * Landscape puts the picture buttons in a side rail. A 16-beat board is the same wood,
- * with narrower holes, and the rail buttons stay full size.
+ * Pure geometry for every screen: where things go for a given viewport. Numbers come from
+ * docs/DESIGN.md 3.1 and 6.4, scaled by `u` (1 at 1024 x 768, up to 1.3 on a big iPad) and kept
+ * inside the safe area. Nothing here touches the page, so the test can check every iPad shape.
  */
-export function pegBox(width, height, insets = {}, beats = 8) {
-  const landscape = width > height;
-  const padX = 16;
-  const padY = 10;
-  const gap = beats > 12 ? 4 : 6;
-  const staff = height < 800 ? 68 : 84;
-  const dock = MIN_TAP;
-  const innerW = width - (insets.left || 0) - (insets.right || 0) - padX * 2 - (landscape ? dock + 12 : 0);
-  const innerH = height - (insets.top || 0) - (insets.bottom || 0) - padY * 2 - BAR - staff - (landscape ? 8 : dock + 12);
-  const cols = Math.max(1, beats);
-  const rows = 6;
-  const cellW = (innerW - gap * (cols - 1)) / cols;
-  const cellH = (Math.max(0, innerH) - gap * (rows - 1)) / rows;
-  return {
-    peg: Math.min(cellW, cellH),
-    cellW,
-    cellH,
-    dock,
-    bar: BAR,
-    landscape,
-    staff,
-  };
+
+export const IPAD_VIEWS = [[1024, 768], [768, 1024], [1366, 1024], [1024, 1366], [744, 1133], [1133, 744], [834, 1194], [1194, 834]];
+export const EXTRA_VIEWS = [[390, 844], [844, 390]];
+
+export const MIN_TARGET = 64;
+export const MAIN_TARGET = 84;
+export const GAP = 12;
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
+
+/** Scale from the 1024 x 768 reference. Phones shrink the art, never the touch targets. */
+export function unit(w, h) {
+  const portrait = h > w;
+  const ref = portrait ? Math.min(w / 768, h / 1024) : Math.min(w / 1024, h / 768);
+  return clamp(ref, 0.78, 1.3);
 }
 
-/** Five band cards. Landscape is one row. Portrait is two columns. */
-export function bandBox(width, height, insets = {}, count = 5) {
-  const landscape = width > height;
-  const padX = 16;
-  const padY = 10;
-  const gap = 10;
-  const innerW = width - (insets.left || 0) - (insets.right || 0) - padX * 2;
-  const innerH = height - (insets.top || 0) - (insets.bottom || 0) - padY * 2 - BAR - 36;
-  const cols = landscape ? count : 2;
-  const rows = Math.ceil(count / cols);
-  const cardW = (innerW - gap * (cols - 1)) / cols;
-  const cardH = (innerH - gap * (rows - 1)) / rows;
-  return { card: Math.min(cardW, cardH), cardW, cardH, cols, rows };
+export function viewOf(w, h, insets = NO_INSETS) {
+  const portrait = h > w;
+  const u = unit(w, h);
+  return { w, h, portrait, u, insets, design: portrait ? { w: 750, h: 1000 } : { w: 1000, h: 750 }, phone: Math.min(w, h) < 600 };
+}
+
+/** The cover mapping from a scene's design space to the screen. */
+export function cover(design, w, h) {
+  const s = Math.max(w / design.w, h / design.h);
+  return { s, ox: (w - design.w * s) / 2, oy: (h - design.h * s) / 2 };
+}
+/** A design-space box as css pixels. */
+export function place(view, box) {
+  const c = cover(view.design, view.w, view.h);
+  return { x: c.ox + box.x * c.s, y: c.oy + box.y * c.s, w: box.w * c.s, h: box.h * c.s, s: c.s };
+}
+
+const rect = (x, y, w, h) => ({ x, y, w, h });
+
+/** Top-left Home, top-right sound, and the margin everything else respects. */
+export function chrome(view) {
+  const { u, insets: I } = view;
+  const m = Math.round(16 * u);
+  const left = m + I.left; const top = m + I.top; const right = view.w - m - I.right; const bottom = view.h - m - I.bottom;
+  const home = rect(left, top, 72, 72);
+  const sound = rect(right - 72, top, 72, 72);
+  return { m, left, top, right, bottom, home, sound };
+}
+
+/** Title: the button strip on the black floor. */
+export function titleLayout(view, { hasSave }) {
+  const ch = chrome(view); const { u } = view;
+  const about = rect(ch.sound.x - 12 - 64, ch.top + 4, 64, 64);
+  const stripH = 84 + 28;
+  const y = ch.bottom - 84 - Math.round(2 * u);
+  let buttons;
+  if (!view.portrait) {
+    const w1 = 300; const w2 = hasSave ? 200 : 0; const w3 = 150; const w4 = 150;
+    const total = w1 + (hasSave ? w2 + GAP : 0) + GAP + w3 + GAP + w4;
+    let x = Math.max(ch.left, (view.w - total) / 2);
+    buttons = { primary: rect(x, y, w1, 84) }; x += w1 + GAP;
+    if (hasSave) { buttons.newGame = rect(x, y, w2, 84); x += w2 + GAP; }
+    buttons.shelf = rect(x, y, w3, 84); x += w3 + GAP;
+    buttons.studio = rect(x, y, w4, 84);
+  } else {
+    const rowW = Math.min(view.w - 2 * ch.m, 700);
+    const x0 = (view.w - rowW) / 2;
+    const y2 = ch.bottom - 84;
+    const y1 = y2 - 84 - 14;
+    const small = hasSave ? (rowW - 2 * GAP) / 3 : (rowW - GAP) / 2;
+    buttons = { primary: rect(x0, y1, rowW, 84) };
+    let x = x0;
+    if (hasSave) { buttons.newGame = rect(x, y2, small, 84); x += small + GAP; }
+    buttons.shelf = rect(x, y2, small, 84); x += small + GAP;
+    buttons.studio = rect(x, y2, small, 84);
+  }
+  return { ...ch, about, buttons, stripH };
+}
+
+/**
+ * The play screen. `rows` is how many lines of wish cards (1 or 2), `boardH` the board's own
+ * height wish; the board takes what is left between the cards and the tray.
+ */
+export function playLayout(view, { cardRows = 1, boardWish = 330 } = {}) {
+  const ch = chrome(view); const { u } = view;
+  const L = ch.left; const T = ch.top; const R = ch.right; const B = ch.bottom;
+  const barH = 76;
+  const instr = rect(L + 72 + GAP, T, R - L - 72 - GAP - 72 - GAP, barH);
+  const speaker = rect(instr.x + 6, T + (barH - 64) / 2, 64, 64);
+  const cardH = 64; const cardGap = 8;
+  const cardsH = cardRows * cardH + (cardRows - 1) * cardGap;
+  const cardsY = T + barH + 8;
+  let out;
+  if (!view.portrait) {
+    const railW = 112;
+    const mainR = R - railW - GAP;
+    const cards = rect(L, cardsY, mainR - L, cardsH);
+    const boardY = cardsY + cardsH + 8;
+    const trayH = Math.round(Math.max(176, Math.min(210, view.h * 0.255)));
+    const trayY = B - trayH;
+    const board = rect(L, boardY, mainR - L, Math.min(boardWish * u, trayY - GAP - boardY));
+    const trayTop = board.y + board.h + GAP;
+    const audH = Math.round(Math.min(trayH + 6, 200 * u));
+    const audrey = rect(L, B - audH, Math.round(audH * 0.9), audH);
+    const tray = rect(L + audrey.w + 6, trayTop, mainR - L - audrey.w - 6, B - trayTop);
+    // rail: Play, Hint, Undo, Press stacked from the top of the board area
+    const rx = R - railW + (railW - 84) / 2;
+    let y = cardsY;
+    const rail = {};
+    for (const [k, h] of [['play', 84], ['hint', 84], ['undo', 72], ['press', 84]]) { rail[k] = rect(k === 'undo' ? R - railW + (railW - 72) / 2 : rx, y, k === 'undo' ? 72 : 84, h); y += h + 14; }
+    out = { ...ch, instr, speaker, cards, board, tray, audrey, rail };
+  } else {
+    const cards = rect(L, cardsY, R - L, cardsH);
+    const boardY = cardsY + cardsH + 8;
+    const actionsH = 84;
+    const lowerTop = Math.max(boardY + 300, B - actionsH - GAP - Math.round(224 * u));
+    const board = rect(L, boardY, R - L, Math.min(boardWish * u * 1.3, lowerTop - GAP - boardY));
+    const audH = Math.round(Math.min(310 * u, B - (board.y + board.h) - 2));
+    const audrey = rect(L - 6, B - audH, Math.round(audH * 0.9), audH);
+    const rx = L + audrey.w + 4;
+    const tray = rect(rx, board.y + board.h + GAP, R - rx, B - actionsH - GAP - (board.y + board.h + GAP));
+    const ay = B - actionsH;
+    const rail = {}; let x = R;
+    for (const [k, w] of [['press', 84], ['undo', 72], ['hint', 84], ['play', 84]]) { x -= w; rail[k] = rect(x, k === 'undo' ? ay + 6 : ay, w, k === 'undo' ? 72 : 84); x -= GAP; }
+    out = { ...ch, instr, speaker, cards, board, tray, audrey, rail };
+  }
+  return out;
+}
+
+/** Cell width for a board of `cells` cells in `width` px with a label column. */
+export function cellWidth(width, cells, label = 96) { return Math.floor((width - label) / cells); }
+
+/** A list of every control rectangle of a layout (for the layout test). */
+export function controlRects(l) {
+  const out = [];
+  const add = (name, r, min = MIN_TARGET) => { if (r) out.push({ name, ...r, min }); };
+  add('home', l.home, 72); add('sound', l.sound, 64);
+  if (l.speaker) add('speaker', l.speaker, 64);
+  if (l.rail) for (const [k, r] of Object.entries(l.rail)) add(k, r, k === 'undo' ? 72 : 84);
+  if (l.buttons) for (const [k, r] of Object.entries(l.buttons)) add(k, r, 84);
+  if (l.about) add('about', l.about, 64);
+  return out;
 }
