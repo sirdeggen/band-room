@@ -237,6 +237,12 @@ export function storyScreen(ctx, { ch, step = 0 }) {
     const strip = el('div', 'programme');
     st.form.slots.forEach((c, i) => { const b = el('span', 'prog-card', c); b.dataset.i = String(i); strip.append(b); });
     extra.append(strip);
+    // the room dims and a spotlight beam finds each friend in turn
+    const layer = el('div', 'beam-layer'); root.insertBefore(layer, figs); const beams = {};
+    const rb = root.getBoundingClientRect();
+    for (const w of who5) { const r = fig[w].getBoundingClientRect(); const b = el('i', 'spot-beam'); Object.assign(b.style, { left: px(r.left - rb.left + r.width / 2 - 120), top: '0px', width: '240px', height: px(r.top - rb.top + r.height * 0.7) }); layer.append(b); beams[w] = b; }
+    root.classList.add('concert');
+    const light = (who) => { for (const w of who5) { beams[w].classList.toggle('on', who.includes(w)); fig[w].classList.toggle('lit', who.includes(w)); } };
     later(() => {
       capText.textContent = ctx.text('c5.e2'); ctx.say('c5.e2');
       let lastSec = -1;
@@ -248,10 +254,11 @@ export function storyScreen(ctx, { ch, step = 0 }) {
             lastSec = sec; strip.querySelectorAll('.prog-card').forEach((c, i) => c.classList.toggle('now', i === sec));
             const who = bywho[st.form.slots[sec]] || [];
             for (const w of who5) setState(fig[w], w, who.includes(w) ? 'playing' : 'idle');
+            light(who);
             scene.pan?.(sec / 6);
           }
         },
-        onDone: () => { for (const w of ORDER) setState(fig[w], w, 'glad'); setState(fig.wren, 'wren', 'glad'); next.hidden = false; strip.querySelectorAll('.now').forEach((x) => x.classList.remove('now')); },
+        onDone: () => { light(who5); root.classList.remove('concert'); for (const w of ORDER) setState(fig[w], w, 'glad'); setState(fig.wren, 'wren', 'glad'); next.hidden = false; strip.querySelectorAll('.now').forEach((x) => x.classList.remove('now')); },
       });
     }, 3200);
     later(() => { next.hidden = false; }, 3200 + plan.cells * (60 / 72 / 2) * 1000 + 2500);

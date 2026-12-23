@@ -504,3 +504,9 @@ button.wall-poster { padding: 0; cursor: pointer; font: inherit; }
 .count-bubble::after { content: ""; position: absolute; left: 50%; bottom: -16px; margin-left: -10px; width: 20px; height: 20px; background: var(--paper); border-right: 4px solid var(--ink); border-bottom: 4px solid var(--ink); transform: rotate(45deg) skew(10deg, 10deg); }
 .count-bubble b { font: 400 48px/1 var(--display); color: var(--magenta); text-shadow: 3px 3px 0 var(--ink); }
 .sound-burst { filter: drop-shadow(3px 3px 0 var(--magenta)); mix-blend-mode: normal; }
+/* the concert: the room dims, a beam of light finds each friend in turn */
+.beam-layer { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+.spot-beam { position: absolute; opacity: 0; transition: opacity 500ms; background: linear-gradient(rgba(255,246,220,.5), rgba(255,246,220,.08)); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); mix-blend-mode: screen; }
+.spot-beam.on { opacity: 1; }
+.story.concert .scene-host { filter: brightness(.5) saturate(.9); transition: filter 700ms; }
+.story.concert .figure:not(.lit) { filter: brightness(.72); transition: filter 500ms; } .story.concert .figure.lit { filter: brightness(1.06); transition: filter 500ms; }
