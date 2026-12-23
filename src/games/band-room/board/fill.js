@@ -51,7 +51,7 @@ export function fillView(env) {
       for (let i = 0; i < 4; i += 1) {
         const b = 4 * k + i;
         const s = el('div', `slot slot-beat${cover[b] ? ' covered' : ''}`); box(s, labelW + 12 + i * beatW + 2, y, beatW - 4, rowH);
-        s._slot = { id: b }; s.dataset.slot = String(b); s.dataset.c0 = String(2 * b); s.dataset.c1 = String(2 * b + 2);
+        s._slot = { id: b }; s.dataset.slot = String(b); s.dataset.beatNo = String((b % 4) + 1); s.dataset.c0 = String(2 * b); s.dataset.c1 = String(2 * b + 2);
         board.append(s); slotsEls.push({ id: b, el: s });
         const n = el('div', 'beat-no', String(i + 1)); box(n, labelW + 12 + i * beatW, y + rowH + 2, beatW, 24); board.append(n);
         const dot = el('i', `meter${cover[b] ? ' on' : ''}`); dot.style.animationDelay = `${i * 0.75}s`; box(dot, labelW + 12 + i * beatW + beatW / 2 - 6, y + rowH + 26, 12, 8); board.append(dot);
