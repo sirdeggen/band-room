@@ -8,6 +8,8 @@ import { CHAPTERS } from '../story.js';
 import { PUZZLE_BY_ID } from '../puzzles.js';
 
 import { friendTap } from '../sound-ui.js';
+import { shapeSvg } from '../render/ui-art.js';
+import { FRIEND_BY_ID } from '../pitch.js';
 
 const ORDER = ['daddy', 'luke', 'mommy', 'mia', 'audrey'];
 
@@ -45,6 +47,9 @@ export function titleScreen(ctx) {
     figEls[who] = b; figs.append(b);
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); friendTap(ctx, who); });
   });
+  // the band's sounds as five big shapes, printed in their friends' inks, that light up one after another in time
+  const beat = document.createElement('div'); beat.className = 'beat-strip'; beat.setAttribute('aria-hidden', 'true');
+  ['luke', 'daddy', 'mommy', 'mia', 'audrey'].forEach((w, i) => { const f = FRIEND_BY_ID[w]; const d = document.createElement('i'); d.innerHTML = shapeSvg(f.shape, f.ink, f.tint, { w: 80, h: 80, id: `t${w}` }); d.style.animationDelay = `${i * 0.5}s`; beat.append(d); });
   const lettr = document.createElement('svg');
   const letterHost = document.createElement('div'); letterHost.className = 'lettering';
   const floor = document.createElement('div'); floor.className = 'floor';
@@ -63,7 +68,7 @@ export function titleScreen(ctx) {
   const bNew = save ? button({ label: 'New game', icon: 'plus', ink: 'ink', w: 200, h: 84, id: 'newGame' }, () => ctx.go('confirm')) : null;
   const bShelf = button({ label: 'Shelf', icon: 'shelf', ink: 'teal', w: 150, h: 84, id: 'shelf' }, () => ctx.go('shelf'));
   const bStudio = button({ label: 'Studio', icon: 'studio', ink: 'mustard', w: 150, h: 84, id: 'studio' }, () => ctx.go('studio'));
-  const bAbout = roundButton({ icon: 'grownups', label: '', size: 64, aria: 'Grown-ups', id: 'about', cls: 'about-btn' }, () => ctx.go('about', {}, { wipe: false }));
+  const bAbout = roundButton({ icon: 'grownups', label: 'Grown-ups', size: 64, aria: 'Grown-ups', id: 'about', cls: 'about-btn' }, () => ctx.go('about', {}, { wipe: false }));
   const bHome = roundButton({ icon: 'home', label: 'Home', aria: 'Home', id: 'home', cls: 'home-btn' }, () => ctx.onHome());
   const bSound = roundButton({ icon: ctx.session.settings.sound ? 'sound' : 'soundOff', label: 'Sound', aria: 'Sound', id: 'sound', cls: 'sound-btn' }, () => {
     ctx.session.settings.sound = !ctx.session.settings.sound; ctx.save(); ctx.applySound?.();
@@ -71,7 +76,7 @@ export function titleScreen(ctx) {
   });
   const bSpeak = roundButton({ icon: 'speaker', label: 'Hear', size: 64, aria: 'Hear it again', id: 'speaker', cls: 'speak-btn' }, () => ctx.speak(caption, 'narrator'));
   bSpeak.classList.add('title-speak');
-  el.append(host, discLabel, letterHost, hold, figs, floor, tab, bPrimary, ...(bNew ? [bNew] : []), bShelf, bStudio, bAbout, bHome, bSound, bSpeak);
+  el.append(host, discLabel, beat, letterHost, hold, figs, floor, tab, bPrimary, ...(bNew ? [bNew] : []), bShelf, bStudio, bAbout, bHome, bSound, bSpeak);
 
   function go() {
     const s = ctx.session.story;
@@ -92,6 +97,8 @@ export function titleScreen(ctx) {
     const lb = view.portrait ? { x: 70, y: 40, w: 600, h: 330 } : { x: 116, y: 20, w: 520, h: 250 };
     Object.assign(hold.style, { left: `${c.ox + lb.x * c.s}px`, top: `${c.oy + lb.y * c.s}px`, width: `${lb.w * c.s}px`, height: `${lb.h * c.s}px` });
     letterHost.innerHTML = `<svg viewBox="0 0 ${view.design.w} ${view.design.h}" width="${w}" height="${h}" role="img" aria-label="Band Room" overflow="visible">${lettering(titleWords(view.portrait), 'tl')}</svg>`;
+    const bs = place(view, view.portrait ? { x: 380, y: 500, w: 340, h: 70 } : { x: 600, y: 112, w: 400, h: 86 });
+    Object.assign(beat.style, { left: `${bs.x}px`, top: `${bs.y}px`, width: `${bs.w}px`, height: `${bs.h}px` });
     const dc = view.portrait ? { x: 440, y: 575 } : { x: 640, y: 365 };
     const dd = 190 * c.s;
     Object.assign(discLabel.style, { width: `${dd}px`, height: `${dd}px`, left: `${c.ox + dc.x * c.s - dd / 2}px`, top: `${c.oy + dc.y * c.s - dd / 2}px` });
@@ -105,9 +112,9 @@ export function titleScreen(ctx) {
     put(bPrimary, B.primary); if (bNew) put(bNew, B.newGame); put(bShelf, B.shelf); put(bStudio, B.studio);
     put(bAbout, L.about); put(bHome, L.home); put(bSound, L.sound);
     // caption tab sits under the lettering on the teal block
-    const t = place(view, view.portrait ? { x: 40, y: 338, w: 300, h: 100 } : { x: 44, y: 268, w: 330, h: 100 });
+    const t = place(view, view.portrait ? { x: 40, y: 330, w: 330, h: 100 } : { x: 44, y: 258, w: 340, h: 100 });
     Object.assign(tab.style, { left: `${t.x}px`, top: `${t.y}px`, width: `${Math.min(t.w, view.w - t.x - 90)}px` });
-    Object.assign(bSpeak.style, { left: `${t.x + Math.min(t.w, view.w - t.x - 90) + 8}px`, top: `${t.y + 8}px` });
+    Object.assign(bSpeak.style, { left: `${t.x + Math.min(t.w, view.w - t.x - 90) - 76}px`, top: `${t.y + (save ? 38 : 4)}px` });
     el.style.setProperty('--u', view.u);
   }
 

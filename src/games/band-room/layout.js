@@ -56,7 +56,7 @@ export function chrome(view) {
 /** Title: the button strip on the black floor. */
 export function titleLayout(view, { hasSave }) {
   const ch = chrome(view); const { u } = view;
-  const about = rect(ch.sound.x - 12 - 64, ch.top + 4, 64, 64);
+  const about = rect(ch.sound.x - 34 - 64, ch.top + 4, 64, 64); // room for the word under the disc
   const stripH = 84 + 28;
   const y = ch.bottom - 84 - Math.round(2 * u);
   let buttons;

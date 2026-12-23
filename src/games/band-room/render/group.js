@@ -60,7 +60,7 @@ export function figureEl(who, state = 'idle', { title = '', cls = '' } = {}) {
 export function setState(el, who, state, title = '') {
   if (el.dataset.state === state) return;
   el.dataset.state = state;
-  el.innerHTML = figureSvg(who, { state, title });
+  el.innerHTML = figureSvg(who, { state, title, crop: el.dataset.crop || null });
   if (!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) el.firstElementChild?.animate?.([{ transform: 'translateY(6px) scale(.985)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.3,1.4,.5,1)' });
 }
 export function placeFigure(el, view, head, z = 0) {

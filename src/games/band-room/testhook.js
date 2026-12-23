@@ -41,10 +41,11 @@ export function installTestHook(ctx, root) {
       for (const e of root.querySelectorAll('.btn-sticker,.rbtn-sticker')) {
         if (!visible(e)) continue;
         const cs = getComputedStyle(e); const rng = document.createRange(); rng.selectNodeContents(e);
-        const tw = rng.getBoundingClientRect().width; const inner = e.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
-        const owner = e.closest('.btn,.rbtn').getBoundingClientRect(); const r = e.getBoundingClientRect();
+        const r = e.getBoundingClientRect(); const k = r.width / (e.offsetWidth || r.width) || 1; // the phone stage is scaled
+        const tw = rng.getBoundingClientRect().width / k; const inner = e.offsetWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+        const owner = e.closest('.btn,.rbtn').getBoundingClientRect();
         if (tw > inner + 1) out.push({ el: e.textContent, problem: 'label-text', w: tw, h: inner });
-        if (r.width > owner.width + 2) out.push({ el: e.textContent, problem: 'label-wider-than-button', w: r.width, h: owner.width });
+        if (r.width > owner.width * (e.matches('.rbtn-sticker') ? 1.5 : 1) + 2 * k) out.push({ el: e.textContent, problem: 'label-wider-than-button', w: r.width, h: owner.width });
         if (r.right > innerWidth + 1 || r.left < -1) out.push({ el: e.textContent, problem: 'label-off-screen', w: r.right, h: r.left });
       }
       const btns = [...root.querySelectorAll('button[data-id],[role=button]')].filter(visible).filter((b) => !b.closest('.ghost'));

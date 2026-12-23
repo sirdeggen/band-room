@@ -15,7 +15,7 @@ export const box = (e, x, y, w, h) => { Object.assign(e.style, { left: px(x), to
 /** A friend's head, cropped, for a lane label. */
 export function bustEl(who, state = 'idle', size = 72) {
   const e = el('div', 'bust', figureSvg(who === 'rain' ? 'audrey' : who, { state, crop: 'face', title: '' }));
-  e.dataset.who = who;
+  e.dataset.who = who; e.dataset.crop = 'face'; // setState redraws it as a face again, never a full figure
   e.style.width = px(size); e.style.height = px(size);
   if (who === 'rain') e.innerHTML = `<svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" fill="#17120F"/><g stroke="#F3E8CE" stroke-width="5" stroke-linecap="round" opacity=".8"><path d="M20 18v14M36 28v18M52 18v14M26 44v10M46 44v10"/></g></svg>`;
   return e;

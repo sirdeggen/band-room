@@ -91,12 +91,22 @@ export function storyScreen(ctx, { ch, step = 0 }) {
     root.style.setProperty('--u', view.u);
   }
 
-  function pose(speaking) {
-    for (const w of who5) {
+  /** Faces follow the line: the one who speaks is glad, a question makes two others think, and the morning's muddle is a different face on each. */
+  function pose(speaking, text = '') {
+    const quiet = who5.filter((w) => w !== speaking);
+    const asks = /\?\s*$/.test(text);
+    const muddle = ch === 1 && idx >= 2 && idx < steps.findIndex((x) => x.k === 'puzzle');
+    const excited = /!\s*$/.test(text);
+    quiet.forEach((w, k) => {
       let st = 'idle';
-      if (w === speaking) st = 'glad';
-      else if (keptBaton() && w !== 'audrey' && w !== 'wren') st = 'shy';
-      else if (w === 'audrey' && !speaking) st = 'idle';
+      if (keptBaton() && w !== 'audrey' && w !== 'wren') st = 'shy';
+      else if (muddle) st = ['playing', 'glad', 'muddled', 'thinking'][(k + idx) % 4];
+      else if (asks && k % 2 === 0) st = 'thinking';
+      else if (excited && k % 2 === 1) st = 'glad';
+      fig[w].dataset.mood = st;
+    });
+    for (const w of who5) {
+      const st = w === speaking ? 'glad' : fig[w].dataset.mood || 'idle';
       setState(fig[w], w, st);
       fig[w].classList.toggle('speaking', w === speaking);
     }
@@ -111,7 +121,7 @@ export function storyScreen(ctx, { ch, step = 0 }) {
     ctx.line = { id: id || '', text: cp.text };
     whoNow = who && who !== 'wren' ? who : 'narrator';
     ctx.speak(id ? (LINES_TEXT(id)) : text, whoNow);
-    pose(speaking);
+    pose(speaking, cp.text);
     root.dataset.line = id || '';
   }
   const LINES_TEXT = (id) => ctx.text(id);

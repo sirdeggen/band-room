@@ -58,7 +58,7 @@ function face(who, st, skin) {
   const eye = (cx) => {
     if (st === 'glad') { l.push(`<path d="M${cx - 8} 104Q${cx} 90 ${cx + 8} 104" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`); return; }
     if (st === 'muddled') { const s = cx < 120 ? 1 : -1; l.push(`<path d="M${cx - 7 * s} 92L${cx + 7 * s} 100L${cx - 7 * s} 108" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`); return; }
-    const dx = st === 'thinking' ? -4 : 0; const dy = st === 'thinking' ? -4 : st === 'shy' ? 5 : 0;
+    const dx = st === 'thinking' ? -4 : st === 'shy' ? 4 : 0; const dy = st === 'thinking' ? -4 : st === 'shy' ? 5 : 0;
     f.push(`<ellipse cx="${cx + dx}" cy="${100 + dy}" rx="7" ry="8" fill="${INK}"/>`);
     f.push(`<circle cx="${cx + dx + 2}" cy="${100 + dy - 3}" r="2.2" fill="${CREAM}"/>`);
     if (st === 'playing') f.push(`<path d="M${cx - 9} 90h18v10h-18Z" fill="${skin}"/><path d="M${cx - 9} 100h18" stroke="${INK}" stroke-width="3"/>`);
@@ -69,7 +69,7 @@ function face(who, st, skin) {
   if (st === 'glad') { l.push(brow(92, 110, 80, 77), brow(130, 148, 77, 80)); }
   else if (st === 'thinking') { l.push(brow(92, 110, 84, 84), brow(130, 148, 74, 70)); }
   else if (st === 'muddled') { l.push(brow(92, 110, 76, 84), brow(130, 148, 84, 76)); }
-  else if (st === 'shy') { l.push(brow(92, 110, 80, 85), brow(130, 148, 85, 80)); }
+  else if (st === 'shy') { l.push(brow(92, 110, 85, 78), brow(130, 148, 78, 85)); }
   else l.push(brow(92, 110, 82, 82), brow(130, 148, 82, 82));
   // cheeks: halftone magenta
   f.push(`<circle cx="86" cy="120" r="10" fill="url(#CH)"/><circle cx="154" cy="120" r="10" fill="url(#CH)"/>`);
@@ -80,7 +80,7 @@ function face(who, st, skin) {
   if (st === 'glad') m = `<path d="M104 124Q120 146 136 124Z" fill="${INK}"/><path d="M108 127Q120 132 132 127" stroke="${CREAM}" stroke-width="3.5" fill="none"/>`;
   else if (st === 'thinking') m = `<ellipse cx="124" cy="131" rx="5" ry="6" fill="none" stroke="${INK}" stroke-width="3.5"/>`;
   else if (st === 'muddled') m = `<path d="M104 132q4-7 8 0t8 0t8 0t8 0" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
-  else if (st === 'shy') m = `<path d="M112 132h16" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
+  else if (st === 'shy') m = `<path d="M110 131Q121 138 131 129" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
   else if (st === 'playing') m = `<path d="M110 128Q122 134 133 127" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
   else m = `<path d="M108 126Q120 137 132 126" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
   l.push(m);

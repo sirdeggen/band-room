@@ -26,7 +26,7 @@ export function shelfScreen(ctx) {
   const title = roundButton({ icon: 'close', label: 'Title', aria: 'Back to the title', id: 'title', cls: 'title-btn' }, () => ctx.go('title'));
   const story = button({ label: 'Story', icon: 'play', ink: 'magenta', w: 150, h: 84, id: 'story', aria: 'Story' }, () => resume());
   const studio = button({ label: 'Studio', icon: 'studio', ink: 'mustard', w: 150, h: 84, id: 'studio', aria: 'Studio' }, () => ctx.go('studio'));
-  const about = roundButton({ icon: 'grownups', label: '', size: 64, aria: 'Grown-ups', id: 'about', cls: 'about-btn' }, () => ctx.go('about', {}, { wipe: false }));
+  const about = roundButton({ icon: 'grownups', label: 'Grown-ups', size: 64, aria: 'Grown-ups', id: 'about', cls: 'about-btn' }, () => ctx.go('about', {}, { wipe: false }));
   const line = el('div', 'press-line pn'); line.setAttribute('aria-live', 'polite');
   const overlay = el('div', 'overlay'); overlay.hidden = true;
   root.append(host, wall, aud, line, story, studio, about, home, sound, title, overlay);

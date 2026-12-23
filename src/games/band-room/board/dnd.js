@@ -118,6 +118,9 @@ export function createDnd({ root, drop, sfx, reduced = () => false, onHeld = () 
     const slotEl = t?.closest?.('[data-slot]');
     if (piece) {
       if (held && held.piece.id === piece.id && held.el === pr.pe) { setHeld(null); return; }
+      if (held && held.piece.from != null && piece.from == null && piece.id === held.piece.id) { // a tap on the same kind of piece in the tray puts the held one back
+        const h = held; setHeld(null); if (doDrop(h.piece, 'tray', null)) return; setHeld(piece, pr.pe); return;
+      }
       if (held && piece.from != null) { // tapped a placed piece while holding: put the held one there
         const slots = slotEls(held.piece); const hit = slots.find((s) => s.id === piece.from);
         if (hit) { const h = held; setHeld(null); doDrop(h.piece, piece.from, h.el.getBoundingClientRect()); return; }

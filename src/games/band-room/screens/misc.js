@@ -1,4 +1,4 @@
-import { button } from '../render/ui-art.js';
+import { button, roundButton } from '../render/ui-art.js';
 import { mountScene } from '../render/stage.js';
 import { figureEl } from '../render/group.js';
 import { VOICE_CREDIT } from '../../../sound.js';
@@ -39,6 +39,7 @@ export function confirmScreen(ctx) {
 /** S12: the grown-ups note. */
 export function aboutScreen(ctx) {
   const root = el('section', 'screen about'); root.dataset.screen = 'about';
+  const host = el('div', 'scene-host'); const scene = mountScene(host, 'hub', () => ctx.view());
   const panel = el('div', 'about-panel pn');
   panel.innerHTML = `<div class="about-scroll">
     <h1>For grown-ups</h1>
@@ -49,7 +50,7 @@ export function aboutScreen(ctx) {
     <h2>Credits</h2><p>Fonts: Righteous and Andika (SIL Open Font Licence). Tunes: Twinkle, Twinkle; Mary Had a Little Lamb; Hot Cross Buns; Are You Sleeping (all traditional). All pictures and sounds are drawn and made by the game itself. Mrs. Wren is an invented character.</p>
     <h2>About the save</h2><p>Everything is kept on this device. Nothing is sent anywhere.</p></div>`;
   const aud = figureEl('audrey', 'glad', { title: 'Audrey', cls: 'about-aud' });
-  const close = button({ label: 'Close', icon: 'close', ink: 'ink', w: 180, h: 84, id: 'close', aria: 'Close' }, () => ctx.go('title', {}, { wipe: false }));
+  const close = roundButton({ icon: 'close', label: 'Close', size: 72, aria: 'Close', id: 'close', cls: 'about-close' }, () => ctx.go('title', {}, { wipe: false }));
   const voice = button({ label: ctx.session.settings.voice ? 'Voice on' : 'Voice off', icon: ctx.session.settings.voice ? 'speaker' : 'mute', ink: ctx.session.settings.voice ? 'teal' : 'ink', w: 190, h: 84, id: 'voice', aria: 'Voice' }, () => {
     ctx.session.settings.voice = !ctx.session.settings.voice; ctx.save(); if (!ctx.session.settings.voice) ctx.speech.cancel();
     voice.remove(); const nv = makeVoice(); panel.querySelector('.voice-row').append(nv);
@@ -57,18 +58,20 @@ export function aboutScreen(ctx) {
   function makeVoice() { return voice; }
   panel.querySelector('.voice-row').append(voice);
   voice.style.position = 'relative';
-  root.append(aud, panel, close);
+  root.append(host, aud, panel, close);
   return {
     el: root,
     relayout() {
-      const v = ctx.view(); const m = 20;
-      const w = Math.min(v.w - 2 * m - v.insets.left - v.insets.right, 820); const h = Math.min(v.h - 2 * m - 84 - 24 - v.insets.top - v.insets.bottom, 640);
-      Object.assign(panel.style, { left: px((v.w - w) / 2), top: px(v.insets.top + m), width: px(w), height: px(h) });
-      Object.assign(close.style, { left: px((v.w - 180) / 2), top: px(v.insets.top + m + h + 18), width: '180px', height: '84px' });
-      const a = Math.min(230, v.h * 0.3);
-      Object.assign(aud.style, { left: px(v.w - a * 0.86 - 4), top: px(v.h - a - 4), width: px(a * 0.865), height: px(a), zIndex: 0 });
+      const v = ctx.view(); const m = 20; const I = v.insets;
+      const a = Math.round(Math.min(v.portrait ? 300 : 360, v.h * 0.4));
+      const w = Math.min(v.w - 2 * m - I.left - I.right - (v.portrait ? 0 : a * 0.55), 780);
+      const h = Math.min(v.h - 2 * m - I.top - I.bottom - (v.portrait ? a * 0.62 : 0), 640);
+      const left = v.portrait ? (v.w - w) / 2 : m + I.left;
+      Object.assign(panel.style, { left: px(left), top: px(I.top + m + 12), width: px(w), height: px(h) });
+      Object.assign(close.style, { left: px(left + w - 60), top: px(I.top + m - 16), width: '72px', height: '72px' });
+      Object.assign(aud.style, { left: px(v.w - a * 0.865 - 6 - I.right), top: px(v.h - a - 4 - I.bottom), width: px(a * 0.865), height: px(a), zIndex: 0 });
     },
-    destroy() {},
+    destroy() { scene.destroy(); },
     state: () => ({ screen: 'about', line: '' }),
   };
 }

@@ -29,8 +29,8 @@ export function studioScreen(ctx, { replace = null } = {}) {
   const sound = roundButton({ icon: ctx.session.settings.sound ? 'sound' : 'soundOff', label: 'Sound', aria: 'Sound', id: 'sound', cls: 'sound-btn' }, () => { ctx.session.settings.sound = !ctx.session.settings.sound; ctx.save(); sound.querySelector('.rbtn-ico').innerHTML = ICONS[ctx.session.settings.sound ? 'sound' : 'soundOff']('#FFF6DC'); });
   const shelf = roundButton({ icon: 'shelf', label: 'Shelf', aria: 'Shelf', id: 'shelf', cls: 'shelf-btn' }, () => ctx.go('shelf'));
   const line = el('div', 'press-line pn'); line.setAttribute('aria-live', 'polite');
-  const boardPanel = el('div', 'board-panel studio-board'); const boardEl = el('div', 'board'); boardPanel.append(boardEl);
-  const trayPanel = el('div', 'tray-panel'); trayPanel.setAttribute('data-tray', 'area'); const trayEl = el('div', 'tray studio-tray'); trayPanel.append(trayEl);
+  const boardPanel = el('div', 'board-panel studio-board'); const boardEl = el('div', 'board'); boardPanel.append(el('i', 'under'), boardEl);
+  const trayPanel = el('div', 'tray-panel'); trayPanel.setAttribute('data-tray', 'area'); const trayEl = el('div', 'tray studio-tray'); trayPanel.append(el('i', 'rim'), trayEl);
   const bPlay = button({ label: 'Play', icon: 'play', ink: 'magenta', w: 84, h: 84, id: 'play', aria: 'Play' }, () => togglePlay());
   const bUndo = button({ label: 'Undo', icon: 'undo', ink: 'teal', w: 72, h: 72, id: 'undo', aria: 'Undo', repeat: true, cls: 'small' }, () => doUndo());
   const bPress = button({ label: 'Press', icon: 'press', ink: 'mustard', w: 84, h: 84, id: 'press', aria: 'Press it as a record' }, () => pressIt());
@@ -151,7 +151,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
     }
     const row2 = el('div', 'trow');
     for (let d = 0; d < 6; d += 1) {
-      const t = pitchTile('audrey', d, { w: Math.min(84, tw), h: 52 }); t.classList.add('in-tray'); if (d === pitch) t.classList.add('chosen');
+      const t = pitchTile('audrey', d, { w: Math.min(84, tw), h: 64 }); t.classList.add('in-tray'); if (d === pitch) t.classList.add('chosen');
       t.dataset.piece = `pt-${d}`; t.dataset.tray = `p${d}`; t._piece = { id: `pt:${d}`, kind: 'pt', degree: d, from: null, slots: () => slotsEls.filter((s) => s.who !== 'luke') }; row2.append(t);
     }
     const row3 = el('div', 'trow');
@@ -241,7 +241,11 @@ export function studioScreen(ctx, { replace = null } = {}) {
       Object.assign(trayEl.style, { left: '12px', top: '8px', width: px(tw - 24), height: px(thh - 16) });
       paintBoard();
     },
-    enter() { ctx.say('fp.open'); line.textContent = ctx.text('fp.open'); },
+    enter() {
+      // a first visit is never a blank grid: Audrey's lane starts with the tune she can already hear
+      if (!draft.tracks.some((t) => t.ev.length) && !ctx.session.records.some((r) => r.kind === 'free')) { useTune(TUNES[0]); undo.length = 0; }
+      ctx.say('fp.open'); line.textContent = ctx.text('fp.open');
+    },
     destroy() { dead = true; playing?.(); dnd.destroy(); ctx.saver.flush(); scene.destroy(); },
     state: () => ({ screen: 'studio', line: line.textContent }),
   };

@@ -14,6 +14,7 @@
 .btn::before { content: ""; position: absolute; inset: 0; transform: translate(5px, 5px); background: var(--ink); clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); z-index: -1; }
 .btn-in { position: absolute; inset: 0; display: block; background: var(--ink); clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); transition: transform 120ms; }
 .btn-face { position: absolute; inset: 3px; display: block; background: var(--face, var(--teal)); clip-path: polygon(calc(var(--cut) - 2px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--cut) - 2px)); }
+.btn-ink .btn-in { background: var(--cream); } .btn-ink::before { background: var(--mustard); }
 .btn-magenta { --face: var(--magenta); } .btn-teal { --face: var(--teal); } .btn-mustard { --face: var(--mustard); } .btn-ink { --face: var(--ink); } .btn-cream { --face: var(--paper); }
 .btn-ico { position: absolute; left: 0; right: 0; top: 7px; height: 38px; display: flex; align-items: center; justify-content: center; }
 .btn-ico svg { height: 36px; width: 36px; display: block; }
@@ -31,6 +32,7 @@
 .rbtn-disc { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rbtn-ico { position: absolute; left: 50%; top: 40%; width: 36%; height: 36%; transform: translate(-50%, -50%); display: flex; }
 .rbtn-ico svg { width: 100%; height: 100%; }
+.about-btn .rbtn-sticker { font-size: 14px; letter-spacing: .02em; }
 .rbtn-sticker { position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%) rotate(-1deg); background: var(--paper); border: 2px solid var(--ink); padding: 1px 6px 0; font-size: 15px; line-height: 18px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
 .rbtn:active .rbtn-in { transform: scale(.94); }
 .rbtn:focus-visible .rbtn-in { outline: 4px solid var(--mustard); outline-offset: 2px; border-radius: 50%; }
@@ -52,10 +54,10 @@
 .title .lettering { position: absolute; z-index: 4; pointer-events: none; }
 .title .floor { position: absolute; z-index: 20; pointer-events: none; }
 .title .btn, .title .rbtn { z-index: 30; }
-.tab-note { position: absolute; z-index: 6; display: flex; flex-direction: column; gap: 6px; }
+.tab-note { position: absolute; z-index: 24; display: flex; flex-direction: column; gap: 6px; }
 .tab-note .where, .tab-note .caption { align-self: flex-start; background: var(--paper); border: 3px solid var(--ink); padding: 6px 12px 5px; font: 700 24px/28px var(--read); box-shadow: 5px 5px 0 var(--ink); }
 .tab-note .where { font-family: var(--display); font-weight: 400; font-size: 20px; line-height: 24px; background: var(--mustard); }
-.title-speak { z-index: 7; }
+.title-speak { z-index: 25; }
 
 /* ---- cream panels with a clipped corner and a hard shadow */
 .pn, .instr, .board-panel, .tray-panel, .card-panel { position: absolute; isolation: isolate; filter: drop-shadow(6px 6px 0 var(--ink)); --cut: 22px; --pn-bg: var(--paper); }
@@ -432,3 +434,27 @@
 .rest-bench .rest-sleeve svg { width: var(--bs); height: var(--bs); }
 .rest .lp-btn { z-index: 30; }
 @media (prefers-reduced-motion: reduce) { .rest-disc { animation: none; } }
+
+/* ---- tiles are printed in two inks that slip, and a hit rings like a struck bell */
+.tile.placed { isolation: isolate; --u2: var(--mustard); }
+.tile.placed.ink-mustard { --u2: var(--magenta); }
+.tile.placed::before { content: ""; position: absolute; inset: -4px; z-index: -1; background: var(--u2); border: 4px solid var(--ink); transform: translate(9px, -8px); pointer-events: none; }
+.tile.placed.tint::before { background: var(--paper); }
+.tile.placed.now::after { content: ""; position: absolute; left: 50%; top: 50%; width: 56%; aspect-ratio: 1; border: 6px solid var(--cream); border-radius: 50%; transform: translate(-50%, -50%) scale(.5); animation: struck 460ms ease-out forwards; pointer-events: none; }
+@keyframes struck { to { transform: translate(-50%, -50%) scale(1.9); opacity: 0; } }
+.is-solved .tile.spent { opacity: 0; transition: opacity 600ms; }
+.is-solved .tile.spent .tile-count { display: none; }
+@media (prefers-reduced-motion: reduce) { .tile.placed.now::after { animation: none; opacity: .0; } }
+
+.beat-strip { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.beat-strip i { display: block; width: 18%; aspect-ratio: 1; filter: drop-shadow(4px 4px 0 var(--ink)); animation: pulse-beat 2.5s ease-in-out infinite; }
+.beat-strip svg { width: 100%; height: 100%; display: block; }
+@keyframes pulse-beat { 0%, 70%, 100% { transform: scale(1); } 12% { transform: scale(1.32) rotate(-3deg); } 30% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .beat-strip i { animation: none; } }
+.title .tab-note .caption { padding-right: 78px; align-self: stretch; min-height: 64px; display: flex; align-items: center; }
+
+/* ---- dialogs sit in the same world: deep teal dim, the note on the shelf wall, Close on the card */
+.confirm .dim { position: absolute; inset: 0; background: rgba(5, 62, 66, .72); }
+.about .about-close { z-index: 30; } .about-panel { z-index: 20; } .about-aud { z-index: 1; }
+.studio .lane-audrey { background: rgba(223, 31, 120, .16); } .studio .lane-daddy { background: rgba(12, 128, 135, .16); } .studio .lane-mommy { background: rgba(239, 174, 31, .26); } .studio .lane-mia { background: rgba(12, 128, 135, .1); } .studio .lane-luke { background: rgba(223, 31, 120, .1); }
+.studio { --sheet: #FFF1CC; --under: var(--magenta); }
