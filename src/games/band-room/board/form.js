@@ -24,7 +24,7 @@ export function formView(env, q, access) {
   function render(state) {
     last = state; const s = access.get(state);
     board.innerHTML = ''; tray.innerHTML = '';
-    const n = q.slots; const rows = geom.w >= geom.h * 1.25 || n <= 3 ? 1 : 2; const per = Math.ceil(n / rows);
+    const n = q.slots; const gx = 26; const rows = (geom.w - 24 - (n - 1) * gx) / n >= 88 || n <= 3 ? 1 : 2; const per = Math.ceil(n / rows);
     const gapX = 26; const cw = Math.min(170, Math.floor((geom.w - 24 - (per - 1) * gapX) / per)); const ch = Math.min(200, Math.floor((geom.h - 16 - (rows - 1) * 16) / rows));
     const x0 = (geom.w - (per * cw + (per - 1) * gapX)) / 2;
     const slotsEls = [];
@@ -48,10 +48,12 @@ export function formView(env, q, access) {
       }
     }
     const row = el('div', 'card-tray');
-    const th = Math.min(150, geomT.h - 24);
-    for (const id of Object.keys(q.cards)) {
+    const ids = Object.keys(q.cards); const perRow = Math.max(1, Math.floor((geomT.w - 12) / 112)); const trows = Math.ceil(ids.length / perRow);
+    const th = Math.max(86, Math.min(150, Math.floor((geomT.h - 12 - (trows - 1) * 12) / trows)));
+    row.classList.toggle('tight', th < 120);
+    for (const id of ids) {
       const left = cardsLeft(q, s0(state), id);
-      const c = cardEl(id, { count: Math.max(0, left), small: true }); c.style.height = px(th); c.style.width = px(Math.min(138, th * 0.92));
+      const c = cardEl(id, { count: Math.max(0, left), small: true }); c.style.height = px(th); c.style.width = px(Math.min(138, Math.max(92, th * 0.92)));
       c.classList.add('in-tray'); c.dataset.piece = `tray:${id}`; c.dataset.tray = id; if (left <= 0) c.classList.add('spent');
       c._piece = { id: `card:${id}`, from: null, card: id, locked: left <= 0, slots: () => slotsEls };
       row.append(c);

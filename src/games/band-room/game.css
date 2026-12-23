@@ -297,7 +297,7 @@
 .poster-grid { display: flex; flex-wrap: wrap; gap: 8px; }
 .poster-tile { width: 84px; height: 84px; border: 3px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 15px var(--display); color: var(--cream); text-transform: uppercase; }
 .poster-tile b { font-size: 30px; font-weight: 400; } .poster-tile.ch1 { background: var(--teal); } .poster-tile.ch2 { background: var(--midnight); } .poster-tile.ch3 { background: var(--magenta); } .poster-tile.ch4 { background: var(--ink); } .poster-tile.ch5 { background: var(--mustard); color: var(--ink); }
-.small { font: 400 16px var(--read); }
+.fineprint { font: 400 16px var(--read); }
 .overlay { position: absolute; inset: 0; z-index: 60; }
 .overlay .dim { position: absolute; inset: 0; background: rgba(23,18,15,.7); }
 .grid-panel, .player-panel { z-index: 61; padding: 18px 22px; }
@@ -337,7 +337,7 @@
 .about-panel { position: absolute; padding: 16px 24px; z-index: 5; }
 .about-scroll { position: absolute; inset: 14px 20px 14px 24px; overflow-y: auto; touch-action: pan-y; font: 400 22px/1.35 var(--read); }
 .about-scroll h1 { margin: 0 0 6px; font: 400 40px var(--display); } .about-scroll h2 { margin: 14px 0 2px; font: 400 22px var(--display); text-transform: uppercase; color: var(--teal); }
-.about-scroll p { margin: 4px 0; } .about-scroll .small { font-size: 18px; }
+.about-scroll p { margin: 4px 0; } .about-scroll .fineprint { font-size: 18px; }
 .voice-row { min-height: 90px; }
 .about .btn { z-index: 6; }
 .dim { position: absolute; inset: 0; background: rgba(23,18,15,.7); z-index: 5; }
@@ -358,3 +358,9 @@
 .btn.small { --cut: 12px; }
 .btn.small .btn-sticker { padding: 2px 4px 0; letter-spacing: 0; font-size: 15px; }
 .fx-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+.wish { line-height: 1.06; }
+.card-tray.tight .sleeve { padding: 3px 4px; }
+.card-tray.tight .sl-letter { font-size: 26px; }
+.card-tray.tight .sl-name { font-size: 15px; padding: 0 4px; }
+.card-tray.tight .sl-vol { padding: 0 4px; } .card-tray.tight .sl-vol em { font-size: 15px; }
+.board > .sleeve { position: absolute; }

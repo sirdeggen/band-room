@@ -40,7 +40,7 @@ export function shelfScreen(ctx) {
     // poster board: reached chapters
     const poster = el('div', 'poster pn');
     const reached = Object.keys(CHAPTERS).map(Number).filter((c) => ctx.session.story.seen.chapters.includes(c));
-    poster.innerHTML = `<h3>Posters</h3><div class="poster-grid">${reached.map((c) => `<div class="poster-tile ch${c}"><b>${c}</b><span>${CHAPTERS[c].short}</span></div>`).join('') || '<p class="small">The story starts here.</p>'}</div>`;
+    poster.innerHTML = `<h3>Posters</h3><div class="poster-grid">${reached.map((c) => `<div class="poster-tile ch${c}"><b>${c}</b><span>${CHAPTERS[c].short}</span></div>`).join('') || '<p class="fineprint">The story starts here.</p>'}</div>`;
     const pb = place(v, v.portrait ? { x: 400, y: 20, w: 330, h: 190 } : { x: 700, y: 50, w: 270, h: 330 });
     Object.assign(poster.style, { left: px(pb.x), top: px(pb.y + (v.portrait ? 96 : 60)), width: px(pb.w), height: px(v.portrait ? 200 : Math.min(pb.h, 300)) });
     wall.append(poster);

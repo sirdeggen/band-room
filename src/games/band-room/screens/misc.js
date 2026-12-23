@@ -45,7 +45,7 @@ export function aboutScreen(ctx) {
     <h2>What this teaches</h2><p>A steady beat. Rhythm values: ta, ti-ti, rest and ta-a. Layers, and how to give each part its own space. Call and response, ostinato, a five-note (pentatonic) scale, the shape of a tune, simple song form, reading a short rhythm. Underneath it: making room for others and taking turns.</p>
     <h2>Something to talk about</h2><p>"When two friends want to play at once, what could you do so both are heard?"</p>
     <h2>Something to do away from the screen</h2><p>Clap a steady beat together. One of you claps ta, ti-ti, ta, rest and the other claps it back. Then swap who leads.</p>
-    <h2>Voice</h2><div class="voice-row"></div><p class="small">${VOICE_CREDIT}</p>
+    <h2>Voice</h2><div class="voice-row"></div><p class="fineprint">${VOICE_CREDIT}</p>
     <h2>Credits</h2><p>Fonts: Righteous and Andika (SIL Open Font Licence). Tunes: Twinkle, Twinkle; Mary Had a Little Lamb; Hot Cross Buns; Are You Sleeping (all traditional). All pictures and sounds are drawn and made by the game itself. Mrs. Wren is an invented character.</p>
     <h2>About the save</h2><p>Everything is kept on this device. Nothing is sent anywhere.</p></div>`;
   const aud = figureEl('audrey', 'glad', { title: 'Audrey', cls: 'about-aud' });

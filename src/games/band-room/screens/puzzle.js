@@ -100,16 +100,22 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
 
   /* ------------------------------------------------------------- layout */
   const cardTexts = () => wishCards(p, stage).map((c) => c.text);
+  let cardW = null;
+  /** One row if the words fit; otherwise two rows of equal cards, so the cards never need a third. */
   function cardRowsFor(width) {
-    const w = cardTexts().reduce((a, t) => a + Math.min(250, t.length * 9.6 + 64) + 8, 0);
-    return Math.max(1, Math.min(2, Math.ceil(w / width)));
+    const t = cardTexts();
+    const w = t.reduce((a, x) => a + Math.min(250, x.length * 9.6 + 64) + 8, 0);
+    if (w <= width) { cardW = null; return 1; }
+    const k = Math.ceil(t.length / 2);
+    cardW = Math.floor((width - 8 * (k - 1)) / k);
+    return 2;
   }
   let L = null;
   function relayout() {
     const view = ctx.view();
     const first = playLayout(view, { cardRows: 1, boardWish: 330 });
     const rows = cardRowsFor(first.cards.w);
-    const wish = p.kind === 'concert' ? 420 : { fill: 300, dictate: 300, layer: 360, callresp: 330, chain: 330, loop: 330, contour: 330, form: 300 }[p.kind] || 330;
+    const wish = p.kind === 'concert' ? (stage === 2 ? 250 : 400) : { fill: 300, dictate: 300, layer: 360, callresp: 330, chain: 330, loop: 330, contour: 330, form: 300 }[p.kind] || 330;
     L = playLayout(view, { cardRows: rows, boardWish: wish });
     el0.style.setProperty('--u', view.u);
     const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
@@ -158,6 +164,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     const ink = FRIEND_BY_ID[p.who === 'audrey' ? 'audrey' : p.who]?.ink || 'teal';
     cs.forEach((c, i) => {
       const e = el('div', `wish ${st[i] ? 'met' : 'hollow'} ink-${ink}`, `<i class="dot"></i><span>${c.text}</span>`);
+      if (cardW) { e.style.width = `${cardW}px`; e.style.maxWidth = 'none'; }
       e.dataset.card = String(i); e.setAttribute('aria-label', `${c.text}: ${st[i] ? 'done' : 'not yet'}`);
       if (st[i] && prevCards && !prevCards[i]) e.classList.add('fill-in');
       cardsEl.append(e);
