@@ -140,6 +140,7 @@ export function lpMusic(records, ch) {
 export function titleWord(name) {
   const skip = new Set(['the', 'a', 'an', 'of', 'and', 'on', 'in', 'to', 'it', 'at']);
   const words = String(name).split(/\s+/).filter(Boolean);
-  const best = words.filter((w) => !skip.has(w.toLowerCase())).sort((a, b) => b.length - a.length)[0] || words[0] || 'Star';
+  const own = (w) => /['’]s$/i.test(w);
+  const best = words.filter((w) => !skip.has(w.toLowerCase()) && !own(w)).sort((a, b) => b.length - a.length)[0] || words[0] || 'Star';
   return best.slice(0, 12);
 }

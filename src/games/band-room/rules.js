@@ -437,7 +437,7 @@ const CARD_TEXT = {
   c4p13: ['Follow the shape', 'Highest is note four', 'Never the tram\'s note', 'End on C'],
   c5p14: ['Sounds like the hum'],
   c5p15: ['Fill every place', 'Start with a verse', 'End on a chorus', 'No part twice running', 'Bridge between choruses'],
-  c5p16: [['No tangles', 'All meet on the star', 'Keep the last beat free'], ['Fill every place', 'Start quietly', 'End with Everybody', 'Never loud then loud', 'Never quiet then quiet', 'Luke\'s break before Daddy\'s walk', 'Never the same twice']],
+  c5p16: [['No tangles', 'All meet on the star', 'Keep the last beat free'], ['Fill every place', 'Start quietly', 'End with Everybody', 'Never loud then loud', 'Never quiet then quiet', 'Luke\'s break before Daddy\'s walk', 'Never the same twice running']],
 };
 
 /** [true|false] per wish card, in the order of `wishCards`. The puzzle is solved when all are true. */

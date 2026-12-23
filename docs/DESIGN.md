@@ -215,8 +215,8 @@ Rules for every line: 12 words or fewer, one idea. Every line is shown as text a
 
 | id | who | line |
 |---|---|---|
-| ci.one | narrator | Who counts us in? {A} has not had a turn. |
-| ci.two | narrator | Who counts us in? {A} and {B} have not had a turn. |
+| ci.one | narrator | Who counts us in? {A} has not counted us in yet. |
+| ci.two | narrator | Who counts us in? {A} and {B} have not counted us in yet. |
 | ci.all | narrator | Who counts us in? Everyone has had a turn. |
 | ci.go | narrator | One, two, three, four! |
 | ci.me | narrator | Audrey keeps the baton. The others look at the floor. |
