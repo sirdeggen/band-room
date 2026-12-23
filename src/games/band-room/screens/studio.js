@@ -120,7 +120,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
         const b = beat - 8 * page; const half = e.c % 2; const w = Math.min(cw * (e.len / 2) - 6, e.len >= 4 ? cw * 2 - 8 : cw - 8);
         const sz = Math.min(lh - 12, e.len === 1 ? cw / 2 - 4 : Math.min(cw - 8, lh - 12));
         const h = hitEl(who, sz); h.classList.remove('hit'); h.classList.add('ev-hit');
-        if (e.len >= 4) { Object.assign(h.style, { width: px(w), height: px(sz) }); h.querySelector('svg')?.setAttribute('preserveAspectRatio', 'none'); }
+        if (e.len >= 4) { Object.assign(h.style, { width: px(w), height: px(sz) }); const sv = h.querySelector('svg'); if (sv) { sv.setAttribute('preserveAspectRatio', 'none'); sv.removeAttribute('width'); sv.removeAttribute('height'); sv.style.width = '100%'; sv.style.height = '100%'; } }
         box(h, labelW + 6 + b * cw + half * (cw / 2) + (e.len >= 4 ? 4 : (cw * (e.len === 1 ? 0.5 : 1) - sz) / 2), y + (lh - sz) / 2 - (who !== 'luke' && e.p != null ? (e.p - 2) * 2 : 0), e.len >= 4 ? w : sz, sz);
         h.dataset.piece = `ev${who}${e.c}`; h.dataset.at = `${who}:${beat}`; h.dataset.c0 = String(e.c); h.dataset.c1 = String(e.c + e.len);
         h._piece = { id: `ev:${who}:${e.c}`, kind: 'ev', from: `${who}:${beat}`, who, c: e.c, len: e.len, slots: () => slotsEls.filter((s) => s.who === who) };
