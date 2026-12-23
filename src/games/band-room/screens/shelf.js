@@ -94,6 +94,7 @@ export function shelfScreen(ctx) {
   }
 
   /** A phone on its side: the racks one under the other, the posters, Story and Studio in a column at the right. */
+  const postersN = () => Math.max(1, Object.keys(CHAPTERS).map(Number).filter((c) => ctx.session.story.seen.chapters.includes(c)).slice(0, 5).length);
   function paintWallCompact(v) {
     const story = ctx.session.story; const nextOpen = PUZZLES.find((p) => !story.solved[p.id]);
     const reached = Object.keys(CHAPTERS).map(Number).filter((c) => story.seen.chapters.includes(c)).slice(0, 5);
@@ -274,7 +275,7 @@ export function shelfScreen(ctx) {
     relayout() {
       const v = ctx.view(); const m = Math.round(16 * v.u); const I = v.insets;
       if (v.compact) {
-        const G = shelfCompact(v);
+        const G = shelfCompact(v, { posters: postersN() });
         const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
         put(home, G.home); put(sound, G.sound); put(title, G.title); put(about, G.about); put(line, G.line); put(story, G.story); put(studio, G.studio);
         Object.assign(line.style, { right: 'auto' }); aud.hidden = true; paintWall();
@@ -282,7 +283,7 @@ export function shelfScreen(ctx) {
         return;
       }
       if (v.standing) {
-        const G = shelfStanding(v); const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
+        const G = shelfStanding(v, { posters: postersN() }); const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
         put(home, G.home); put(sound, G.sound); put(title, G.title); put(about, G.about); put(line, G.line); put(story, G.story); put(studio, G.studio);
         line.style.right = 'auto'; aud.hidden = true; paintWall();
         if (!overlay.hidden) { if (mode.k === 'grid') openGrid(mode.kind, mode.page); else if (mode.k === 'chapter') openChapter(mode.ch); else layoutOverlay(); }
