@@ -37,14 +37,14 @@ function viewFor(env) {
 }
 
 /** The puzzle screen: backdrop, instruction, wish cards, the board, the tray, Audrey, and the four big buttons. */
-export function puzzleScreen(ctx, { id, replay = false, from = null }) {
+export function puzzleScreen(ctx, { id, replay = false, from = null, fresh = false }) {
   const p = PUZZLE_BY_ID[id];
   const story = ctx.session.story;
   const el0 = document.createElement('section');
   el0.className = `screen puzzle kind-${p.kind} ch-${p.ch}`; el0.dataset.screen = 'puzzle'; el0.dataset.puzzle = id;
   const sfx = sfxFor(ctx);
   const saved = story.board && story.board.puzzle === id ? story.board : null;
-  let state = normalise(p, replay ? solutionState(p, story.solved[id]?.s ?? p.solution) : saved?.state);
+  let state = normalise(p, replay ? (fresh ? null : solutionState(p, story.solved[id]?.s ?? p.solution)) : saved?.state);
   let stage = p.kind === 'concert' ? state.stage : 1;
   let hintLevel = saved && !replay ? saved.hint : 0;
   const undo = [];
@@ -84,7 +84,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   const bPlay = button({ label: 'Play', icon: 'play', ink: 'magenta', w: 84, h: 84, id: 'play', aria: 'Play' }, () => togglePlay());
   const bHint = button({ label: 'Hint', icon: 'hint', ink: 'mustard', w: 84, h: 84, id: 'hint', aria: 'Hint' }, () => hint());
   const bUndo = button({ label: 'Undo', icon: 'undo', ink: 'teal', w: 72, h: 72, id: 'undo', aria: 'Undo', repeat: true, cls: 'small' }, () => doUndo());
-  const bPress = button({ label: 'Press', icon: 'press', ink: 'magenta', w: 84, h: 84, id: 'press', aria: 'Press the record' }, () => { ctx.go('press', { id, replay, from }); });
+  const bPress = button({ label: 'Press', icon: 'press', ink: 'magenta', w: 84, h: 84, id: 'press', aria: 'Press the record' }, () => { ctx.go('press', { id, replay, from, fresh }); });
   bPress.hidden = true;
   const listen = p.kind === 'dictate' ? button({ label: 'Listen', icon: 'ear' in ICONS ? 'ear' : 'speaker', ink: 'teal', w: 84, h: 84, id: 'listen', aria: 'Listen to the hum' }, () => listenHum()) : null;
   el0.append(host, veil, band, boardPanel, trayPanel, cardsEl, instr, speaker, voiceNote, audrey, home, sound, bPlay, bHint, bUndo, bPress, ...(listen ? [listen] : []));

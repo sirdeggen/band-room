@@ -4,7 +4,7 @@ import { figureEl, placeFigure } from '../render/group.js';
 import { sleeveSvg } from '../render/sleeve.js';
 import { place, GAP } from '../layout.js';
 
-import { CHAPTERS } from '../story.js';
+import { CHAPTERS, puzzlesOf } from '../story.js';
 import { PUZZLES } from '../puzzles.js';
 import { el, px } from '../board/common.js';
 import { createBed, sfxFor } from '../sound-ui.js';
@@ -50,7 +50,9 @@ export function shelfScreen(ctx) {
     const px0 = v.portrait ? v.w - 26 - pw * 3 - 20 : Math.max(x0 + maxW + 40, v.w - 40 - pw * 2 - 14); const py0 = v.portrait ? 120 + I.top : 112;
     (reached.length ? reached : [0]).slice(0, 5).forEach((c, i) => {
       const col = v.portrait ? i % 3 : i % 2; const row = v.portrait ? Math.floor(i / 3) : Math.floor(i / 2);
-      const e = el('div', `wall-poster ch${c}`, c ? `<b>${c}</b><span>${CHAPTERS[c].short}</span>` : '<b>BR</b><span>Band Room</span>');
+      // a poster of a chapter she has been to is a button: it opens that chapter's puzzles to play again
+      const e = c ? el('button', `wall-poster ch${c}`, `<b>${c}</b><span>${CHAPTERS[c].short}</span>`, { type: 'button', 'aria-label': `Chapter ${c}, ${CHAPTERS[c].title}. Play it again` }) : el('div', `wall-poster ch${c}`, '<b>BR</b><span>Band Room</span>');
+      if (c) { e.dataset.id = `poster-${c}`; e.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); openChapter(c); }); }
       Object.assign(e.style, { left: px(px0 + col * (pw + 14) + (row % 2) * 8), top: px(py0 + row * (ph + 18)), width: px(pw), height: px(ph), transform: `rotate(${((i * 5) % 7 - 3) * 0.8}deg)` });
       wall.append(e);
     });
@@ -105,6 +107,26 @@ export function shelfScreen(ctx) {
     const close = button({ label: 'Close', icon: 'close', ink: 'ink', w: 170, h: 84, id: 'close', aria: 'Close' }, () => closeOverlay());
     prev.hidden = page === 0; next.hidden = page >= pages - 1;
     overlay.append(panel, prev, next, close);
+    layoutOverlay();
+  }
+  /** One chapter's puzzles she has solved, each a button: play it again on an empty board. Her story place is never touched. */
+  function openChapter(c) {
+    stop?.(); stop = null;
+    mode = { k: 'chapter', ch: c };
+    overlay.hidden = false; overlay.innerHTML = '';
+    const panel = el('div', 'grid-panel pn');
+    panel.innerHTML = `<h2>Chapter ${c}: ${CHAPTERS[c].title}</h2>`;
+    const grid = el('div', 'grid chap-grid');
+    const done = puzzlesOf(c).filter((p) => ctx.session.story.solved[p.id]);
+    if (!done.length) grid.append(el('p', 'empty', 'Play this chapter in the story first.'));
+    done.forEach((p) => {
+      const b = el('button', 'chap-puzzle', `<b>${p.name}</b><span>${p.idea}</span>`, { type: 'button', 'aria-label': `Play ${p.name} again` }); b.dataset.id = `again-${p.id}`;
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); closeOverlay(); ctx.go('puzzle', { id: p.id, replay: true, fresh: true, from: 'shelf' }); });
+      grid.append(b);
+    });
+    panel.append(grid);
+    const close = button({ label: 'Close', icon: 'close', ink: 'ink', w: 170, h: 84, id: 'close', aria: 'Close' }, () => closeOverlay());
+    overlay.append(panel, close);
     layoutOverlay();
   }
   function layoutOverlay() {
@@ -169,12 +191,12 @@ export function shelfScreen(ctx) {
       else { Object.assign(story.style, { left: px(v.w - m - I.right - 150 - 16 - 150), top: px(bottom - 84), width: '150px', height: '84px' }); Object.assign(studio.style, { left: px(v.w - m - I.right - 150), top: px(bottom - 84), width: '150px', height: '84px' }); }
       placeFigure(aud, v, v.portrait ? { x: 640, y: 720, k: 0.78 } : { x: 830, y: 470, k: 1.1 }, 3);
       paintWall();
-      if (!overlay.hidden) { if (mode.k === 'grid') openGrid(mode.kind, mode.page); else layoutOverlay(); }
+      if (!overlay.hidden) { if (mode.k === 'grid') openGrid(mode.kind, mode.page); else if (mode.k === 'chapter') openChapter(mode.ch); else layoutOverlay(); }
     },
     enter() {
       bed = createBed(ctx.audio, 'ch1', { on: false });
       const first = !ctx.sitting.shelfSeen; ctx.sitting.shelfSeen = true;
-      const id = first ? 'sh.open' : 'sh.open'; line.textContent = ctx.text(id); ctx.say(id);
+      const id = first ? 'sh.open' : 'sh.open'; void id; line.textContent = ctx.text(id); ctx.say(id);
     },
     destroy() { dead = true; stop?.(); bed?.stop(); scene.destroy(); },
     state: () => ({ screen: 'shelf', line: line.textContent, overlay: mode.k }),

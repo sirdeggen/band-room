@@ -45,11 +45,12 @@ export function restScreen(ctx, { ch }) {
   lpBtn.dataset.id = 'lp'; lpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); ctx.go('designer', { ch, from: 'rest' }); });
   const stay = button({ label: 'Stay and look', icon: 'look', ink: 'teal', w: 190, h: 84, id: 'stay', aria: 'Stay and look' }, () => look(true));
   const nextCh = ch < 5 ? button({ label: 'Next chapter', icon: 'next', ink: 'magenta', w: 190, h: 84, id: 'nextChapter', aria: 'Next chapter' }, () => goNext()) : null;
+  const again = ch === 5 ? button({ label: 'Play again', icon: 'play', ink: 'magenta', w: 190, h: 84, id: 'playAgain', aria: 'Play a chapter again' }, () => ctx.go('shelf')) : null;
   const free = button({ label: 'Free play', icon: 'free', ink: 'mustard', w: 190, h: 84, id: 'free', aria: 'Free play' }, () => ctx.go('studio'));
   const baton = kept() ? button({ label: 'Hand over the baton', icon: 'baton', ink: 'ink', w: 230, h: 84, id: 'baton', aria: 'Hand over the baton', cls: 'wide-label' }, () => handOver()) : null;
   const back = roundButton({ icon: 'close', label: 'Back', aria: 'Back', id: 'back', cls: 'back-btn' }, () => look(false)); back.hidden = true;
   const pauseCard = el('div', 'pause-card pn'); pauseCard.hidden = true;
-  const buttons = [stay, ...(nextCh ? [nextCh] : []), free, ...(baton ? [baton] : [])];
+  const buttons = [stay, ...(nextCh ? [nextCh] : []), ...(again ? [again] : []), free, ...(baton ? [baton] : [])];
   root.append(host, stand, bench, figs, strip, line, lpBtn, ...buttons, shelfBtn, home, sound, back, pauseCard);
   let bed = null; let lookMode = false; let dead = false;
   function applyBed() { bed?.stop(); bed = createBed(ctx.audio, `ch${ch}`, { on: ctx.session.settings.sound }); }

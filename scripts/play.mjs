@@ -95,6 +95,22 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport = {
   assert(cl && cl.x > 0 && cl.y > 0 && cl.x < viewport.width && cl.y < viewport.height, `Close is on screen in the record player ${JSON.stringify(cl)}`);
   await fit('player'); await shot('player');
   await press('close'); await until(async () => (await S()).overlay === 'wall', 'the shelf wall again');
+  // a solved puzzle can be played again from its chapter poster, on an empty board; her place in the story stays put
+  const before = await page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('sparkle-band-room')).story.pos));
+  await press('poster-1'); await until(async () => (await S()).overlay === 'chapter', 'the chapter picker'); await page.waitForTimeout(300);
+  await shot('chapter-picker');
+  const again = Object.keys(await T()).find((k) => k.startsWith('again-'));
+  assert(again, 'the picker lists a puzzle she has solved');
+  await press(again);
+  const rp = await until(async () => { const n = await S(); return n.screen === 'puzzle' && n; }, 'the replayed puzzle');
+  assert(rp.placed === 0, `the replayed board starts empty (${rp.placed})`);
+  await solve(rp.puzzleId);
+  await press('press'); await until(async () => (await S()).screen === 'press', 'the pressing room again');
+  await press('colourway0'); await page.waitForTimeout(400); await press('pressIt');
+  await until(async () => (await S()).screen === 'shelf', 'the shelf after pressing again', 30000);
+  const after = await page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('sparkle-band-room')).story.pos));
+  assert(after === before, `playing a chapter again leaves the story place alone (${before} vs ${after})`);
+  await idle();
   await press('story');
   const back = await until(async () => { const n = await S(); return n.screen !== 'shelf' && n.screen !== 'title' && n; }, 'the story after the shelf');
   assert(['opening', 'choice', 'puzzle', 'rest'].includes(back.screen), `Story after the shelf lands in the story, not ${back.screen}`);
