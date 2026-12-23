@@ -89,6 +89,7 @@ export function restScreen(ctx, { ch }) {
     Object.assign(shelfBtn.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(back.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right + 168), height: v.phone ? '104px' : '76px', fontSize: v.phone ? '20px' : '' });
+    Object.assign(pauseCard.style, { left: px(m + I.left), right: px(m + I.right), top: px(stripTop + 8), height: px(stripH - 16 - I.bottom) });
     // buttons: equal, in one or two rows on the black strip
     const bwEach = (rowsN === 1 ? Math.min(1, bw / tot) : 1) * 190;
     for (let r2 = 0; r2 < rowsN; r2 += 1) {
@@ -114,10 +115,10 @@ export function restScreen(ctx, { ch }) {
   function showPause() {
     if (ctx.sitting.pauseShown || ctx.sitting.chapters < 3) return;
     ctx.sitting.pauseShown = true;
-    pauseCard.hidden = false;
+    pauseCard.hidden = false; root.classList.add('paused'); for (const b of [...buttons, lpBtn]) b.hidden = true; relayout();
     pauseCard.innerHTML = `<svg class="pause-lamp" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6Q48 6 48 24Q48 34 40 40V48H20V40Q12 34 12 24Q12 6 30 6Z" fill="#EFAE1F" stroke="#17120F" stroke-width="3"/></svg><p>${ctx.text('pause.1')}</p><div class="pause-btns"></div>`;
-    const rest = button({ label: 'Rest now', icon: 'rest', ink: 'teal', w: 200, h: 84, id: 'restNow', aria: 'Rest now' }, () => ctx.go('title', {}, { wipe: true }));
-    const keep = button({ label: 'Keep going', icon: 'next', ink: 'magenta', w: 200, h: 84, id: 'keepGoing', aria: 'Keep going' }, () => { pauseCard.hidden = true; });
+    const rest = button({ label: 'Rest now', icon: 'rest', ink: 'teal', w: 170, h: 84, id: 'restNow', aria: 'Rest now' }, () => ctx.go('title', {}, { wipe: true }));
+    const keep = button({ label: 'Keep going', icon: 'next', ink: 'magenta', w: 190, h: 84, id: 'keepGoing', aria: 'Keep going' }, () => { pauseCard.hidden = true; root.classList.remove('paused'); for (const b of [...buttons, lpBtn]) b.hidden = false; relayout(); });
     rest.style.position = 'relative'; keep.style.position = 'relative';
     pauseCard.querySelector('.pause-btns').append(rest, keep);
     ctx.say('pause.1');

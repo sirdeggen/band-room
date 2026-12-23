@@ -263,11 +263,12 @@
 .lp-disc { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, var(--magenta) 0 24%, var(--ink) 25% 100%); box-shadow: 5px 5px 0 var(--ink); animation: spin 1.8s linear infinite; }
 .lp-word { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 400 24px var(--display); color: var(--cream); z-index: 1; }
 .looking .figure { z-index: 20 !important; }
-.pause-card { position: absolute; left: 50%; top: 100px; transform: translateX(-50%); width: min(640px, 94vw); padding: 14px 24px 18px; z-index: 70; display: grid; grid-template-columns: 56px 1fr; gap: 0 14px; align-items: center; text-align: left; font: 700 23px/1.25 var(--read); }
-.pause-card p { margin: 4px 0 10px; } .pause-card .pause-btns { grid-column: 1 / -1; }
-.pause-lamp { width: 60px; height: 60px; display: block; margin: 0 auto 4px; }
-.pause-btns { display: flex; gap: 20px; justify-content: center; min-height: 100px; }
+.pause-card { position: absolute; z-index: 70; display: flex; align-items: center; gap: 14px; padding: 6px 14px 6px 18px; text-align: left; font: 700 22px/1.2 var(--read); --pn-bg: var(--cream); }
+.pause-card p { margin: 0; flex: 1; min-width: 0; }
+.pause-lamp { width: 54px; height: 54px; flex: none; display: block; }
+.pause-btns { display: flex; gap: 12px; flex: none; }
 .pause-btns .btn { position: relative; }
+.rest.paused .scene-host, .rest.paused .figs, .rest.paused .rest-stand, .rest.paused .rest-bench { filter: brightness(.72); transition: filter 600ms; }
 
 /* ---- press */
 .veil.dusk { position: absolute; inset: 0; background: linear-gradient(rgba(23,18,15,0) 40%, rgba(23,18,15,.42)); pointer-events: none; }
@@ -496,3 +497,4 @@ button.wall-poster { padding: 0; cursor: pointer; font: inherit; }
 .chap-puzzle { width: 46%; min-height: 76px; text-align: left; background: var(--paper); border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: var(--ink); }
 .chap-puzzle b { font: 400 22px/1.1 var(--display); text-transform: uppercase; } .chap-puzzle span { font: 700 16px/1.15 var(--read); }
 @media (min-aspect-ratio: 1/1) { .shelf .wall-poster b { font-size: 46px; } .shelf .wall-poster span { font-size: 15px; } }
+.pause-card[hidden] { display: none; }
