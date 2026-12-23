@@ -2,148 +2,100 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
+/**
+ * The Band Room icon, printed the way the game is: cream paper, a teal sleeve, a mustard record
+ * overprinting it (multiply gives the bottle green where they cross), a magenta block a hair off
+ * register, and three black shapes along the bottom (docs/DESIGN.md 6.9). No dependencies: a small
+ * polygon rasteriser with 3 x 3 supersampling writes the PNGs.
+ */
 const root = path.resolve(import.meta.dirname, '..');
 
-function create(w, h) {
-  return { w, h, data: new Uint8ClampedArray(w * h * 4) };
-}
+const PAPER = [243, 232, 206];
+const INK = [23, 18, 15];
+const TEAL = [12, 128, 135];
+const MUSTARD = [239, 174, 31];
+const MAGENTA = [223, 31, 120];
 
-function blend(img, x, y, r, g, b, a) {
-  if (a <= 0 || x < 0 || y < 0 || x >= img.w || y >= img.h) return;
-  const i = (y * img.w + x) * 4;
-  const sa = a / 255;
-  const da = img.data[i + 3] / 255;
-  const out = sa + da * (1 - sa);
-  if (out <= 0) return;
-  img.data[i] = (r * sa + img.data[i] * da * (1 - sa)) / out;
-  img.data[i + 1] = (g * sa + img.data[i + 1] * da * (1 - sa)) / out;
-  img.data[i + 2] = (b * sa + img.data[i + 2] * da * (1 - sa)) / out;
-  img.data[i + 3] = out * 255;
-}
+function create(w, h) { return { w, h, data: new Uint8ClampedArray(w * h * 4) }; }
+function fillSolid(img, [r, g, b]) { for (let i = 0; i < img.data.length; i += 4) { img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255; } }
 
-const PAPER = [245, 239, 228, 255];
-const BIRCH = [230, 213, 184, 255];
-const OAK = [201, 167, 124, 255];
-const WALNUT = [94, 70, 50, 255];
-const SAGE = [157, 176, 143, 255];
-const OCHRE = [212, 168, 87, 255];
-
-function fillSolid(img, color) {
-  const [r, g, b, a] = color;
-  for (let i = 0; i < img.data.length; i += 4) {
-    img.data[i] = r;
-    img.data[i + 1] = g;
-    img.data[i + 2] = b;
-    img.data[i + 3] = a;
-  }
-}
-
-function fillCircle(img, cx, cy, rad, color) {
-  const [r, g, b, a] = color;
-  const y0 = Math.max(0, Math.floor(cy - rad - 1));
-  const y1 = Math.min(img.h - 1, Math.ceil(cy + rad + 1));
-  const x0 = Math.max(0, Math.floor(cx - rad - 1));
-  const x1 = Math.min(img.w - 1, Math.ceil(cx + rad + 1));
-  for (let y = y0; y <= y1; y += 1) {
-    for (let x = x0; x <= x1; x += 1) {
-      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-      const cov = Math.max(0, Math.min(1, rad + 0.75 - d));
-      if (cov > 0) blend(img, x, y, r, g, b, a * cov);
-    }
-  }
-}
-
-function fillEllipse(img, cx, cy, rx, ry, color, rot = 0) {
-  const [r, g, b, a] = color;
-  const pad = Math.max(rx, ry) + 2;
-  const y0 = Math.max(0, Math.floor(cy - pad));
-  const y1 = Math.min(img.h - 1, Math.ceil(cy + pad));
-  const x0 = Math.max(0, Math.floor(cx - pad));
-  const x1 = Math.min(img.w - 1, Math.ceil(cx + pad));
-  const cos = Math.cos(rot);
-  const sin = Math.sin(rot);
-  for (let y = y0; y <= y1; y += 1) {
-    for (let x = x0; x <= x1; x += 1) {
-      const dx = x + 0.5 - cx;
-      const dy = y + 0.5 - cy;
-      const lx = dx * cos + dy * sin;
-      const ly = -dx * sin + dy * cos;
-      const d = Math.hypot(lx / rx, ly / ry);
-      const cov = Math.max(0, Math.min(1, 1.08 - d));
-      if (cov > 0) blend(img, x, y, r, g, b, a * cov * 0.92 + (d < 1 ? a * 0.08 : 0));
-    }
-  }
-}
-
-function pointInPoly(x, y, pts) {
-  let inside = false;
+function inside(x, y, pts) {
+  let c = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i, i += 1) {
-    const xi = pts[i][0];
-    const yi = pts[i][1];
-    const xj = pts[j][0];
-    const yj = pts[j][1];
-    const intersect = (yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi + 0.00001) + xi;
-    if (intersect) inside = !inside;
+    const [xi, yi] = pts[i]; const [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
   }
-  return inside;
+  return c;
 }
 
-function fillPoly(img, pts, color) {
-  const [r, g, b, a] = color;
-  let minX = img.w;
-  let minY = img.h;
-  let maxX = 0;
-  let maxY = 0;
-  for (const [x, y] of pts) {
-    minX = Math.min(minX, x);
-    minY = Math.min(minY, y);
-    maxX = Math.max(maxX, x);
-    maxY = Math.max(maxY, y);
-  }
-  const x0 = Math.max(0, Math.floor(minX));
-  const y0 = Math.max(0, Math.floor(minY));
-  const x1 = Math.min(img.w - 1, Math.ceil(maxX));
-  const y1 = Math.min(img.h - 1, Math.ceil(maxY));
+/** Fill a polygon (pixel coordinates) with a colour; `multiply` overprints like ink on paper. */
+function fillPoly(img, pts, [r, g, b], multiply = false) {
+  const x0 = Math.max(0, Math.floor(Math.min(...pts.map((p) => p[0])))); const x1 = Math.min(img.w - 1, Math.ceil(Math.max(...pts.map((p) => p[0]))));
+  const y0 = Math.max(0, Math.floor(Math.min(...pts.map((p) => p[1])))); const y1 = Math.min(img.h - 1, Math.ceil(Math.max(...pts.map((p) => p[1]))));
+  const N = 3;
   for (let y = y0; y <= y1; y += 1) {
     for (let x = x0; x <= x1; x += 1) {
-      let hits = 0;
-      for (const [ox, oy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
-        if (pointInPoly(x + ox, y + oy, pts)) hits += 1;
-      }
-      if (hits) blend(img, x, y, r, g, b, a * (hits / 4));
+      let hit = 0;
+      for (let sy = 0; sy < N; sy += 1) for (let sx = 0; sx < N; sx += 1) if (inside(x + (sx + 0.5) / N, y + (sy + 0.5) / N, pts)) hit += 1;
+      if (!hit) continue;
+      const a = hit / (N * N); const i = (y * img.w + x) * 4;
+      const sr = multiply ? (img.data[i] * r) / 255 : r; const sg = multiply ? (img.data[i + 1] * g) / 255 : g; const sb = multiply ? (img.data[i + 2] * b) / 255 : b;
+      img.data[i] = img.data[i] * (1 - a) + sr * a; img.data[i + 1] = img.data[i + 1] * (1 - a) + sg * a; img.data[i + 2] = img.data[i + 2] * (1 - a) + sb * a; img.data[i + 3] = 255;
     }
   }
 }
 
-function drawScene(img, pad) {
-  const s = img.w;
-  const u = (n) => pad + (n / 100) * (s - pad * 2);
-  const span = s - pad * 2;
-  fillCircle(img, u(68), u(28), span * 0.1, OCHRE);
-  fillEllipse(img, u(50), u(74), span * 0.4, span * 0.14, SAGE);
-  fillPoly(img, [
-    [u(30), u(58)],
-    [u(70), u(58)],
-    [u(70), u(82)],
-    [u(30), u(82)],
-  ], PAPER);
-  fillPoly(img, [
-    [u(24), u(60)],
-    [u(50), u(36)],
-    [u(76), u(60)],
-  ], OAK);
-  fillPoly(img, [
-    [u(45), u(68)],
-    [u(55), u(68)],
-    [u(55), u(82)],
-    [u(45), u(82)],
-  ], WALNUT);
+const circle = (cx, cy, r, n = 120) => Array.from({ length: n }, (_, i) => [cx + Math.cos((i / n) * Math.PI * 2) * r, cy + Math.sin((i / n) * Math.PI * 2) * r]);
+const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+/** A hand-cut edge: every side wobbles a little, the same way every time. */
+function rough(pts, amp) {
+  const out = []; let s = 0;
+  for (let i = 0; i < pts.length; i += 1) {
+    const a = pts[i]; const b = pts[(i + 1) % pts.length]; const len = Math.hypot(b[0] - a[0], b[1] - a[1]); const k = Math.max(1, Math.round(len / 10));
+    const nx = -(b[1] - a[1]) / len; const ny = (b[0] - a[0]) / len;
+    for (let j = 0; j < k; j += 1) { const u = j / k; const o = Math.sin((s + u * len) / 17) * 0.6 + Math.sin((s + u * len) / 5.3) * 0.4; out.push([a[0] + (b[0] - a[0]) * u + nx * o * amp, a[1] + (b[1] - a[1]) * u + ny * o * amp]); }
+    s += len;
+  }
+  return out;
+}
+/** A closed outline as a ring polygon, `w` thick. */
+function outline(pts, w) {
+  const out = []; const inner = [];
+  const n = pts.length;
+  for (let i = 0; i < n; i += 1) {
+    const p = pts[(i + n - 1) % n]; const q = pts[(i + 1) % n]; const c = pts[i];
+    const dx = q[0] - p[0]; const dy = q[1] - p[1]; const l = Math.hypot(dx, dy) || 1; const nx = -dy / l; const ny = dx / l;
+    out.push([c[0] + nx * w / 2, c[1] + ny * w / 2]); inner.push([c[0] - nx * w / 2, c[1] - ny * w / 2]);
+  }
+  return [out, inner];
+}
+
+function drawScene(img, scale, ox, oy) {
+  const S = (pts) => pts.map(([x, y]) => [ox + x * scale, oy + y * scale]);
+  // teal sleeve with its top-left corner cut
+  const sleeve = rough([[64 + 28, 64], [364, 64], [364, 364], [64, 364], [64, 64 + 28]], 2.2);
+  fillPoly(img, S(sleeve), TEAL);
+  // mustard record overprints it
+  fillPoly(img, S(rough(circle(330, 300, 170), 1.6)), MUSTARD, true);
+  fillPoly(img, S(circle(330, 300, 46)), INK);
+  fillPoly(img, S(circle(330, 300, 9)), PAPER);
+  // magenta block, a hair off register
+  fillPoly(img, S(rough(rect(118 + 7, 118 - 6, 130, 130), 1.6)), MAGENTA, true);
+  // three printed sounds
+  fillPoly(img, S(rect(96, 400, 64, 64)), INK);
+  fillPoly(img, S(circle(256, 432, 34)), INK);
+  fillPoly(img, S([[416, 392], [456, 432], [416, 472], [376, 432]]), INK);
+  // keyline round the sleeve
+  const [o, i] = outline([[64 + 28, 64], [364, 64], [364, 364], [64, 364], [64, 64 + 28]], 8);
+  fillPoly(img, S([...o, o[0], i[0], ...i.slice().reverse()]), INK);
 }
 
 function render(size, maskable) {
   const img = create(size, size);
-  fillSolid(img, BIRCH);
-  drawScene(img, maskable ? size * 0.18 : size * 0.08);
+  fillSolid(img, maskable ? TEAL : PAPER);
+  const scale = (size / 512) * (maskable ? 0.7 : 1);
+  const off = (size - 512 * scale) / 2;
+  drawScene(img, scale, off, off);
   return img;
 }
 
