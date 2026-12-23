@@ -1,0 +1,87 @@
+import { button, roundButton, ICONS } from '../render/ui-art.js';
+import { sleeveSvg, WAYS } from '../render/sleeve.js';
+import { figureSvg } from '../render/cast-art.js';
+import { COLOURWAYS, LAYOUTS, LP_WORDS, FREE_WORDS, COVER_FRIENDS, lpMusic, putRecord, freeId } from '../records.js';
+import { CHAPTERS } from '../story.js';
+import { CAST } from '../../../cast.js';
+import { el, px } from '../board/common.js';
+import { countedIn } from './press.js';
+import { GAP } from '../layout.js';
+import { sfxFor } from '../sound-ui.js';
+import { mountScene } from '../render/stage.js';
+
+const WORD_ICON = { Sun: 'sun', Moon: 'moon', Bird: 'bird', Leaf: 'leaf', House: 'house', Boat: 'boat', Star: 'star', Flower: 'flower' };
+
+/** The sleeve designer: a big live preview and four rows of picture tiles. Everything has a default. */
+export function designerScreen(ctx, { ch = null, free = null, from = null }) {
+  const story = ctx.session.story; const sfx = sfxFor(ctx);
+  const root = el('section', `screen designer ${free ? 'free' : `ch-${ch}`}`); root.dataset.screen = 'designer';
+  const host = el('div', 'scene-host'); const scene = mountScene(host, free ? 'studio' : 'hub', () => ctx.view());
+  const existing = ch ? ctx.session.records.find((r) => r.kind === 'lp' && r.ch === ch) : null;
+  const title = free ? (free.title || 'My Song') : (ch === 5 ? 'Live at Maple House' : CHAPTERS[ch].title);
+  const music = free ? { cells: free.cells, tracks: free.tracks } : lpMusic(ctx.session.records, ch);
+  const words = free ? FREE_WORDS : LP_WORDS[ch];
+  let look = existing ? { ...existing.look } : { colour: 0, layout: 0, friend: 'audrey', word: words[0], motif: free ? (WORD_ICON[words[0]] || '') : '' };
+  const mk = () => ({ id: existing?.id || 'preview', kind: free ? 'free' : 'lp', title, look, cells: music.cells, tracks: music.tracks, credits: { countedIn: free ? ['audrey'] : countedIn(story, ch) }, tempo: 72 });
+  const preview = el('div', 'sleeve-preview'); const rows = el('div', 'designer-rows');
+  const pressBtn = button({ label: 'Press', icon: 'press', ink: 'magenta', w: 190, h: 84, id: 'pressIt', aria: 'Press the record' }, () => done());
+  const home = roundButton({ icon: 'home', label: 'Home', aria: 'Home', id: 'home', cls: 'home-btn' }, () => ctx.onHome());
+  const line = el('div', 'press-line pn'); line.setAttribute('aria-live', 'polite');
+  const back = from === 'rest' || from === 'studio' ? button({ label: 'Back', icon: 'back', ink: 'teal', w: 140, h: 84, id: 'close', aria: 'Back' }, () => (from === 'rest' ? ctx.go('rest', { ch }) : ctx.go('studio'))) : null;
+  root.append(host, preview, rows, line, pressBtn, home, ...(back ? [back] : []));
+  const tile = (cls, html, label, fn, id) => { const b = el('button', `dtile ${cls}`, html, { type: 'button', 'aria-label': label }); b.dataset.id = id; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); }); return b; };
+  function build() {
+    rows.innerHTML = '';
+    const row = (name) => { const r = el('div', 'drow'); r.append(el('div', 'drow-name', name)); const t = el('div', 'drow-tiles'); r.append(t); rows.append(r); return t; };
+    const t1 = row('Colours'); WAYS.forEach((w, i) => t1.append(tile(look.colour === i ? 'on' : '', sleeveSvg({ ...mk(), look: { ...look, colour: i } }, { size: 84, peek: false }), `Colours: ${w.name}`, () => set({ colour: i }), `colour${i}`)));
+    const t2 = row('Layout'); LAYOUTS.forEach((n, i) => t2.append(tile(look.layout === i ? 'on' : '', sleeveSvg({ ...mk(), look: { ...look, layout: i } }, { size: 84, peek: false }), `Layout: ${n}`, () => set({ layout: i }), `layout${i}`)));
+    const t3 = row('Cover friend'); COVER_FRIENDS.forEach((f, i) => t3.append(tile(look.friend === f ? 'on' : '', `<span class="face-tile">${figureSvg(f, { crop: 'face', state: 'idle' })}</span>`, `Cover: ${CAST[f].name}`, () => set({ friend: f }), `friend${i}`)));
+    const t4 = row('Title'); words.forEach((w, i) => t4.append(tile(look.word === w ? 'on word' : 'word', `<span class="wd">${free ? '' : ''}${w}</span>`, `Title: ${w}`, () => set({ word: w, motif: WORD_ICON[w] || '' }), `word${i}`)));
+  }
+  function paint() { preview.innerHTML = sleeveSvg(mk(), { size: 300, peek: true }); }
+  function set(p) { look = { ...look, ...p }; sfx.tock(); build(); paint(); preview.animate([{ transform: 'translateX(14px)', opacity: 0.6 }, { transform: 'none', opacity: 1 }], { duration: ctx.reduced() ? 1 : 200 }); }
+  function done() {
+    const base = mk();
+    if (free) {
+      let id = freeId(ctx.session.records, free.replace || null);
+      if (!id) { id = ctx.session.records.find((r) => r.kind === 'free')?.id; }
+      const rec = { ...base, id, made: Math.floor(Date.now() / 1000) };
+      ctx.session.records = putRecord(ctx.session.records.filter((r) => r.id !== id), rec);
+    } else {
+      const rec = { ...base, id: `r-lp${ch}`, ch, made: Math.floor(Date.now() / 1000) };
+      ctx.session.records = putRecord(ctx.session.records, rec);
+    }
+    ctx.save(); sfx.needle();
+    if (free) { ctx.go('shelf'); return; }
+    ctx.setPos({ screen: 'rest', ch, step: 0 }); ctx.go('rest', { ch });
+  }
+  return {
+    el: root,
+    relayout() {
+      const v = ctx.view(); const m = Math.round(16 * v.u); const I = v.insets;
+      Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });
+      Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right), height: '72px' });
+      const top = m + I.top + 72 + 20; const bottom = v.h - m - I.bottom;
+      if (!v.portrait) {
+        const pw = Math.round(v.w * 0.38);
+        Object.assign(preview.style, { left: px(m + I.left), top: px(top + 10), width: px(pw), height: px(pw * 0.8) });
+        Object.assign(rows.style, { left: px(m + I.left + pw + 24), top: px(top - 8), right: px(m + I.right), bottom: px(m + I.bottom + 96) });
+        Object.assign(pressBtn.style, { left: px(v.w - m - I.right - 190), top: px(bottom - 84), width: '190px', height: '84px' });
+        if (back) Object.assign(back.style, { left: px(m + I.left), top: px(bottom - 84), width: '140px', height: '84px' });
+      } else {
+        const ph = Math.round(v.h * 0.3);
+        Object.assign(preview.style, { left: px((v.w - ph * 1.3) / 2), top: px(top), width: px(ph * 1.3), height: px(ph) });
+        Object.assign(rows.style, { left: px(m + I.left), top: px(top + ph + 12), right: px(m + I.right), bottom: px(m + I.bottom + 96) });
+        Object.assign(pressBtn.style, { left: px((v.w - 190) / 2 + 80), top: px(bottom - 84), width: '190px', height: '84px' });
+        if (back) Object.assign(back.style, { left: px((v.w - 190) / 2 - 90), top: px(bottom - 84), width: '140px', height: '84px' });
+      }
+      preview.firstChild?.setAttribute('height', String(Math.round(parseFloat(preview.style.height))));
+      paint();
+      const svg = preview.firstChild; if (svg) { svg.removeAttribute('width'); svg.style.height = '100%'; svg.style.width = '100%'; }
+    },
+    enter() { build(); paint(); this.relayout(); const t = free ? 'Design the sleeve for your song.' : ctx.text('c5.e6'); line.textContent = ch === 5 && !free ? ctx.text('c5.e6') : t; ctx.say(ch === 5 && !free ? 'c5.e6' : 'press.1', {}, free || ch !== 5 ? { text: t } : {}); ctx.setPos({ screen: 'designer', ch: ch || 1 }); },
+    destroy() { scene.destroy(); },
+    state: () => ({ screen: 'designer', line: line.textContent }),
+  };
+}
+void COLOURWAYS; void ICONS; void GAP;

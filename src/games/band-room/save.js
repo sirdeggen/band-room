@@ -92,7 +92,7 @@ export function sanitise(o) {
   const ch = plain(st.choices) || {};
   for (const k of ['2', '3', '4', '5']) {
     const c = plain(ch[k]);
-    if (c && FRIEND_IDS.includes(c.pick)) base.story.choices[k] = { pick: c.pick, mended: c.mended === true };
+    if (c && FRIEND_IDS.includes(c.pick)) base.story.choices[k] = { pick: c.pick, mended: c.mended === true, by: FRIEND_IDS.includes(c.by) ? c.by : '' };
   }
   const led = plain(st.led) || {};
   for (const id of FRIEND_IDS) base.story.led[id] = clampInt(led[id], 0, 9, 0);

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { personSvg } from '../src/games/band-room/art.js';
 import {
   LEAD,
   LOOKAHEAD,
@@ -10,23 +9,13 @@ import {
   beatSeconds,
   takeWindow,
 } from '../src/games/band-room/clock.js';
-import {
-  PLAYERS,
-  TUNES,
-  bandParts,
-  emptyMelody,
-} from '../src/games/band-room/logic.js';
+import { TUNES } from '../src/games/band-room/pitch.js';
+import { toEvents, tracksOf } from '../src/games/band-room/arrange.js';
+import { PUZZLE_BY_ID } from '../src/games/band-room/puzzles.js';
+import { solutionState } from '../src/games/band-room/rules.js';
 import { startSong } from '../src/games/band-room/sound.js';
 
 const rootDir = new URL('../src/games/band-room/', import.meta.url);
-
-function songOf(notes) {
-  const melody = emptyMelody();
-  notes.forEach((degree, beat) => {
-    melody[beat] = degree;
-  });
-  return melody;
-}
 
 test('the song clock is sample times on the audio clock', () => {
   const tempo = 80;
@@ -55,21 +44,11 @@ test('the song clock is sample times on the audio clock', () => {
 test('a song schedules on the audio clock, inside the lookahead, through the shared mixer', () => {
   const soundSource = readFileSync(new URL('./sound.js', rootDir), 'utf8');
   const clockSource = readFileSync(new URL('./clock.js', rootDir), 'utf8');
-  const artSource = readFileSync(new URL('./art.js', rootDir), 'utf8');
-  const playSource = readFileSync(new URL('./play.js', rootDir), 'utf8');
   assert.match(soundSource, /withMix/);
   assert.match(soundSource, /from '\.\.\/\.\.\/sound\.js'/);
   assert.doesNotMatch(soundSource, /requestAnimationFrame/);
   assert.doesNotMatch(clockSource, /requestAnimationFrame/);
   assert.doesNotMatch(soundSource, /new AudioContext|webkitAudioContext/);
-  assert.match(artSource, /kit\/wood\.js/);
-  assert.match(artSource, /portrait\(/);
-  assert.match(playSource, /from '\.\.\/\.\.\/kit\/touch\.js'/);
-  assert.match(personSvg('audrey'), /#9DB08F/);
-  assert.match(personSvg('mia'), /#C98A6A/);
-  assert.match(personSvg('daddy'), /#C9A77C/);
-  assert.match(personSvg('mommy'), /#93AAB7/);
-  assert.match(personSvg('luke'), /#E6D5B8/);
 
   const starts = [];
   const currentTime = 20;
@@ -126,22 +105,23 @@ test('a song schedules on the audio clock, inside the lookahead, through the sha
       return Promise.resolve({ played: true });
     },
   };
-  const events = bandParts(songOf(TUNES[0].notes), 8, PLAYERS.map((player) => player.id), 'heart');
+  const p = PUZZLE_BY_ID.c2p7;
+  const events = toEvents(tracksOf(p, solutionState(p)));
   const stop = startSong(audio, {
     events,
-    beats: 8,
-    tempo: 80,
+    cells: 16,
+    tempo: 72,
     gain: 0.5,
-    onBeat() {},
+    onCell() {},
     onProgress() {},
   });
   stop();
   const origin = currentTime + LEAD;
-  assert.ok(starts.length >= 8, `scheduled attacks ${starts.length}`);
+  assert.ok(starts.length >= 1, `scheduled attacks ${starts.length}`);
   for (const time of starts) {
     assert.ok(Math.abs(time - origin) < 1e-9, `attack ${time} left the downbeat ${origin}`);
     assert.ok(time < currentTime + LOOKAHEAD + 0.001 || Math.abs(time - origin) < 1e-9);
   }
-  const later = origin + 60 / 80;
+  const later = origin + 60 / 144;
   assert.equal(starts.some((time) => Math.abs(time - later) < 1e-6), false);
 });

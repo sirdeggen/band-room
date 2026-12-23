@@ -9,7 +9,7 @@ import {
   beatSeconds,
   takeWindow,
 } from './clock.js';
-import { partFreq } from './logic.js';
+import { partFreq } from './pitch.js';
 
 /**
  * The band, on the shared mixer.
@@ -18,14 +18,6 @@ import { partFreq } from './logic.js';
  * busy frame cannot make them late. The picture reads that same clock
  * through the kit's loop. Nothing here opens a second context.
  */
-
-const PREVIEW = {
-  marimba: [0, 2, 4],
-  bass: [0],
-  cello: [3, 2, 0],
-  flute: [2, 4, 5],
-  drum: ['strong', 'soft'],
-};
 
 const MAX_LIVE = 10;
 let live = 0;
@@ -94,6 +86,13 @@ function softCurve() {
   return soft;
 }
 
+function thick(k) {
+  const n = 256;
+  const c = new Float32Array(n);
+  for (let i = 0; i < n; i += 1) { const x = (i / (n - 1)) * 2 - 1; c[i] = Math.tanh(x * 1.25 * k) * 0.92; }
+  return c;
+}
+
 function env(ctx, time, peak, attack, decay) {
   const amp = ctx.createGain();
   const a = Math.max(0.003, attack);
@@ -131,6 +130,7 @@ function marimba(ctx, dest, freq, time, seconds, peak) {
   const partials = [
     { ratio: 1, gain: 1, decay: Math.min(1.05, Math.max(0.55, seconds * 1.35)) },
     { ratio: 3.97, gain: 0.2, decay: 0.09 },
+    { ratio: 4, gain: 0.12, decay: 0.12 },
     { ratio: 9.18, gain: 0.05, decay: 0.045 },
   ];
   for (const part of partials) {
@@ -170,7 +170,7 @@ function bass(ctx, dest, freq, time, seconds, peak) {
   twin.gain.value = 0.38;
   twin.connect(low);
   nodes.push(
-    osc(ctx, 'sine', note, time, shaped.until, low),
+    osc(ctx, 'sine', note * 0.97, time, shaped.until, low, note),
     osc(ctx, 'sine', note * 1.004, time, shaped.until, twin),
     twin,
     low,
@@ -272,7 +272,7 @@ function drum(ctx, dest, time, strong, peak) {
   shaped.amp.connect(dest);
   const body = ctx.createOscillator();
   body.type = 'sine';
-  const startF = strong ? 172 : 236;
+  const startF = strong ? 140 : 200;
   body.frequency.setValueAtTime(startF, time);
   body.frequency.exponentialRampToValueAtTime(strong ? 54 : 88, time + (strong ? 0.15 : 0.07));
   body.connect(shaped.amp);
@@ -290,23 +290,56 @@ function drum(ctx, dest, time, strong, peak) {
   snap.amp.connect(dest);
   skin.start(time, strong ? 0.05 : 0.2);
   skin.stop(snap.until);
-  nodes.push(body, shaped.amp, skin, band, snap.amp);
+  const swish = ctx.createBufferSource();
+  swish.buffer = noiseBuffer(ctx);
+  const sb = ctx.createBiquadFilter();
+  sb.type = 'bandpass';
+  sb.frequency.value = 5000;
+  sb.Q.value = 0.6;
+  const sw = env(ctx, time, peak * 0.1, 0.012, 0.06);
+  swish.connect(sb);
+  sb.connect(sw.amp);
+  sw.amp.connect(dest);
+  swish.start(time, 0.3);
+  swish.stop(sw.until);
+  nodes.push(body, shaped.amp, skin, band, snap.amp, swish, sb, sw.amp);
   return nodes;
+}
+
+/** A raindrop: a quick blip of pitch and a tick of noise. */
+function drip(ctx, dest, time, peak) {
+  const shaped = env(ctx, time, peak * 0.4, 0.003, 0.09);
+  shaped.amp.connect(dest);
+  const blip = osc(ctx, 'sine', 1500, time, shaped.until, shaped.amp, 2200);
+  const tick = ctx.createBufferSource();
+  tick.buffer = noiseBuffer(ctx);
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 3000;
+  const t = env(ctx, time, peak * 0.15, 0.001, 0.005);
+  tick.connect(hp);
+  hp.connect(t.amp);
+  t.amp.connect(dest);
+  tick.start(time, 0.2);
+  tick.stop(t.until);
+  return [blip, shaped.amp, tick, hp, t.amp];
 }
 
 function playEvent(ctx, dest, event, time, level, lfo, step) {
   const peak = Math.max(0.0002, (Number(event.gain) || 0.5) * level);
-  const seconds = Math.max(0.08, (Number(event.dur) || 0.4) * step);
-  const freq = Math.max(0, Number(event.freq) || 0);
-  if (event.instrument === 'marimba') return marimba(ctx, dest, freq, time, seconds, peak);
-  if (event.instrument === 'bass') return bass(ctx, dest, freq, time, seconds, peak);
-  if (event.instrument === 'cello') return cello(ctx, dest, freq, time, seconds, peak, lfo);
-  if (event.instrument === 'flute') return flute(ctx, dest, freq, time, seconds, peak, lfo);
-  if (event.instrument === 'drum') return drum(ctx, dest, time, event.hit === 'strong', peak);
+  const seconds = Math.max(0.08, (Number(event.len) || 2) * step);
+  const inst = event.inst;
+  const freq = Math.max(0, Number(event.freq) || partFreq(inst, event.degree));
+  if (inst === 'marimba') return marimba(ctx, dest, freq, time, seconds, peak);
+  if (inst === 'bass') return bass(ctx, dest, freq, time, Math.max(seconds, 0.9), peak);
+  if (inst === 'cello') return cello(ctx, dest, freq, time, seconds, peak, lfo);
+  if (inst === 'flute') return flute(ctx, dest, freq, time, seconds, peak, lfo);
+  if (inst === 'drum') return drum(ctx, dest, time, event.hit === 'strong', peak);
+  if (inst === 'rain') return drip(ctx, dest, time, peak);
   return [];
 }
 
-function createBus(ctx, dest, level) {
+function createBus(ctx, dest, level, drive = 1) {
   const input = ctx.createGain();
   const now = ctx.currentTime || 0;
   input.gain.setValueAtTime(Math.max(0.0001, level), now);
@@ -328,7 +361,7 @@ function createBus(ctx, dest, level) {
   }
   try {
     const shaper = ctx.createWaveShaper();
-    shaper.curve = softCurve();
+    shaper.curve = drive > 1 ? thick(drive) : softCurve();
     link(shaper);
   } catch {
     // A missing shaper only skips the soft clip.
@@ -353,25 +386,28 @@ function createBus(ctx, dest, level) {
 }
 
 function indexEvents(events, count) {
-  const byBeat = Array.from({ length: count }, () => []);
-  if (!Array.isArray(events)) return byBeat;
+  const byCell = Array.from({ length: count }, () => []);
+  if (!Array.isArray(events)) return byCell;
   for (const event of events) {
-    const beat = event?.beat;
-    if (Number.isInteger(beat) && beat >= 0 && beat < count) byBeat[beat].push(event);
+    const cell = event?.c;
+    if (Number.isInteger(cell) && cell >= 0 && cell < count) byCell[cell].push(event);
   }
-  return byBeat;
+  return byCell;
 }
 
 /**
- * Play a band part. `onProgress(beatFloat)` follows the audio clock.
- * Returns stop(). If the mixer never wakes, the picture still walks the song.
+ * Play a song of cells (one cell is half a beat). Events are { c, len, inst, degree, hit, gain }.
+ * `onCell(cell)` and `onProgress(cellFloat)` follow the audio clock. Returns stop(). If the mixer
+ * never wakes, the picture still walks the song on a wall clock and `onDone` still fires.
  */
 export function startSong(audio, {
   events = [],
-  beats = 0,
-  tempo = 80,
-  gain = 0.5,
-  onBeat,
+  cells = 0,
+  tempo = 72,
+  gain = 0.6,
+  level = 0.18,
+  drive = 1,
+  onCell,
   onProgress,
   onDone,
 } = {}) {
@@ -385,9 +421,10 @@ export function startSong(audio, {
   let releaseId = 0;
   let stopLoop = () => {};
   let ctxRef = null;
-  const count = Number.isInteger(beats) && beats > 0 ? beats : 0;
-  const step = beatSeconds(tempo);
-  const byBeat = indexEvents(events, count);
+  const count = Number.isInteger(cells) && cells > 0 ? cells : 0;
+  const bpm = tempo * 2;
+  const step = beatSeconds(bpm);
+  const byCell = indexEvents(events, count);
 
   function finish() {
     if (stopped || finished) return;
@@ -395,7 +432,7 @@ export function startSong(audio, {
     stopLoop();
     clearTimeout(pumpId);
     clearTimeout(fallbackId);
-    releaseId = setTimeout(silence, 1600);
+    releaseId = setTimeout(silence, 1800);
     try { onDone?.(); } catch { /* the picture can fail; the notes already rang */ }
   }
 
@@ -409,64 +446,53 @@ export function startSong(audio, {
   function arm(ctx, dest, time) {
     if (stopped) return;
     ctxRef = ctx;
-    const bus = createBus(ctx, dest, Math.max(0.0001, Number(gain) || 0.4) * 0.92);
+    const bus = createBus(ctx, dest, Math.max(0.0001, Number(gain) || 0.4) * 0.92, drive);
     nodes.push(...bus.nodes);
     const origin = (Number.isFinite(time) ? time : (ctx.currentTime || 0)) + LEAD;
-    const grid = beatGrid(origin, tempo, count);
+    const grid = beatGrid(origin, bpm, count);
     let lfo = null;
     try {
       lfo = ctx.createOscillator();
       lfo.type = 'sine';
       lfo.frequency.value = 4.7;
       lfo.start(origin);
-      lfo.stop(origin + Math.max(step, count * step) + 0.8);
+      lfo.stop(origin + Math.max(step, count * step) + 1.2);
       nodes.push(lfo);
     } catch {
       lfo = null;
     }
-
-    const scheduleBeat = (beat) => {
-      if (scheduled.has(beat) || stopped) return;
-      scheduled.add(beat);
-      const when = Math.max(grid.times[beat], (ctx.currentTime || 0) + 0.004);
-      for (const event of byBeat[beat]) {
-        try {
-          nodes.push(...playEvent(ctx, bus.input, event, when, 0.18, lfo, grid.step));
-        } catch {
-          // One note can miss. The rest of the song still plays.
+    const scheduleCell = (cell) => {
+      if (scheduled.has(cell) || stopped) return;
+      scheduled.add(cell);
+      const when = Math.max(grid.times[cell], (ctx.currentTime || 0) + 0.004);
+      const here = byCell[cell];
+      // two hits in one cell: the quieter part is swamped, so she can hear who vanished
+      for (const event of here) {
+        let e = event;
+        if (here.length > 1) {
+          const top = Math.max(...here.map((x) => Number(x.gain) || 0.5));
+          if ((Number(event.gain) || 0.5) < top) e = { ...event, gain: (Number(event.gain) || 0.5) * 0.6 };
         }
+        try { nodes.push(...playEvent(ctx, bus.input, e, when, level, lfo, grid.step)); } catch { /* one note can miss */ }
       }
     };
-
     const pump = () => {
       if (stopped || finished) return;
       const now = ctx.currentTime || 0;
-      for (const beat of takeWindow(grid, now, LOOKAHEAD, scheduled)) scheduleBeat(beat);
-      if (count === 0 || now >= origin + count * grid.step) {
-        finish();
-        return;
-      }
+      for (const cell of takeWindow(grid, now, LOOKAHEAD, scheduled)) scheduleCell(cell);
+      if (count === 0 || now >= origin + count * grid.step + 0.3) { finish(); return; }
       pumpId = setTimeout(pump, TICK_MS);
     };
     pump();
-
-    if (onBeat || onProgress) {
+    if (onCell || onProgress) {
       let last = -1;
       stopLoop = loop(() => {
         if (stopped || finished || !ctxRef) return;
-        const place = beatAt(origin, tempo, ctxRef.currentTime || 0);
-        if (place >= count) {
-          finish();
-          return;
-        }
-        const beat = Math.floor(place);
-        if (beat !== last && beat >= 0) {
-          last = beat;
-          try { onBeat?.(beat); } catch { /* a picture must not stop the song */ }
-        }
-        if (place >= 0) {
-          try { onProgress?.(place); } catch { /* same */ }
-        }
+        const place = beatAt(origin, bpm, ctxRef.currentTime || 0);
+        if (place >= count) { finish(); return; }
+        const cell = Math.floor(place);
+        if (cell !== last && cell >= 0) { last = cell; try { onCell?.(cell); } catch { /* picture */ } }
+        if (place >= 0) { try { onProgress?.(place); } catch { /* picture */ } }
       });
     }
   }
@@ -475,16 +501,13 @@ export function startSong(audio, {
 
   giveUpId = setTimeout(() => {
     if (stopped || finished || ctxRef) return;
-    let beat = 0;
+    let cell = 0;
     const walk = () => {
       if (stopped || finished) return;
-      if (beat >= count) {
-        finish();
-        return;
-      }
-      try { onBeat?.(beat); } catch { /* picture */ }
-      try { onProgress?.(beat); } catch { /* picture */ }
-      beat += 1;
+      if (cell >= count) { finish(); return; }
+      try { onCell?.(cell); } catch { /* picture */ }
+      try { onProgress?.(cell); } catch { /* picture */ }
+      cell += 1;
       fallbackId = setTimeout(walk, step * 1000);
     };
     walk();
@@ -502,97 +525,14 @@ export function startSong(audio, {
   };
 }
 
-function once(ms, run) {
+/** Run one small sound on the mixer, with a cap on how many are alive at once. */
+export function once(ms, run) {
   if (live >= MAX_LIVE) return;
   live += 1;
-  const release = () => {
-    live = Math.max(0, live - 1);
-  };
-  try {
-    run();
-  } catch {
-    release();
-    return;
-  }
+  const release = () => { live = Math.max(0, live - 1); };
+  try { run(); } catch { release(); return; }
   setTimeout(release, ms);
 }
 
-function wood(ctx, dest, time, freq, peak, decay) {
-  const shaped = env(ctx, time, peak, 0.003, decay);
-  shaped.amp.connect(dest);
-  const body = osc(ctx, 'sine', freq, time, shaped.until, shaped.amp, freq * 0.7);
-  const click = ctx.createBufferSource();
-  click.buffer = noiseBuffer(ctx);
-  const high = ctx.createBiquadFilter();
-  high.type = 'highpass';
-  high.frequency.value = 900;
-  const snap = env(ctx, time, peak * 0.45, 0.002, 0.03);
-  click.connect(high);
-  high.connect(snap.amp);
-  snap.amp.connect(dest);
-  click.start(time, 0.1);
-  click.stop(snap.until);
-  return [body, shaped.amp, click, high, snap.amp];
-}
-
-/** One marimba bar, for a peg landing in its hole. */
-export function pluck(audio, degree) {
-  const freq = partFreq('marimba', degree);
-  if (!(freq > 0)) return;
-  once(520, () => {
-    withMix(audio, (ctx, dest, time) => {
-      const when = (Number.isFinite(time) ? time : ctx.currentTime || 0) + 0.012;
-      marimba(ctx, dest, freq, when, 0.55, 0.2);
-    });
-  });
-}
-
-/** The little knock of a peg coming back out. */
-export function liftWood(audio) {
-  once(240, () => {
-    withMix(audio, (ctx, dest, time) => {
-      const when = (Number.isFinite(time) ? time : ctx.currentTime || 0) + 0.01;
-      wood(ctx, dest, when, 210, 0.08, 0.07);
-    });
-  });
-}
-
-/** A baton tap. The same wood, a little higher. */
-export function tick(audio) {
-  once(180, () => {
-    withMix(audio, (ctx, dest, time) => {
-      const when = (Number.isFinite(time) ? time : ctx.currentTime || 0) + 0.008;
-      wood(ctx, dest, when, 320, 0.1, 0.05);
-    });
-  });
-}
-
-/** A short lick so a tap on an instrument says what it is. */
-export function previewInstrument(audio, instrument) {
-  const plan = PREVIEW[instrument];
-  if (!plan || !audio) return undefined;
-  const events = instrument === 'drum'
-    ? plan.map((hit, beat) => ({
-      beat,
-      instrument: 'drum',
-      hit,
-      gain: hit === 'strong' ? 0.8 : 0.45,
-      dur: 0.3,
-      freq: 0,
-    }))
-    : plan.map((degree, beat) => ({
-      beat,
-      instrument,
-      degree,
-      freq: partFreq(instrument, degree),
-      gain: 0.85,
-      dur: instrument === 'bass' ? 1.4 : 0.7,
-      hit: null,
-    }));
-  return startSong(audio, {
-    events,
-    beats: events.length + 1,
-    tempo: 112,
-    gain: 0.72,
-  });
-}
+export const synth = { marimba, bass, cello, flute, drum, drip, env, osc, noiseBuffer, createBus };
+export { softCurve };

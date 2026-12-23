@@ -74,8 +74,7 @@ export function titleScreen(ctx) {
     const s = ctx.session.story;
     if (!save) { ctx.setPos({ screen: 'opening', ch: 1, step: 0 }); ctx.go('story', { ch: 1, step: 0 }); return; }
     const p = s.pos;
-    if (p.screen === 'hub' && !s.board && !Object.keys(s.solved).length) { ctx.go('shelf'); return; }
-    ctx.go('resume');
+    ctx.resumeStory();
   }
 
   function relayout() {

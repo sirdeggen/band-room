@@ -103,9 +103,9 @@ export function playLayout(view, { cardRows = 1, boardWish = 330 } = {}) {
     const trayY = B - trayH;
     const board = rect(L, boardY, mainR - L, Math.min(boardWish * u, trayY - GAP - boardY));
     const trayTop = board.y + board.h + GAP;
-    const audH = Math.round(Math.min(trayH + 6, 200 * u));
-    const audrey = rect(L, B - audH, Math.round(audH * 0.9), audH);
-    const tray = rect(L + audrey.w + 6, trayTop, mainR - L - audrey.w - 6, B - trayTop);
+    const audH = Math.round(Math.min(B - trayTop + 2, 250 * u));
+    const audrey = rect(L - 8, B - audH, Math.round(audH * 0.88), audH);
+    const tray = rect(L + audrey.w - 14, trayTop, mainR - L - audrey.w + 14, B - trayTop);
     // rail: Play, Hint, Undo, Press stacked from the top of the board area
     const rx = R - railW + (railW - 84) / 2;
     let y = cardsY;

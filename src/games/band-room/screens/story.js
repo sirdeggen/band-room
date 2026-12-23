@@ -1,0 +1,232 @@
+import { button, roundButton, ICONS } from '../render/ui-art.js';
+import { mountScene } from '../render/stage.js';
+import { GROUPS, figureEl, placeFigure, setState } from '../render/group.js';
+import { listenerSvg } from '../render/cast-art.js';
+import { cover, place, GAP } from '../layout.js';
+import { CHAPTERS, stepsOf, captionOf, speakerOf, choiceLine, pickList, stepOfPuzzle } from '../story.js';
+import { CAST } from '../../../cast.js';
+import { el, px, hitEl } from '../board/common.js';
+import { sfxFor, createBed } from '../sound-ui.js';
+import { startSong } from '../sound.js';
+import { tracksOf, toEvents, concertTracks } from '../arrange.js';
+import { PUZZLE_BY_ID } from '../puzzles.js';
+import { solutionState } from '../rules.js';
+import { FRIEND_IDS, FRIENDS } from '../pitch.js';
+
+const ORDER = ['daddy', 'luke', 'mommy', 'mia', 'audrey'];
+
+/** Opening and closing panels of a chapter: one line at a time, over the chapter's room, with the band. */
+export function storyScreen(ctx, { ch, step = 0 }) {
+  const story = ctx.session.story;
+  const steps = stepsOf(ch);
+  let idx = Math.max(0, Math.min(step, steps.length - 1));
+  const sfx = sfxFor(ctx);
+  const root = el('section', `screen story ch-${ch}`); root.dataset.screen = 'opening';
+  const host = el('div', 'scene-host'); const scene = mountScene(host, CHAPTERS[ch].scene, () => ctx.view());
+  const figs = el('div', 'figs');
+  const fig = {};
+  const keptBaton = () => story.choices[ch]?.pick === 'audrey' && !story.choices[ch]?.mended;
+  const who5 = ch === 5 ? [...ORDER, 'wren'] : ORDER;
+  who5.forEach((w, i) => { const f = figureEl(w, 'idle', { title: w === 'wren' ? 'Mrs. Wren' : CAST[w].name }); f.style.animationDelay = `${-i * 0.6}s`; f.classList.add('idle-sway'); fig[w] = f; figs.append(f); });
+  const listeners = ch === 5 ? [0, 1, 2].map((k) => { const l = el('div', 'listener-wrap', listenerSvg(k)); figs.prepend(l); return l; }) : [];
+  const caption = el('div', 'caption-panel pn'); const capName = el('div', 'cap-name'); const capText = el('div', 'cap-text-big'); capText.setAttribute('aria-live', 'polite');
+  caption.append(capName, capText);
+  const speaker = roundButton({ icon: 'speaker', label: 'Hear', size: 64, aria: 'Hear it again', id: 'speaker', cls: 'speak-btn' }, () => ctx.speak(ctx.line.text, whoNow));
+  const home = roundButton({ icon: 'home', label: 'Home', aria: 'Home', id: 'home', cls: 'home-btn' }, () => ctx.onHome());
+  const sound = roundButton({ icon: ctx.session.settings.sound ? 'sound' : 'soundOff', label: 'Sound', aria: 'Sound', id: 'sound', cls: 'sound-btn' }, () => { ctx.session.settings.sound = !ctx.session.settings.sound; ctx.save(); sound.querySelector('.rbtn-ico').innerHTML = ICONS[ctx.session.settings.sound ? 'sound' : 'soundOff']('#FFF6DC'); applyBed(); });
+  const next = button({ label: 'Next', icon: 'next', ink: 'magenta', w: 150, h: 84, id: 'next', aria: 'Next' }, () => advance());
+  const choiceRow = el('div', 'choice-row');
+  const extra = el('div', 'extra-layer');
+  root.append(host, extra, figs, caption, speaker, home, sound, next, choiceRow);
+  let whoNow = 'narrator'; let bed = null; let stopMuddle = null; let dead = false; const timers = []; let stopSong = null;
+  const later = (fn, ms) => { const t = setTimeout(() => { if (!dead) fn(); }, ms); timers.push(t); };
+  function applyBed() { bed?.stop(); bed = createBed(ctx.audio, `ch${ch}`, { on: ctx.session.settings.sound }); }
+
+  function relayout() {
+    const view = ctx.view(); const c = cover(view.design, view.w, view.h);
+    const grp = GROUPS.stage[view.portrait ? 'port' : 'land'];
+    who5.forEach((w, i) => {
+      let head = grp[w] || { x: 900, y: 520, k: 1.0 };
+      if (ch === 5) head = view.portrait ? ({ daddy: { x: 90, y: 600, k: 0.85 }, luke: { x: 200, y: 640, k: 0.8 }, mommy: { x: 290, y: 650, k: 0.85 }, mia: { x: 470, y: 660, k: 0.85 }, audrey: { x: 380, y: 590, k: 1.15 }, wren: { x: 640, y: 640, k: 0.95 } }[w]) : ({ daddy: { x: 130, y: 560, k: 1.0 }, luke: { x: 270, y: 590, k: 0.95 }, mommy: { x: 400, y: 570, k: 1.0 }, mia: { x: 590, y: 590, k: 0.98 }, audrey: { x: 470, y: 520, k: 1.4 }, wren: { x: 850, y: 470, k: 1.1 } }[w]);
+      placeFigure(fig[w], view, head, 10 + (w === 'audrey' ? 6 : i));
+    });
+    listeners.forEach((l, k) => { const b = place(view, view.portrait ? { x: 220 + k * 150, y: 740, w: 120, h: 150 } : { x: 600 + k * 120, y: 470, w: 100, h: 130 }); Object.assign(l.style, { left: px(b.x), top: px(b.y), width: px(b.w), height: px(b.h) }); });
+    const m = Math.round(16 * view.u); const I = view.insets;
+    const capH = view.portrait ? 200 : 150; const capW = view.w - 2 * m - I.left - I.right - 150 - 2 * GAP - 64;
+    Object.assign(caption.style, { left: px(m + I.left + 72 + GAP), top: px(view.h - m - I.bottom - capH), width: px(capW - 72 - GAP + 64), height: px(capH) });
+    Object.assign(speaker.style, { left: px(m + I.left), top: px(view.h - m - I.bottom - capH + 14), width: '72px', height: '72px' });
+    speaker.querySelector('.rbtn-sticker').style.display = 'block';
+    Object.assign(next.style, { left: px(view.w - m - I.right - 150), top: px(view.h - m - I.bottom - 84 - (capH - 84) / 2), width: '150px', height: '84px' });
+    Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });
+    Object.assign(sound.style, { left: px(view.w - m - I.right - 72), top: px(m + I.top), width: '72px', height: '72px' });
+    Object.assign(choiceRow.style, { left: px(m + I.left), right: px(m + I.right), bottom: px(m + I.bottom), height: px(capH + 2) });
+    root.style.setProperty('--u', view.u);
+  }
+
+  function pose(speaking) {
+    for (const w of who5) {
+      let st = 'idle';
+      if (w === speaking) st = 'glad';
+      else if (keptBaton() && w !== 'audrey' && w !== 'wren') st = 'shy';
+      else if (w === 'audrey' && !speaking) st = 'idle';
+      setState(fig[w], w, st);
+      fig[w].classList.toggle('speaking', w === speaking);
+    }
+  }
+
+  function show(id, text, who) {
+    const cp = id ? captionOf(id) : { name: null, text };
+    const speaking = who === 'wren' ? 'wren' : (who && who !== 'narrator' ? who : null);
+    capName.textContent = cp.name || (speaking && speaking !== 'wren' ? CAST[speaking].name : '');
+    capName.hidden = !capName.textContent;
+    capText.textContent = cp.text;
+    ctx.line = { id: id || '', text: cp.text };
+    whoNow = who && who !== 'wren' ? who : 'narrator';
+    ctx.speak(id ? (LINES_TEXT(id)) : text, whoNow);
+    pose(speaking);
+    root.dataset.line = id || '';
+  }
+  const LINES_TEXT = (id) => ctx.text(id);
+
+  function persistPos() { ctx.setPos({ screen: 'opening', ch, step: idx }); if (!story.seen.chapters.includes(ch)) { story.seen.chapters.push(ch); ctx.save(); } }
+
+  function render() {
+    choiceRow.innerHTML = ''; choiceRow.hidden = true; extra.innerHTML = ''; next.hidden = false; caption.hidden = false; speaker.hidden = false;
+    stopMuddle?.(); stopMuddle = null; stopSong?.(); stopSong = null;
+    const s = steps[idx];
+    if (!s) { ctx.go('rest', { ch }); return; }
+    persistPos();
+    if (s.k === 'line') {
+      show(s.id, null, speakerOf(s.id) || 'narrator');
+      root.dataset.screen = 'opening';
+    } else if (s.k === 'puzzle') {
+      ctx.setPos({ screen: 'puzzle', ch, step: idx, puzzle: s.id }); ctx.go('puzzle', { id: s.id }); return;
+    } else if (s.k === 'choice') {
+      if (story.choices[ch]) { idx += 1; render(); return; }
+      choice();
+    } else if (s.k === 'muddle') muddle();
+    else if (s.k === 'concert') concert();
+    else if (s.k === 'designer') { ctx.setPos({ screen: 'designer', ch, step: idx }); ctx.go('designer', { ch, from: 'story' }); }
+    else if (s.k === 'rest') { ctx.setPos({ screen: 'rest', ch, step: idx }); ctx.go('rest', { ch }); }
+  }
+  function advance() {
+    if (ctx.busy) return;
+    ctx.speech.cancel();
+    idx += 1;
+    // a panel slides out and the next arrives
+    if (!ctx.reduced()) { caption.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-40px)', opacity: 0 }, { transform: 'translateX(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 }); }
+    render();
+  }
+
+  /* ---- who counts us in */
+  function choice() {
+    root.dataset.screen = 'choice';
+    const { friends } = pickList(story.led);
+    const cl = choiceLine(story.led);
+    const text = ctx.text(cl.id, cl.vars);
+    capName.hidden = true; capText.textContent = text; ctx.line = { id: cl.id, text }; whoNow = 'narrator'; ctx.speak(text); pose(null);
+    next.hidden = true; speaker.hidden = false;
+    const opts = [...friends, 'audrey'];
+    choiceRow.hidden = false;
+    opts.forEach((who, i) => {
+      const b = el('button', `choice choice-${who}`, `<span class="ch-fig"></span><span class="ch-name">${CAST[who].name}</span>`, { type: 'button', 'aria-label': who === 'audrey' ? 'Audrey keeps the baton' : `${CAST[who].name} counts us in` });
+      b.dataset.id = `choice${i}`;
+      b.querySelector('.ch-fig').append(figureEl(who, 'idle'));
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); pick(who); });
+      choiceRow.append(b);
+    });
+    caption.hidden = false;
+  }
+  function pick(who) {
+    if (ctx.busy || root.dataset.picked) return;
+    root.dataset.picked = '1';
+    story.choices[ch] = { pick: who, mended: false };
+    if (who !== 'audrey') story.led[who] = Math.min(9, (story.led[who] || 0) + 1);
+    ctx.save();
+    choiceRow.hidden = true; caption.hidden = false;
+    if (who === 'audrey') {
+      show('ci.me', null, 'narrator');
+      for (const w of ['daddy', 'luke', 'mommy', 'mia']) setState(fig[w], w, 'shy');
+      later(() => { ctx.say('ci.maybe'); capText.textContent = ctx.text('ci.maybe'); }, 3200);
+      later(() => { delete root.dataset.picked; idx += 1; render(); }, 5600);
+    } else {
+      show('ci.go', null, who);
+      setState(fig[who], who, 'glad');
+      sfx.tock();
+      later(() => { delete root.dataset.picked; idx += 1; render(); }, 2400);
+    }
+    next.hidden = true;
+  }
+
+  /* ---- the muddle that ends chapter one */
+  function muddle() {
+    root.dataset.screen = 'opening';
+    const text = ctx.text('c1.e1'); capName.hidden = true; capText.textContent = text; ctx.line = { id: 'c1.e1', text }; ctx.speak(text);
+    for (const w of ORDER) setState(fig[w], w, 'muddled');
+    // shapes pile up in the middle
+    const view = ctx.view();
+    const pile = el('div', 'pile');
+    FRIENDS.forEach((f, i) => { for (let k = 0; k < 4; k += 1) { const s = hitEl(f.id, 70 + ((i * 7 + k * 11) % 40)); const a = ((i * 4 + k) / 20) * Math.PI * 2; Object.assign(s.style, { left: px(view.w / 2 + Math.cos(a) * (60 + (k * 23) % 90) - 40), top: px(view.h * 0.36 + Math.sin(a) * (40 + (i * 31) % 70) - 40), transform: `rotate(${(i * 37 + k * 71) % 90 - 45}deg)`, animationDelay: `${-(i + k) * 0.13}s` }); s.classList.add('jitter'); pile.append(s); } });
+    extra.append(pile);
+    const songs = ['c1p1', 'c1p2', 'c1p3', 'c1p4'].map((pid, i) => ({ pid, tempo: [66, 70, 75, 81][i] }));
+    const stops = songs.map((s) => { const p = PUZZLE_BY_ID[s.pid]; const pl = tracksOf(p, solutionState(p, story.solved[s.pid]?.s ?? p.solution)); const ev = toEvents({ ...pl, loops: Math.ceil((7 * s.tempo * 2 / 60) / pl.cells) }); return startSong(ctx.audio, { events: ev, cells: pl.cells * Math.ceil((7 * s.tempo * 2 / 60) / pl.cells), tempo: s.tempo, gain: 0.8, drive: 1.6 }); });
+    // fourteen extra notes, the same every time
+    const extraEv = []; let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const insts = ['marimba', 'flute', 'cello', 'bass'];
+    for (let i = 0; i < 14; i += 1) extraEv.push({ c: Math.floor(rnd() * 14), len: 2, inst: insts[i % 4], degree: Math.floor(rnd() * 6), gain: 0.5, freq: 0 });
+    stops.push(startSong(ctx.audio, { events: extraEv.map((e) => ({ ...e, freq: undefined })), cells: 16, tempo: 72, gain: 0.8, drive: 1.6 }));
+    const stopAll = () => { stops.forEach((s) => s()); pile.remove(); };
+    stopMuddle = stopAll;
+    later(() => { if (stopMuddle) { ctx.say('c1.e2'); capText.textContent = ctx.text('c1.e2'); } }, 3600);
+    later(() => { stopAll(); stopMuddle = null; }, 7200);
+    root.addEventListener('pointerdown', function once(e) { if (e.target.closest('button')) return; if (stopMuddle) { stopMuddle(); stopMuddle = null; } root.removeEventListener('pointerdown', once); });
+  }
+
+  /* ---- the concert at Maple House */
+  function concert() {
+    root.dataset.screen = 'opening';
+    const p = PUZZLE_BY_ID.c5p16;
+    const st = story.solved.c5p16 ? solutionState(p, story.solved.c5p16.s) : solutionState(p);
+    const text = ctx.text('c5.e1'); capName.hidden = true; capText.textContent = text; ctx.line = { id: 'c5.e1', text }; ctx.speak(text);
+    for (const w of who5) setState(fig[w], w, 'idle');
+    const plan = concertTracks(p, st);
+    const events = toEvents(plan);
+    const bywho = { A: ['audrey'], B: ['mia', 'audrey'], C: ['luke'], D: ['daddy'], E: ['audrey', 'daddy', 'mommy', 'mia', 'luke'] };
+    const strip = el('div', 'programme');
+    st.form.slots.forEach((c, i) => { const b = el('span', 'prog-card', c); b.dataset.i = String(i); strip.append(b); });
+    extra.append(strip);
+    next.hidden = true;
+    later(() => {
+      capText.textContent = ctx.text('c5.e2'); ctx.say('c5.e2');
+      let lastSec = -1;
+      stopSong = startSong(ctx.audio, {
+        events, cells: plan.cells, tempo: 72, gain: 0.8,
+        onProgress: (cell) => {
+          const sec = Math.floor(cell / 8);
+          if (sec !== lastSec) {
+            lastSec = sec; strip.querySelectorAll('.prog-card').forEach((c, i) => c.classList.toggle('now', i === sec));
+            const who = bywho[st.form.slots[sec]] || [];
+            for (const w of who5) setState(fig[w], w, who.includes(w) ? 'playing' : 'idle');
+            scene.pan?.(sec / 6);
+          }
+        },
+        onDone: () => { for (const w of ORDER) setState(fig[w], w, 'glad'); setState(fig.wren, 'wren', 'glad'); next.hidden = false; strip.querySelectorAll('.now').forEach((x) => x.classList.remove('now')); },
+      });
+    }, 3200);
+    later(() => { next.hidden = false; }, 3200 + plan.cells * (60 / 72 / 2) * 1000 + 2500);
+  }
+
+  render0();
+  function render0() { /* the first panel is shown on enter */ }
+  return {
+    el: root,
+    relayout,
+    enter() { applyBed(); relayout(); render(); },
+    destroy() { dead = true; timers.forEach(clearTimeout); stopMuddle?.(); stopSong?.(); bed?.stop(); scene.destroy(); },
+    pause() { bed?.stop(); },
+    resume() { applyBed(); },
+    state: () => ({ screen: root.dataset.screen || 'opening', line: ctx.line.text, chapter: ch, step: idx }),
+  };
+}
+void stepOfPuzzle; void FRIEND_IDS;
