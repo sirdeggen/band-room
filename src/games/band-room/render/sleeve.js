@@ -76,7 +76,7 @@ export function sleeveSvg(record, { size = 240, peek = true, back = false, seria
     const word = esc((look.word || 'Star').slice(0, 12));
     const fs = Math.min(S * 0.14, (S * 0.84) / Math.max(4, word.length) * 1.55);
     const friend = look.friend || 'audrey';
-    const face = `<g transform="translate(${S - 112} ${S - 100}) scale(.84)" clip-path="url(#${id}c)"><g transform="translate(${-48 * 0.0} 0)">${figureSvg(friend, { state: 'idle', crop: 'face' }).replace('<svg', '<svg x="0" y="0" width="144" height="140"')}</g></g>`;
+    const face = `<g>${figureSvg(friend, { state: 'idle', crop: 'face', idPrefix: `${id}f` }).replace('<svg', `<svg x="${S - 98}" y="${S - 94}" width="170" height="165"`)}</g>`;
     body = `${shapes}${face}
       <text x="${15 + 3}" y="${S * 0.17 + 3}" font-family="Righteous, sans-serif" font-size="${fs}" fill="${INK}" opacity=".9">${word}</text>
       <text x="${15 + 1.5}" y="${S * 0.17 - 1.5}" font-family="Righteous, sans-serif" font-size="${fs}" fill="${MAGENTA}" style="mix-blend-mode:multiply">${word}</text>

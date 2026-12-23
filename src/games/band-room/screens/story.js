@@ -1,5 +1,6 @@
 import { button, roundButton, ICONS } from '../render/ui-art.js';
 import { mountScene } from '../render/stage.js';
+import { mountFx } from '../render/fx.js';
 import { GROUPS, figureEl, placeFigure, setState } from '../render/group.js';
 import { listenerSvg } from '../render/cast-art.js';
 import { cover, place, GAP } from '../layout.js';
@@ -22,7 +23,7 @@ export function storyScreen(ctx, { ch, step = 0 }) {
   let idx = Math.max(0, Math.min(step, steps.length - 1));
   const sfx = sfxFor(ctx);
   const root = el('section', `screen story ch-${ch}`); root.dataset.screen = 'opening';
-  const host = el('div', 'scene-host'); const scene = mountScene(host, CHAPTERS[ch].scene, () => ctx.view());
+  const host = el('div', 'scene-host'); const scene = mountScene(host, CHAPTERS[ch].scene, () => ctx.view()); const fx = mountFx(host, `ch${ch}`, () => ctx.view());
   const figs = el('div', 'figs');
   const fig = {};
   const keptBaton = () => story.choices[ch]?.pick === 'audrey' && !story.choices[ch]?.mended;
@@ -59,7 +60,7 @@ export function storyScreen(ctx, { ch, step = 0 }) {
     Object.assign(next.style, { left: px(view.w - m - I.right - 150), top: px(view.h - m - I.bottom - 84 - (capH - 84) / 2), width: '150px', height: '84px' });
     Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(sound.style, { left: px(view.w - m - I.right - 72), top: px(m + I.top), width: '72px', height: '72px' });
-    Object.assign(choiceRow.style, { left: px(m + I.left), right: px(m + I.right), bottom: px(m + I.bottom), height: px(capH + 2) });
+    Object.assign(choiceRow.style, { left: px(m + I.left), right: px(m + I.right), bottom: px(m + I.bottom + capH + 14), height: '196px' });
     root.style.setProperty('--u', view.u);
   }
 
@@ -139,7 +140,7 @@ export function storyScreen(ctx, { ch, step = 0 }) {
   }
   function pick(who) {
     if (ctx.busy || root.dataset.picked) return;
-    root.dataset.picked = '1';
+    root.dataset.picked = '1'; root.dataset.screen = 'opening';
     story.choices[ch] = { pick: who, mended: false };
     if (who !== 'audrey') story.led[who] = Math.min(9, (story.led[who] || 0) + 1);
     ctx.save();
@@ -223,7 +224,7 @@ export function storyScreen(ctx, { ch, step = 0 }) {
     el: root,
     relayout,
     enter() { applyBed(); relayout(); render(); },
-    destroy() { dead = true; timers.forEach(clearTimeout); stopMuddle?.(); stopSong?.(); bed?.stop(); scene.destroy(); },
+    destroy() { dead = true; timers.forEach(clearTimeout); stopMuddle?.(); stopSong?.(); bed?.stop(); fx.destroy(); scene.destroy(); },
     pause() { bed?.stop(); },
     resume() { applyBed(); },
     state: () => ({ screen: root.dataset.screen || 'opening', line: ctx.line.text, chapter: ch, step: idx }),

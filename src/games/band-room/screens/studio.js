@@ -35,7 +35,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
   const bPlay = button({ label: 'Play', icon: 'play', ink: 'magenta', w: 84, h: 84, id: 'play', aria: 'Play' }, () => togglePlay());
   const bUndo = button({ label: 'Undo', icon: 'undo', ink: 'teal', w: 72, h: 72, id: 'undo', aria: 'Undo', repeat: true, cls: 'small' }, () => doUndo());
   const bPress = button({ label: 'Press', icon: 'press', ink: 'mustard', w: 84, h: 84, id: 'press', aria: 'Press it as a record' }, () => pressIt());
-  const bNew = button({ label: 'New song', icon: 'plus', ink: 'ink', w: 100, h: 72, id: 'newSong', aria: 'New song', cls: 'small' }, () => askNew());
+  const bNew = button({ label: 'New song', icon: 'plus', ink: 'ink', w: 124, h: 72, id: 'newSong', aria: 'New song', cls: 'small' }, () => askNew());
   const pagePrev = roundButton({ icon: 'prevPage', label: '', size: 72, aria: 'Earlier bars', id: 'prevPage', cls: 'page-btn', ink: 'teal' }, () => setPage(0));
   const pageNext = roundButton({ icon: 'nextPage', label: '', size: 72, aria: 'Later bars', id: 'nextPage', cls: 'page-btn', ink: 'teal' }, () => setPage(1));
   const overlay = el('div', 'overlay'); overlay.hidden = true;
@@ -103,13 +103,13 @@ export function studioScreen(ctx, { replace = null } = {}) {
   function paintBoard() {
     const g = { w: parseFloat(boardEl.style.width) || 700, h: parseFloat(boardEl.style.height) || 330 };
     boardEl.innerHTML = ''; slotsEls = [];
-    const labelW = 84; const cw = Math.floor((g.w - labelW - 14) / 8); const lh = Math.max(56, Math.min(72, Math.floor((g.h - 36) / 5))); const y0 = 34; lg = { x0: labelW + 6, cw, lh, y0 };
+    const labelW = 84; const cw = Math.floor((g.w - labelW - 14) / 8); const lh = Math.max(66, Math.min(76, Math.floor((g.h - 36) / 5))); const y0 = 34; lg = { x0: labelW + 6, cw, lh, y0 };
     for (let b = 0; b < 8; b += 1) { const n = el('div', 'beat-no', String(((8 * page + b) % 4) + 1 + (b % 4 === 0 ? 0 : 0))); box(n, labelW + 6 + b * cw, 4, cw, 24); boardEl.append(n); if (b % 4 === 0) { const bar = el('div', 'bar-no', `bar ${Math.floor((8 * page + b) / 4) + 1}`); box(bar, labelW + 6 + b * cw, 0, cw * 2, 14); bar.style.fontSize = '13px'; bar.hidden = true; } }
     LANES.forEach((who, i) => {
       const y = y0 + i * lh; const f = FRIEND_BY_ID[who];
       const row = el('div', `lane lane-${who}${i % 2 ? ' alt' : ''}`); box(row, 6, y, g.w - 12, lh); boardEl.append(row);
       const ask = el('button', 'ask-btn', '', { type: 'button', 'aria-label': `Ask ${who[0].toUpperCase() + who.slice(1)} to play along` }); ask.dataset.id = `ask-${who}`;
-      ask.append(bustEl(who, 'idle', Math.min(lh - 6, 64))); box(ask, 10, y + (lh - Math.min(lh - 6, 64)) / 2, Math.min(lh - 6, 64), Math.min(lh - 6, 64));
+      ask.append(bustEl(who, 'idle', Math.min(lh - 2, 64))); box(ask, 10, y + (lh - Math.min(lh - 2, 64)) / 2, Math.min(lh - 2, 64), Math.min(lh - 2, 64));
       ask.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); askLane(who); }); boardEl.append(ask);
       const t = draft.tracks.find((x) => x.who === who);
       for (let b = 0; b < 8; b += 1) {
@@ -219,12 +219,12 @@ export function studioScreen(ctx, { replace = null } = {}) {
       Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right + 168), height: '76px' });
       const top = m + I.top + 76 + 12;
       if (!v.portrait) {
-        const railW = 112; const mainR = v.w - m - I.right - railW - GAP;
+        const railW = 128; const mainR = v.w - m - I.right - railW - GAP;
         const bh = Math.min(380 * v.u, v.h - top - 250 - m); 
         Object.assign(boardPanel.style, { left: px(m + I.left), top: px(top), width: px(mainR - m - I.left), height: px(bh) });
         Object.assign(trayPanel.style, { left: px(m + I.left), top: px(top + bh + GAP), width: px(mainR - m - I.left), height: px(v.h - m - I.bottom - (top + bh + GAP)) });
         let y = top; const rx = v.w - m - I.right - railW + 14;
-        for (const [b, h, w] of [[bPlay, 84, 84], [bUndo, 72, 72], [bPress, 84, 84], [bNew, 72, 100]]) { Object.assign(b.style, { left: px(v.w - m - I.right - railW + (railW - w) / 2), top: px(y), width: px(w), height: px(h) }); y += h + 14; }
+        for (const [b, h, w] of [[bPlay, 84, 84], [bUndo, 72, 72], [bPress, 84, 84], [bNew, 72, 124]]) { Object.assign(b.style, { left: px(v.w - m - I.right - railW + (railW - w) / 2), top: px(y), width: px(w), height: px(h) }); y += h + 14; }
         Object.assign(pagePrev.style, { left: px(rx - 4), top: px(y + 4), width: '72px', height: '72px' }); Object.assign(pageNext.style, { left: px(rx - 4), top: px(y + 90), width: '72px', height: '72px' });
         pagePrev.style.left = px(v.w - m - I.right - railW + 20); pageNext.style.left = pagePrev.style.left;
       } else {
@@ -233,7 +233,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
         const ty = top + bh + GAP; const th = v.h - m - I.bottom - 84 - GAP - ty;
         Object.assign(trayPanel.style, { left: px(m + I.left), top: px(ty), width: px(v.w - 2 * m - I.left - I.right), height: px(th) });
         const ay = v.h - m - I.bottom - 84; let x = m + I.left;
-        for (const [b, h, w] of [[bPlay, 84, 84], [bUndo, 72, 72], [bPress, 84, 84], [bNew, 72, 100]]) { Object.assign(b.style, { left: px(x), top: px(h === 72 ? ay + 6 : ay), width: px(w), height: px(h) }); x += w + GAP; }
+        for (const [b, h, w] of [[bPlay, 84, 84], [bUndo, 72, 72], [bPress, 84, 84], [bNew, 72, 124]]) { Object.assign(b.style, { left: px(x), top: px(h === 72 ? ay + 6 : ay), width: px(w), height: px(h) }); x += w + GAP; }
         Object.assign(pagePrev.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(ay + 6), width: '72px', height: '72px' }); Object.assign(pageNext.style, { left: px(v.w - m - I.right - 72), top: px(ay + 6), width: '72px', height: '72px' });
       }
       const bw = parseFloat(boardPanel.style.width); const bhh = parseFloat(boardPanel.style.height);

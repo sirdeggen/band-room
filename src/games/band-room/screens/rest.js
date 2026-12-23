@@ -1,5 +1,6 @@
 import { button, roundButton, ICONS } from '../render/ui-art.js';
 import { mountScene } from '../render/stage.js';
+import { mountFx } from '../render/fx.js';
 import { GROUPS, figureEl, placeFigure, setState } from '../render/group.js';
 import { listenerSvg } from '../render/cast-art.js';
 import { sleeveSvg } from '../render/sleeve.js';
@@ -15,7 +16,7 @@ const ORDER = ['daddy', 'luke', 'mommy', 'mia', 'audrey'];
 export function restScreen(ctx, { ch }) {
   const story = ctx.session.story;
   const root = el('section', `screen rest ch-${ch}`); root.dataset.screen = 'rest';
-  const host = el('div', 'scene-host calm'); const scene = mountScene(host, CHAPTERS[ch].scene, () => ctx.view());
+  const host = el('div', 'scene-host calm'); const scene = mountScene(host, CHAPTERS[ch].scene, () => ctx.view()); const fx = mountFx(host, `ch${ch}`, () => ctx.view(), { calm: true });
   const figs = el('div', 'figs');
   const fig = {}; const who5 = ch === 5 ? [...ORDER, 'wren'] : ORDER;
   const kept = () => story.choices[ch]?.pick === 'audrey' && !story.choices[ch]?.mended;
@@ -105,7 +106,7 @@ export function restScreen(ctx, { ch }) {
       if (!ctx.sitting[key]) { ctx.sitting[key] = true; ctx.sitting.chapters += 1; }
       setTimeout(() => { if (!dead) showPause(); }, 1200);
     },
-    destroy() { dead = true; bed?.stop(); scene.destroy(); },
+    destroy() { dead = true; bed?.stop(); fx.destroy(); scene.destroy(); },
     pause() { bed?.stop(); }, resume() { applyBed(); },
     state: () => ({ screen: pauseCard.hidden ? 'rest' : 'pause', line: line.textContent, chapter: ch }),
   };

@@ -1,5 +1,6 @@
 import { button, roundButton, ICONS } from '../render/ui-art.js';
 import { mountScene } from '../render/stage.js';
+import { mountFx } from '../render/fx.js';
 import { figureEl, setState } from '../render/group.js';
 import { playLayout } from '../layout.js';
 import { PUZZLE_BY_ID } from '../puzzles.js';
@@ -52,7 +53,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   const timers = [];
   const later = (fn, ms) => { const t = setTimeout(() => { if (!dead) fn(); }, ms); timers.push(t); return t; };
 
-  const host = el('div', 'scene-host'); const scene = mountScene(host, CHAPTERS[p.ch].scene, () => ctx.view());
+  const host = el('div', 'scene-host'); const scene = mountScene(host, CHAPTERS[p.ch].scene, () => ctx.view()); const fx = mountFx(host, `ch${p.ch}`, () => ctx.view());
   const veil = el('div', 'veil');
   const home = roundButton({ icon: 'home', label: 'Home', aria: 'Home', id: 'home', cls: 'home-btn' }, () => ctx.onHome());
   const sound = roundButton({ icon: ctx.session.settings.sound ? 'sound' : 'soundOff', label: 'Sound', aria: 'Sound', id: 'sound', cls: 'sound-btn' }, () => { ctx.session.settings.sound = !ctx.session.settings.sound; ctx.save(); sound.querySelector('.rbtn-ico').innerHTML = ICONS[ctx.session.settings.sound ? 'sound' : 'soundOff']('#FFF6DC'); applyBed(); });
@@ -115,7 +116,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     put(home, L.home); put(sound, L.sound); put(instr, L.instr); put(speaker, L.speaker); put(cardsEl, L.cards);
     put(boardPanel, L.board); put(trayPanel, L.tray);
     for (const [k, r] of Object.entries(L.rail)) { const b = { play: bPlay, hint: bHint, undo: bUndo, press: bPress }[k]; put(b, r); }
-    if (listen) { const r = L.rail.undo; const r2 = { x: r.x + (view.portrait ? -96 : 0), y: view.portrait ? r.y - 4 : r.y + 86, w: 84, h: 84 }; put(listen, view.portrait ? { x: L.rail.hint.x - 96 + 0, y: L.rail.hint.y, w: 84, h: 84 } : r2); }
+    if (listen) put(listen, view.portrait ? { x: L.rail.play.x - 96, y: L.rail.play.y, w: 84, h: 84 } : { x: L.rail.press.x, y: L.rail.press.y + 98, w: 84, h: 84 });
     // audrey: head and shoulders at the lower left
     const a = L.audrey; Object.assign(audrey.style, { left: px(a.x), top: px(a.y), width: px(a.w), height: px(a.h) });
     instr.style.setProperty('--sp', '78px');
@@ -341,7 +342,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     el: el0,
     relayout() { relayout(); fitText(); },
     enter() { applyBed(); prepareChapter(); begin(); updateRail(); if (p.kind === 'dictate') updateLamps(); ctx.sitting.puzzleStart = performance.now(); },
-    destroy() { dead = true; clearInterval(tick); timers.forEach(clearTimeout); stopPlay(); bed?.stop(); scene.destroy(); dnd.destroy(); clearHintOverlay(); },
+    destroy() { dead = true; clearInterval(tick); timers.forEach(clearTimeout); stopPlay(); bed?.stop(); fx.destroy(); scene.destroy(); dnd.destroy(); clearHintOverlay(); },
     pause() { stopPlay(); bed?.stop(); },
     resume() { applyBed(); },
     state: () => ({ screen: 'puzzle', puzzleId: id, kind: p.kind, stage, ready: isSolved(p, state), placed: placedCount(p, state), line: ctx.line.text, busy: !!playing === false ? false : false, hint: hintLevel, held: !!dnd.held(), dragging: dnd.dragging() }),
@@ -359,7 +360,9 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     const steps = [];
     if (isSolved(p, state)) return steps;
     const hp = hintPlan(p, state, stage);
-    const op = hp.ops[0]; if (!op) return steps;
+    const op = hp.ops[0];
+    if (!op && p.kind === 'concert') { const other = tabs.querySelector(`[data-id="stage${stage === 1 ? 2 : 1}"]`); if (other) { const r = other.getBoundingClientRect(); steps.push({ op: 'tap', at: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, why: 'go to the other stage' }); } return steps; }
+    if (!op) return steps;
     const loc = kv.locate(op, state);
     if (!loc) return steps;
     if (loc.openBar != null && state.open !== loc.openBar) {

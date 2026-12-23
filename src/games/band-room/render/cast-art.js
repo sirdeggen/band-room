@@ -171,7 +171,7 @@ export function figureSvg(who, opts = {}) {
   const st = STATES.includes(opts.state) ? opts.state : 'idle';
   const look = LOOK[who] || LOOK.audrey;
   const skin = SKIN;
-  const id = `f${uid += 1}`;
+  const id = opts.idPrefix || `f${uid += 1}`;
   const ps = pose(st);
   const fills = []; const lines = [];
   const add = (d, fill, line = true) => { fills.push(`<path d="${d}" fill="${fill}"/>`); if (line) lines.push(`<path d="${d}"/>`); };

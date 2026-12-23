@@ -42,14 +42,14 @@ export function shelfScreen(ctx) {
     const reached = Object.keys(CHAPTERS).map(Number).filter((c) => ctx.session.story.seen.chapters.includes(c));
     poster.innerHTML = `<h3>Posters</h3><div class="poster-grid">${reached.map((c) => `<div class="poster-tile ch${c}"><b>${c}</b><span>${CHAPTERS[c].short}</span></div>`).join('') || '<p class="small">The story starts here.</p>'}</div>`;
     const pb = place(v, v.portrait ? { x: 400, y: 20, w: 330, h: 190 } : { x: 700, y: 50, w: 270, h: 330 });
-    Object.assign(poster.style, { left: px(pb.x), top: px(pb.y + (v.portrait ? 74 : 0)), width: px(pb.w), height: px(v.portrait ? Math.min(pb.h, 180) : pb.h) });
+    Object.assign(poster.style, { left: px(pb.x), top: px(pb.y + (v.portrait ? 96 : 60)), width: px(pb.w), height: px(v.portrait ? 200 : Math.min(pb.h, 300)) });
     wall.append(poster);
     // sleeves standing on the three boards
     const ys = v.portrait ? [250, 400, 550] : [260, 410, 560]; const x0 = v.portrait ? 30 : 34;
     [['lp', 120, 0], ['single', 84, 1], ['free', 84, 2]].forEach(([k, size, row]) => {
       const list = byKind(k); const b = place(v, { x: x0 + 10, y: ys[row] - size / (v.portrait ? 1.0 : 1.0) / 1.02, w: v.portrait ? 670 : 630, h: size });
-      const step = Math.min(size + 8, Math.floor(b.w / Math.max(1, list.length)));
-      list.slice(0, Math.floor(b.w / Math.min(size + 8, 64))).forEach((r, i) => {
+      const step = size + 10;
+      list.slice(0, Math.max(1, Math.floor(b.w / step))).forEach((r, i) => {
         const e = el('button', `shelf-sleeve ${k}`, sleeveSvg(r, { size, peek: false }), { type: 'button', 'aria-label': r.title }); e.dataset.id = `rec-${r.id}`;
         Object.assign(e.style, { left: px(b.x + i * step), top: px(b.y), width: px(size), height: px(size), transform: `rotate(${(k === 'lp' ? -1 : 0) + ((i * 5) % 7 - 3) * 0.6}deg)` });
         e.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); openPlayer(r); });
@@ -151,7 +151,7 @@ export function shelfScreen(ctx) {
       const bottom = v.h - m - I.bottom;
       if (!v.portrait) { Object.assign(story.style, { left: px(v.w - m - I.right - 150 - 16 - 150), top: px(bottom - 84), width: '150px', height: '84px' }); Object.assign(studio.style, { left: px(v.w - m - I.right - 150), top: px(bottom - 84), width: '150px', height: '84px' }); }
       else { Object.assign(story.style, { left: px(v.w - m - I.right - 150 - 16 - 150), top: px(bottom - 84), width: '150px', height: '84px' }); Object.assign(studio.style, { left: px(v.w - m - I.right - 150), top: px(bottom - 84), width: '150px', height: '84px' }); }
-      placeFigure(aud, v, v.portrait ? { x: 640, y: 760, k: 0.8 } : { x: 860, y: 520, k: 1.15 }, 3);
+      placeFigure(aud, v, v.portrait ? { x: 640, y: 720, k: 0.78 } : { x: 830, y: 470, k: 1.1 }, 3);
       paintWall();
       if (!overlay.hidden) { if (mode.k === 'grid') openGrid(mode.kind, mode.page); else layoutOverlay(); }
     },

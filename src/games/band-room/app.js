@@ -63,6 +63,7 @@ export function createApp(root, api) {
 
   ctx.setPos = (patch) => { Object.assign(ctx.session.story.pos, patch); ctx.save(); };
 
+  const flushPending = () => { const p = ctx.pending; ctx.pending = null; if (p) ctx.go(p[0], p[1], p[2]); };
   /** Block wipe to the next screen. `make` builds it (after the bars cover the screen). */
   ctx.go = (name, params = {}, { wipe = true } = {}) => {
     const run = () => {
@@ -78,7 +79,7 @@ export function createApp(root, api) {
       ctx.current.enter?.();
     };
     if (!wipe || !ctx.current) { run(); return; }
-    if (ctx.busy) return;
+    if (ctx.busy) { ctx.pending = [name, params, { wipe }]; return; }
     ctx.busy = true;
     ctx.speech.cancel();
     const wipeEl = document.createElement('div');
@@ -92,7 +93,7 @@ export function createApp(root, api) {
       wipeEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, fill: 'forwards' }).finished.then(() => {
         run();
         return wipeEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' }).finished;
-      }).catch(() => {}).finally(() => { wipeEl.remove(); ctx.busy = false; });
+      }).catch(() => {}).finally(() => { wipeEl.remove(); ctx.busy = false; flushPending(); });
       return;
     }
     const ease = 'cubic-bezier(.7,0,.2,1)';
@@ -101,7 +102,7 @@ export function createApp(root, api) {
       run();
       const outs = bars.map((b, i) => b.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-105%)' }], { duration: 420, delay: i * 40, easing: ease, fill: 'forwards' }));
       return Promise.all(outs.map((a) => a.finished));
-    }).catch((e) => { console.error(e); try { run(); } catch { /* ignore */ } }).finally(() => { wipeEl.remove(); ctx.busy = false; });
+    }).catch((e) => { console.error(e); try { run(); } catch { /* ignore */ } }).finally(() => { wipeEl.remove(); ctx.busy = false; flushPending(); });
   };
 
   const onResize = () => { try { ctx.current?.relayout?.(); } catch (e) { console.error(e); } };
