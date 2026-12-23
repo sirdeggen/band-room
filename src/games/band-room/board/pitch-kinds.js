@@ -33,7 +33,7 @@ export function pitchView(env) {
     let lines = ''; for (let k = 0; k < LADDER; k += 1) lines += `<i style="top:${(k + 0.5) * (100 / LADDER)}%"></i>`;
     col.innerHTML = `<span class="ladder">${lines}</span>`;
     if (d == null) col.insertAdjacentHTML('beforeend', '<span class="rest-ring"></span>');
-    if (opts.ghost != null && d == null) { const gt = pitchTile(g.who, opts.ghost, { w: Math.min(w - 8, 64), h: 30, ghost: true }); gt.style.top = px((5 - opts.ghost + 0.5) * (h / LADDER) - 15); gt.style.left = px((w - Math.min(w - 8, 64)) / 2); col.append(gt); }
+    if (opts.ghost != null && d == null) { const gt = pitchTile(g.who, opts.ghost, { w: Math.min(w - 8, 64), h: 30, ghost: true }); gt.style.top = px(Math.max(8, (5 - opts.ghost + 0.5) * (h / LADDER) - 15)); gt.style.left = px((w - Math.min(w - 8, 64)) / 2); col.append(gt); }
     board.append(col);
     slotsEls.push({ id, el: col });
     let tileEl = null;

@@ -198,7 +198,7 @@
 .skyline { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; }
 .grp-label { font: 400 20px/30px var(--display); text-transform: uppercase; letter-spacing: .06em; }
 .arrow svg { width: 100%; height: 100%; }
-.under-label { font: 400 15px/24px var(--display); text-transform: uppercase; }
+.under-label { font: 400 17px/24px var(--display); text-transform: uppercase; }
 .thumb { background: var(--paper); border: 3px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; touch-action: none; }
 .thumb.open { background: var(--mustard); }
 .thumb-who { font: 400 15px var(--display); text-transform: uppercase; }
@@ -466,7 +466,7 @@
 .tray { overflow: hidden; }
 .lane-chev { position: absolute; pointer-events: none; opacity: .6; } .lane-chev svg { width: 100%; height: 100%; display: block; }
 .arrow-brk { position: absolute; pointer-events: none; } .arrow-brk svg { width: 100%; height: 100%; display: block; }
-.under-label { font: 400 15px/22px var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
+.under-label { font: 400 17px/22px var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
 
 .pick-panel { z-index: 61; padding: 14px 18px; } .pick-panel h2 { margin: 0 0 8px; font: 400 24px var(--display); text-transform: uppercase; }
 .pick-panel .grid { gap: 8px; } .pick-panel .grid-sleeve { width: 104px; } .pick-panel .grid-sleeve svg { width: 96px; height: 96px; } .pick-panel .grid-sleeve span { font-size: 14px; max-height: 32px; }
