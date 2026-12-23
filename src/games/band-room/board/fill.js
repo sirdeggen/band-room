@@ -38,7 +38,7 @@ export function fillView(env) {
   function render(state) {
     last = state;
     board.innerHTML = ''; tray.innerHTML = '';
-    const bars = p.bars; const labelW = 88; const innerW = geom.w - labelW - 28; beatW = innerW / 4;
+    const narrow = env.narrow; const bars = p.bars; const labelW = narrow ? 60 : 88; const innerW = geom.w - labelW - 28; beatW = innerW / 4;
     const slotsEls = [];
     const cmp = env.compact; const gapH = cmp ? 28 : 38; const y0 = cmp ? 6 : 12; // a phone on its side: shorter rows, labels tucked closer
     rowH = Math.max(cmp ? 56 : 64, Math.min(bars === 1 ? 190 : 126, (geom.h - 2 * y0 - 8 - bars * gapH) / bars));
@@ -47,7 +47,7 @@ export function fillView(env) {
     for (let k = 0; k < bars; k += 1) {
       const y = y0 + k * (rowH + gapH);
       board.append(box(el('div', 'row-bg'), 8, y - 6, geom.w - 16, rowH + 12));
-      const lab = bustEl(dict ? 'mia' : p.who, 'idle', 72); box(lab, 12, y + (rowH - 72) / 2, 72, 72); lab.classList.add('lane-bust'); board.append(lab);
+      const bz = narrow ? 52 : 72; const lab = bustEl(dict ? 'mia' : p.who, 'idle', bz); box(lab, 8, y + (rowH - bz) / 2, bz, bz); lab.classList.add('lane-bust'); board.append(lab);
       for (let i = 0; i < 4; i += 1) {
         const b = 4 * k + i;
         const s = el('div', `slot slot-beat${cover[b] ? ' covered' : ''}`); box(s, labelW + 12 + i * beatW + 2, y, beatW - 4, rowH);
@@ -73,11 +73,14 @@ export function fillView(env) {
     // the tray
     const types = dict ? ['ta', 'titi', 'taa', 'rest'] : Object.keys(p.rack).filter((t) => p.rack[t] > 0);
     const trayRow = el('div', 'tray-row');
-    const th = Math.max(64, Math.min(110, geomT.h - 28));
+    // standing up on a phone the tiles keep the board's width and wrap into two rows rather than shrink
+    const beatsAll = types.reduce((a, x) => a + TILE[x].beats, 0);
+    const twoRows = narrow && beatsAll * beatW + types.length * 14 > geomT.w - 24;
+    const th = Math.max(64, Math.min(110, twoRows ? Math.floor((geomT.h - 28 - 12) / 2) : geomT.h - 28));
     const tw = beatW;
     for (const t of types) {
       const left = tilesLeft(p, state, t);
-      const e = tileEl(p, t, tw * Math.min(1, (geomT.w - 24) / (types.reduce((a, x) => a + TILE[x].beats, 0) * tw + types.length * 14)) , th, { count: dict ? null : Math.max(0, left), notation: dict });
+      const e = tileEl(p, t, tw * (twoRows ? 1 : Math.min(1, (geomT.w - 24) / (beatsAll * tw + types.length * 14))), th, { count: dict ? null : Math.max(0, left), notation: dict });
       e.dataset.piece = `tray:${t}`; e.dataset.tray = t; e.classList.add('in-tray'); if (!dict && left <= 0) e.classList.add('spent');
       e._piece = { id: `tile:${t}`, from: null, tile: t, locked: !dict && left <= 0, slots: () => slotsEls };
       trayRow.append(e);

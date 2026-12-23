@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EXTRA_VIEWS, IPAD_VIEWS, MIN_TARGET, cellWidth, chrome, controlRects, playLayout, titleLayout, viewOf } from '../src/games/band-room/layout.js';
+import { EXTRA_VIEWS, IPAD_VIEWS, MIN_TARGET, cellWidth, chrome, controlRects, logicalView, playLayout, titleLayout, viewOf } from '../src/games/band-room/layout.js';
 
 const VIEWS = [...IPAD_VIEWS, ...EXTRA_VIEWS.slice(0, 1), [768, 1024]];
 const INSETS = { top: 20, right: 0, bottom: 20, left: 0 };
@@ -10,7 +10,7 @@ const apart = (a, b, gap) => a.x + a.w + gap <= b.x || b.x + b.w + gap <= a.x ||
 
 test('every control is big enough, inside the safe area, and 12 px from its neighbours', () => {
   for (const [w, h] of VIEWS) {
-    const v = viewOf(w, h, INSETS);
+    const v = logicalView(w, h, INSETS); // the page draws a phone on a 440-px stage, scaled down
     for (const rows of [1, 2]) {
       const layouts = { play: playLayout(v, { cardRows: rows }), title: titleLayout(v, { hasSave: true }), begin: titleLayout(v, { hasSave: false }) };
       for (const [name, l] of Object.entries(layouts)) {
@@ -46,7 +46,7 @@ test('a board of 8 cells has cells of at least 64 px', () => {
 
 test('home is 72 px at the top left on every screen', () => {
   for (const [w, h] of VIEWS) {
-    const c = chrome(viewOf(w, h, INSETS));
+    const c = chrome(logicalView(w, h, INSETS));
     assert.equal(c.home.w, 72); assert.equal(c.home.x, c.left); assert.ok(c.home.y >= INSETS.top);
   }
   assert.equal(MIN_TARGET, 64);

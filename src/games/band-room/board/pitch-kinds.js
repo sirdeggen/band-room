@@ -77,17 +77,17 @@ export function pitchView(env) {
       });
       slotsEls.forEach((s) => { s.given = s.el.classList.contains('given'); });
     } else if (p.kind === 'chain') {
-      const g = gs[0]; const thumbH = env.compact ? 68 : 76; const gap = 8; const tw = Math.floor((geom.w - 24 - 3 * 34) / 4);
+      const g = gs[0]; const thumbH = env.compact ? 68 : 76; const gap = 8; const rib = env.narrow ? 18 : 34; const tw = Math.floor((geom.w - 24 - 3 * rib) / 4);
       // thumbnails with ribbons between them
       const lastNote = (b) => [...b].reverse().find((d) => d != null);
       for (let b = 0; b < 4; b += 1) {
-        const tx = 12 + b * (tw + 34);
+        const tx = 12 + b * (tw + rib);
         const th = el('button', `thumb${b === state.open ? ' open' : ''}`, `<span class="thumb-who">${['Daddy', 'Mia', 'Mommy', 'Audrey'][b]}</span><svg viewBox="0 0 80 36" aria-hidden="true">${state.bars[b].map((d, i) => (d == null ? '' : `<rect x="${4 + i * 19}" y="${30 - d * 5.2}" width="15" height="5" rx="2.5" fill="#17120F"/>`)).join('')}</svg>`, { type: 'button', 'aria-label': `Open turn ${b + 1}` });
         box(th, tx, 4, tw, thumbH); th.dataset.thumb = String(b); th.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); env.open(b); }); board.append(th);
         if (b < 3) {
           const a = lastNote(state.bars[b]); const nb = state.bars[b + 1][0];
           const ok = a != null && nb != null && a === nb;
-          board.insertAdjacentHTML('beforeend', `<svg class="ribbon ${ok ? 'taut' : 'slack'}" style="left:${px(tx + tw)};top:${px(4 + thumbH / 2 - 10)}" width="34" height="30" aria-hidden="true"><path d="${ok ? 'M0 12H34' : 'M0 12Q17 30 34 12'}" fill="none" stroke="${ok ? '#0C8087' : '#17120F'}" stroke-width="${ok ? 6 : 3}" ${ok ? '' : 'stroke-dasharray="5 5"'} stroke-linecap="round"/></svg>`);
+          board.insertAdjacentHTML('beforeend', `<svg class="ribbon ${ok ? 'taut' : 'slack'}" style="left:${px(tx + tw)};top:${px(4 + thumbH / 2 - 10)}" width="${rib}" height="30" aria-hidden="true"><path d="${ok ? `M0 12H${rib}` : `M0 12Q${rib / 2} 30 ${rib} 12`}" fill="none" stroke="${ok ? '#0C8087' : '#17120F'}" stroke-width="${ok ? 6 : 3}" ${ok ? '' : 'stroke-dasharray="5 5"'} stroke-linecap="round"/></svg>`);
         }
       }
       const top = thumbH + (env.compact ? 8 : 16); const colH = Math.min(230, geom.h - top - (env.compact ? 4 : 10)); const colW = Math.min(120, Math.floor((geom.w - 40) / 4)); const x0 = (geom.w - 4 * colW) / 2;
@@ -137,7 +137,7 @@ export function pitchView(env) {
     }
     // the tray: six pitch tiles, as many as she wants
     const who = p.kind === 'callresp' ? 'audrey' : p.kind === 'chain' ? ['daddy', 'mia', 'mommy', 'audrey'][state.open] : 'audrey';
-    const per = geomT.w < 440 ? 3 : 6; const th = env.compact ? Math.max(56, Math.min(68, geomT.h - 20)) : per === 3 ? Math.max(56, Math.min(64, Math.floor((geomT.h - 40) / 2))) : Math.max(56, Math.min(64, geomT.h - 40)); const tw = Math.min(96, Math.floor((geomT.w - 20 - (per - 1) * 10) / per));
+    const per = geomT.w < 440 ? 3 : 6; const th = env.compact ? Math.max(56, Math.min(68, geomT.h - 20)) : per === 3 ? Math.max(56, Math.min(env.narrow ? 70 : 64, Math.floor((geomT.h - 40) / 2))) : Math.max(56, Math.min(64, geomT.h - 40)); const tw = Math.min(96, Math.floor((geomT.w - 20 - (per - 1) * 10) / per));
     const row = el('div', 'pitch-tray');
     for (let d = 0; d < 6; d += 1) {
       const t = pitchTile(who, d, { w: tw, h: th });

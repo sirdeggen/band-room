@@ -575,3 +575,23 @@ button.wall-poster { padding: 0; cursor: pointer; font: inherit; }
 .studio .page-btn .rbtn-sticker { display: none; }
 [data-compact="1"] .studio .page-btn .rbtn-sticker { display: block; }
 .puzzle[data-compact="1"] .wish { white-space: nowrap; max-width: none; }
+.designer[data-tabbed="1"] .designer-rows { justify-content: center; gap: 0; padding: 8px 12px; }
+.designer[data-tabbed="1"] .drow-name { display: none; }
+.wall-poster.tab { border-width: 3px; box-shadow: 3px 3px 0 var(--ink); gap: 0; }
+.wall-poster.tab::before { display: none; }
+.wall-poster.tab b { font-size: 34px; text-shadow: 2px 2px 0 var(--ink); }
+.wall-poster.tab span { display: none; }
+
+/* ---- the shelf's panels on a phone standing up */
+[data-narrow="1"] .grid-sleeve { width: 112px; }
+[data-narrow="1"] .grid-sleeve svg { width: 96px; height: 96px; }
+[data-narrow="1"] .grid-panel { padding: 14px 16px; }
+[data-narrow="1"] .grid { gap: 10px; justify-content: center; }
+[data-narrow="1"] .player-panel { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+[data-narrow="1"] .player-art-wrap { width: 320px; height: 200px; }
+[data-narrow="1"] .player-art svg { width: 180px; height: 180px; }
+[data-narrow="1"] .player-disc { width: 150px; height: 150px; left: 20px; top: 24px; }
+[data-narrow="1"] .player-disc.slid { transform: translateX(118px); }
+[data-narrow="1"] .player-btns { justify-content: center; gap: 10px; }
+[data-narrow="1"] .player-btns .btn { width: 190px !important; }
+[data-narrow="1"] .chap-puzzle { width: 100%; }

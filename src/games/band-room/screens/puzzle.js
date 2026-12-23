@@ -141,14 +141,14 @@ export function puzzleScreen(ctx, { id, replay = false, from = null, fresh = fal
     const wish = p.kind === 'concert' ? (stage === 2 ? 250 : 400) : { fill: p.bars === 1 ? 200 : 270, dictate: 250, layer: Math.min(380, 120 + (p.lanes?.length || 4) * 66), callresp: 260, chain: 280, loop: 260, contour: 270, form: 250 }[p.kind] || 330;
     const trayWish = p.kind === 'concert' ? 250 : { fill: 176, dictate: 176, layer: 200, callresp: 170, chain: 210, loop: 176, contour: 190, form: 220 }[p.kind] || 220;
     L = playLayout(view, { cardRows: rows, boardWish: wish, trayWish, listen: !!listen, tabs: p.kind === 'concert', stage });
-    el0.style.setProperty('--u', view.u); el0.dataset.phone = view.phone ? '1' : ''; el0.dataset.compact = view.compact ? '1' : ''; env.compact = !!view.compact;
+    el0.style.setProperty('--u', view.u); el0.dataset.phone = view.phone ? '1' : ''; el0.dataset.compact = view.compact ? '1' : ''; env.compact = !!view.compact; env.narrow = !!(view.phone && view.portrait);
     const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
     put(home, L.home); put(sound, L.sound); put(instr, L.instr); put(speaker, L.speaker); put(cardsEl, L.cards);
     put(boardPanel, L.board); put(trayPanel, L.tray);
     for (const [k, r] of Object.entries(L.rail)) { const b = { play: bPlay, hint: bHint, undo: bUndo, press: bPress }[k]; put(b, r); }
     if (listen) put(listen, L.listen || (view.portrait ? { x: Math.max(8, L.rail.play.x - 96), y: L.rail.play.y, w: 84, h: 84 } : { x: L.rail.press.x, y: L.rail.press.y + 98, w: 84, h: 84 }));
     // the band strip: heads and instruments above the crate's rim, if the gap is deep enough
-    const bd = L.band; band.hidden = !bd || bd.h < 96 || view.compact;
+    const bd = L.band; band.hidden = !bd || bd.h < 96 || view.compact || view.phone;
     if (!band.hidden) {
       Object.assign(band.style, { left: px(bd.x), top: px(bd.y), width: px(bd.w), height: px(bd.h) });
       const k = Math.min((bd.h - 36) / 200, bd.w / (2.5 * 308)); const bw = 308 * k; const ids = Object.keys(bandFigs); const step = Math.min(bw * 0.78, (bd.w - bw) / (ids.length - 1));
@@ -156,7 +156,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null, fresh = fal
       ids.forEach((w, i) => Object.assign(bandFigs[w].style, { left: px(x0 + i * step), top: px(Math.max(-8, (bd.h - 36) - 200 * k + 6)), width: px(bw), height: px(356 * k) }));
     }
     // audrey: head and shoulders at the lower left
-    audrey.hidden = !!view.compact;
+    audrey.hidden = !!view.compact || !!(view.phone && view.portrait);
     const a = L.audrey; Object.assign(audrey.style, { left: px(a.x), top: px(a.y), width: px(a.w), height: px(a.h) });
     instr.style.setProperty('--sp', '78px');
     const th = p.kind === 'concert' && !view.compact ? (view.phone ? 78 : 66) : 0;
@@ -392,7 +392,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null, fresh = fal
     instrText.style.fontSize = '';
     const max = parseFloat(getComputedStyle(instr).getPropertyValue('--fs')) || 26;
     let fs = max; instrText.style.fontSize = `${fs}px`;
-    for (let i = 0; i < 8 && (instrText.scrollHeight > instr.clientHeight - 8 || instrText.scrollWidth > instrText.clientWidth + 1) && fs > (ctx.view().phone ? 20 : 24); i += 1) { fs -= 1; instrText.style.fontSize = `${fs}px`; }
+    for (let i = 0; i < 10 && (instrText.scrollHeight > instr.clientHeight - 8 || instrText.scrollWidth > instrText.clientWidth + 1) && fs > (ctx.view().phone ? 16 : 24); i += 1) { fs -= 1; instrText.style.fontSize = `${fs}px`; }
   }
 
   persist();

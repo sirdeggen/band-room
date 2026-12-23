@@ -163,17 +163,21 @@ export function playLayout(view, { cardRows = 1, boardWish = 330, trayWish = 999
     const lowerTop = Math.max(boardY + 300, B - actionsH - GAP - Math.round(224 * u));
     const board = rect(L, boardY, R - L, Math.min(boardWish * u * 1.3, lowerTop - GAP - boardY));
     const boardBottom = board.y + board.h;
-    const audH = Math.round(Math.min(400 * u, B - boardBottom - 2));
-    const audrey = rect(L - 6, B - audH, Math.round(audH * 0.9), audH);
-    const rx = audrey.x + audrey.w + 2;
+    // a phone standing up has no room for Audrey beside the crate: the crate takes the whole width
+    const audH = view.phone ? 0 : Math.round(Math.min(400 * u, B - boardBottom - 2));
+    const audrey = view.phone ? rect(0, 0, 0, 0) : rect(L - 6, B - audH, Math.round(audH * 0.9), audH);
+    const rx = view.phone ? L : audrey.x + audrey.w + 2;
     const trayBottom = B - actionsH - GAP;
-    const trayTop = Math.max(boardBottom + GAP, trayBottom - trayWish * u * 1.15);
+    const trayTop = Math.max(boardBottom + GAP, trayBottom - Math.max(view.phone ? 200 : 0, trayWish * u * 1.15)); // a phone's finger-sized tiles need two rows of 68
     const tray = rect(rx, trayTop, R - rx, trayBottom - trayTop);
-    const band = rect(rx, boardBottom + 4, R - rx, Math.max(0, trayTop - boardBottom - 4 + 36));
+    const band = view.phone ? rect(0, 0, 0, 0) : rect(rx, boardBottom + 4, R - rx, Math.max(0, trayTop - boardBottom - 4 + 36));
     const ay = B - actionsH;
-    const rail = {}; let x = R;
-    for (const [k, w] of [['press', 84], ['undo', 72], ['hint', 84], ['play', 84]]) { x -= w; rail[k] = rect(x, k === 'undo' ? ay + 6 : ay, w, k === 'undo' ? 72 : 84); x -= GAP; }
-    out = { ...ch, instr, speaker, cards, board, tray, audrey, rail, band };
+    const rail = {}; let x = R; let listenR = null;
+    if (view.phone) { // five buttons of one width always fit, side by side
+      const n = listen ? 5 : 4; const bw = Math.min(84, Math.floor((R - L - (n - 1) * GAP) / n));
+      for (const k of ['press', 'undo', 'hint', 'play', ...(listen ? ['listen'] : [])]) { x -= bw; const r = rect(x, k === 'undo' ? ay + 6 : ay, bw, k === 'undo' ? 72 : 84); if (k === 'listen') listenR = r; else rail[k] = r; x -= GAP; }
+    } else for (const [k, w] of [['press', 84], ['undo', 72], ['hint', 84], ['play', 84]]) { x -= w; rail[k] = rect(x, k === 'undo' ? ay + 6 : ay, w, k === 'undo' ? 72 : 84); x -= GAP; }
+    out = { ...ch, instr, speaker, cards, board, tray, audrey, rail, band, listen: listenR };
   }
   return out;
 }

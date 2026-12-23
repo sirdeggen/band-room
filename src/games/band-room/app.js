@@ -51,7 +51,7 @@ export function createApp(host, api) {
   };
   ctx.scale = () => scale;
   // CSS can tell a phone on its side from the stage itself
-  const markCompact = () => { stage.dataset.compact = ctx.view().compact ? '1' : ''; };
+  const markCompact = () => { const v = ctx.view(); stage.dataset.compact = v.compact ? '1' : ''; stage.dataset.narrow = v.phone && v.portrait ? '1' : ''; };
   markCompact();
 
   /** Text of a line with {A}, {B}, {n}, {dir}, {tile} filled in. */
