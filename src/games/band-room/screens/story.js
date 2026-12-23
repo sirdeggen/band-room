@@ -1,7 +1,7 @@
 import { button, roundButton, ICONS } from '../render/ui-art.js';
 import { mountScene } from '../render/stage.js';
 import { mountFx } from '../render/fx.js';
-import { GROUPS, figureEl, placeFigure, setState } from '../render/group.js';
+import { stagingFor, figureEl, placeFigure, setState } from '../render/group.js';
 import { listenerSvg } from '../render/cast-art.js';
 import { cover, place, GAP } from '../layout.js';
 import { CHAPTERS, stepsOf, captionOf, speakerOf, choiceLine, pickList } from '../story.js';
@@ -17,6 +17,33 @@ import { FRIENDS } from '../pitch.js';
 const ORDER = ['daddy', 'luke', 'mommy', 'mia', 'audrey'];
 
 /** Opening and closing panels of a chapter: one line at a time, over the chapter's room, with the band. */
+const BUBBLES = [
+  // [x, y, w, h, ink, shape, turn] in design units: everyone talks at once, so the air above the band is full of them
+  [40, 215, 190, 120, 'mustard', 'burst', -8], [235, 150, 150, 100, 'magenta', 'oval', 6], [380, 285, 130, 90, 'cream', 'jag', -4], [560, 170, 170, 110, 'teal', 'burst', 5],
+  [735, 250, 150, 100, 'mustard', 'oval', -7], [830, 130, 150, 100, 'magenta', 'jag', 9], [130, 80, 130, 90, 'teal', 'oval', -5], [450, 60, 160, 100, 'mustard', 'jag', 4],
+];
+const INK_HEX = { mustard: '#EFAE1F', magenta: '#DF1F78', teal: '#0C8087', cream: '#FFF6DC' };
+function bubbleSvg(shape, ink, i) {
+  const f = INK_HEX[ink]; const k = '#17120F';
+  const body = shape === 'burst'
+    ? '<path d="M50 4l10 14 16-8 4 17 18 2-8 16 14 11-16 9 2 18-18-4-8 16-12-12-14 12-6-17-18-2 6-17-14-12 17-8-1-18 17 5z" transform="translate(0 0) scale(1.0 .96)"/>'
+    : shape === 'oval' ? '<path d="M10 50Q10 10 60 10Q110 10 110 50Q110 88 64 88L40 108L46 86Q10 82 10 50Z"/>'
+      : '<path d="M6 14L114 6L108 64L70 70L58 96L46 72L10 78Z"/>';
+  const squig = `<path d="M${28 + (i % 3) * 4} 46q10-16 18 0t18 0 18 0" fill="none" stroke="${k}" stroke-width="5" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 120 110" aria-hidden="true"><g fill="${f}" stroke="${k}" stroke-width="5" stroke-linejoin="round" transform="translate(5 5)">${body}</g><g transform="translate(0 6)">${squig}</g></svg>`;
+}
+function paintClutter(host, view) {
+  host.innerHTML = '';
+  const c = cover(view.design, view.w, view.h);
+  BUBBLES.forEach(([x, y, w, h, ink, shape, turn], i) => {
+    if (view.portrait && i > 5) return;
+    const e = el('div', 'bubble', bubbleSvg(shape, ink, i));
+    const px0 = view.portrait ? x * 0.75 : x; const py0 = view.portrait ? y * 0.9 + 20 : y;
+    Object.assign(e.style, { left: px(c.ox + px0 * c.s), top: px(c.oy + py0 * c.s), width: px(w * c.s), height: px(h * c.s), transform: `rotate(${turn}deg)`, animationDelay: `${-i * 0.37}s` });
+    host.append(e);
+  });
+}
+
 export function storyScreen(ctx, { ch, step = 0 }) {
   const story = ctx.session.story;
   const steps = stepsOf(ch);
@@ -38,24 +65,24 @@ export function storyScreen(ctx, { ch, step = 0 }) {
   const next = button({ label: 'Next', icon: 'next', ink: 'magenta', w: 150, h: 84, id: 'next', aria: 'Next' }, () => advance());
   const choiceRow = el('div', 'choice-row');
   const extra = el('div', 'extra-layer');
-  root.append(host, extra, figs, caption, speaker, home, sound, next, choiceRow);
+  const clutter = ch === 1 ? el('div', 'clutter') : null;
+  root.append(host, extra, ...(clutter ? [clutter] : []), figs, caption, speaker, home, sound, next, choiceRow);
   let whoNow = 'narrator'; let bed = null; let stopMuddle = null; let dead = false; const timers = []; let stopSong = null;
   const later = (fn, ms) => { const t = setTimeout(() => { if (!dead) fn(); }, ms); timers.push(t); };
   function applyBed() { bed?.stop(); bed = createBed(ctx.audio, `ch${ch}`, { on: ctx.session.settings.sound }); }
 
   function relayout() {
     const view = ctx.view(); const c = cover(view.design, view.w, view.h);
-    const grp = GROUPS.stage[view.portrait ? 'port' : 'land'];
     who5.forEach((w, i) => {
-      let head = grp[w] || { x: 900, y: 520, k: 1.0 };
-      if (ch === 5) head = view.portrait ? ({ daddy: { x: 90, y: 600, k: 0.85 }, luke: { x: 200, y: 640, k: 0.8 }, mommy: { x: 290, y: 650, k: 0.85 }, mia: { x: 470, y: 660, k: 0.85 }, audrey: { x: 380, y: 590, k: 1.15 }, wren: { x: 640, y: 640, k: 0.95 } }[w]) : ({ daddy: { x: 90, y: 540, k: 0.95 }, luke: { x: 215, y: 565, k: 0.9 }, mommy: { x: 335, y: 545, k: 0.95 }, mia: { x: 455, y: 565, k: 0.92 }, audrey: { x: 620, y: 510, k: 1.35 }, wren: { x: 870, y: 490, k: 1.1 } }[w]);
+      const head = stagingFor(ch, view.portrait, w);
       placeFigure(fig[w], view, head, 10 + (w === 'audrey' ? 6 : i));
     });
     listeners.forEach((l, k) => { const b = place(view, view.portrait ? { x: 220 + k * 150, y: 740, w: 120, h: 150 } : { x: 745 + k * 70, y: 440 + k * 12, w: 80, h: 100 }); Object.assign(l.style, { left: px(b.x), top: px(b.y), width: px(b.w), height: px(b.h) }); });
+    if (clutter) paintClutter(clutter, view);
     const m = Math.round(16 * view.u); const I = view.insets;
-    const capH = view.portrait ? 200 : 150; const capW = view.w - 2 * m - I.left - I.right - 150 - 2 * GAP - 64;
-    Object.assign(caption.style, { left: px(m + I.left + 72 + GAP), top: px(view.h - m - I.bottom - capH), width: px(capW - 72 - GAP + 64), height: px(capH) });
-    Object.assign(speaker.style, { left: px(m + I.left), top: px(view.h - m - I.bottom - capH + 14), width: '72px', height: '72px' });
+    const capH = view.portrait ? 176 : 132; const capW = view.w - 2 * m - I.left - I.right - 150 - GAP;
+    Object.assign(caption.style, { left: px(m + I.left), top: px(view.h - m - I.bottom - capH), width: px(capW), height: px(capH) });
+    Object.assign(speaker.style, { left: px(m + I.left + 12), top: px(view.h - m - I.bottom - capH / 2 - 36), width: '72px', height: '72px' });
     speaker.querySelector('.rbtn-sticker').style.display = 'block';
     Object.assign(next.style, { left: px(view.w - m - I.right - 150), top: px(view.h - m - I.bottom - 84 - (capH - 84) / 2), width: '150px', height: '84px' });
     Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });
@@ -97,6 +124,7 @@ export function storyScreen(ctx, { ch, step = 0 }) {
     const s = steps[idx];
     if (!s) { ctx.go('rest', { ch }); return; }
     persistPos();
+    if (clutter) clutter.hidden = idx >= steps.findIndex((x) => x.k === 'puzzle');
     if (s.k === 'line') {
       show(s.id, null, speakerOf(s.id) || 'narrator');
       root.dataset.screen = 'opening';

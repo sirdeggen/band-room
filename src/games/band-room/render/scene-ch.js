@@ -48,17 +48,54 @@ function stand(pr, x, y, s = 1) {
   for (let i = 0; i < 4; i += 1) pr.ink.line([[x - 24 * s + i * 2, y + (16 + i * 9) * s], [x + 22 * s + i * 2, y + (16 + i * 9) * s]], 1.5);
 }
 
+/** Keep the part of a polygon above a horizontal line (so a sunbeam stops at the floor line). */
+function clipAbove(pts, ymax) {
+  const out = [];
+  for (let i = 0; i < pts.length; i += 1) {
+    const a = pts[i]; const b = pts[(i + 1) % pts.length];
+    const ain = a[1] <= ymax; const bin = b[1] <= ymax;
+    if (ain) out.push(a);
+    if (ain !== bin) { const t = (ymax - a[1]) / (b[1] - a[1]); out.push([a[0] + (b[0] - a[0]) * t, ymax]); }
+  }
+  return out;
+}
+
+/** Chapter 1: Saturday morning. A cream wall under a big printed sunburst, a teal wainscot, light spilling across the boards. */
 export function ch1(pr, portrait) {
   const v = pr.view; const f = full(pr);
-  pr.teal.fill(rectPts(f.x, f.y, f.w, (portrait ? 700 : 520) - f.y), { amp: 0.8 });
-  // wall panelling: a darker teal band
-  pr.ink.dots(rectPts(f.x, portrait ? 560 : 430, f.w, portrait ? 140 : 90), { pitch: 8, cov: () => 0.12 });
+  const wallB = portrait ? 700 : 520; const wain = portrait ? 580 : 420; const floorY = portrait ? 640 : 520;
   const wins = portrait ? [[150, 60, 450, 420]] : [[80, 60, 180, 320], [410, 60, 180, 320], [740, 60, 180, 320]];
+  const sun = portrait ? { x: 375, y: 300 } : { x: 500, y: 215 };
+  // rays of a poster sun fan out over the wall in two inks: a pale mustard wash and magenta flecks
+  const RAYS = 32; const R = 1100;
+  for (let i = 0; i < RAYS; i += 2) {
+    const a0 = (i / RAYS) * Math.PI * 2; const a1 = ((i + 1) / RAYS) * Math.PI * 2;
+    const tri = clipAbove([[sun.x, sun.y], [sun.x + Math.cos(a0) * R, sun.y + Math.sin(a0) * R], [sun.x + Math.cos(a1) * R, sun.y + Math.sin(a1) * R]], wain);
+    if (tri.length < 3) continue;
+    pr.mustard.dots(tri, { pitch: 8, cov: (x, y) => 0.18 + 0.5 * Math.max(0, 1 - Math.hypot(x - sun.x, y - sun.y) / 620) });
+  }
+  pr.mustard.fill(circlePts(sun.x, sun.y, portrait ? 130 : 105, 60), { amp: 0.8 });
+  pr.magenta.dots(circlePts(sun.x, sun.y, portrait ? 190 : 160, 70), { pitch: 9, cov: (x, y) => { const d = Math.hypot(x - sun.x, y - sun.y); return d > (portrait ? 140 : 112) ? 0.5 * (1 - (d - 112) / 70) : 0; } });
+  // teal wainscot with a black rail
+  pr.teal.fill(rectPts(f.x, wain, f.w, wallB - wain), { amp: 0.8, specks: false });
+  pr.ink.line([[f.x, wain], [f.x + f.w, wain]], 6);
+  pr.ink.dots(rectPts(f.x, wain + 6, f.w, wallB - wain - 6), { pitch: 8, cov: () => 0.14 });
+  // arched windows full of morning: pale sky, a rising sun, black bars
   wins.forEach(([x, y, w, h], i) => {
-    archWindow(pr, x, y, w, h, { cov: 0.6, sun: i === 0 ? { x: x + w * 0.3, y: y + h * 0.22, r: w * 0.16 } : null });
-    beam(pr, x + 12, x + w - 12, y + h, portrait ? 960 : 740, portrait ? 240 : 150, 'mustard', 0.5);
+    const pts = archPts(x, y, w, h); knockAll(pr, pts);
+    pr.teal.dots(pts, { pitch: 7, cov: (px, py) => 0.34 * (1 - (py - y) / h) + 0.04 });
+    if (i === Math.floor(wins.length / 2)) { const cx = x + w / 2; const cy = y + h * 0.62; pr.mustard.fill(circlePts(cx, cy, w * 0.36, 40), { amp: 0.5 }); pr.magenta.dots(circlePts(cx, cy, w * 0.36, 40), { pitch: 6, cov: (px, py) => 0.35 * Math.max(0, (py - cy) / (w * 0.36)) }); }
+    pr.ink.line([[x + w / 2, y + 2], [x + w / 2, y + h]], 6); pr.ink.line([[x, y + h * 0.5], [x + w, y + h * 0.5]], 6);
+    pr.ink.line(pts.concat([pts[0]]), 7, { amp: 0.5 });
   });
-  floorBoards(pr, portrait ? 640 : 520, 500);
+  floorBoards(pr, floorY, 500);
+  // the light that spills through each window lands on the floor as a parallelogram
+  const lean = portrait ? 240 : 170;
+  wins.forEach(([x, y, w, h], i) => {
+    const top = wallB + 8; const bot = portrait ? 980 : 745; const x0 = x + 14 + lean * 0.35; const x1 = x + w - 14 + lean * 0.35;
+    pr.mustard.fill([[x0, top], [x1, top], [x1 + lean, bot], [x0 + lean, bot]], { amp: 0.4, alpha: 0.62, specks: false });
+    if (i === 1 || wins.length === 1) pr.mustard.dots([[x0 - 30, top], [x1 + 30, top], [x1 + lean + 40, bot], [x0 + lean - 40, bot]], { pitch: 9, cov: () => 0.3 });
+  });
   if (portrait) { rug(pr, 100, 730, 550, 190); stand(pr, 70, 560, 1); stand(pr, 690, 590, 0.9); } else { rug(pr, 180, 580, 640, 150); stand(pr, 130, 350, 1.15); stand(pr, 880, 365, 1.05); }
   // foreground chair back, cropped at the bottom left
   pr.ink.fill(portrait ? [[v.x0 - 30, 880], [60, 860], [90, 760], [v.x0 - 30, 770]] : [[v.x0 - 30, 760], [150, 745], [170, 610], [v.x0 - 30, 600]], { amp: 0.7 });

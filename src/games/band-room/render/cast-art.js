@@ -175,7 +175,7 @@ export function figureSvg(who, opts = {}) {
   const ps = pose(st);
   const fills = []; const lines = [];
   const add = (d, fill, line = true) => { fills.push(`<path d="${d}" fill="${fill}"/>`); if (line) lines.push(`<path d="${d}"/>`); };
-  const crop = opts.crop === 'face';
+  const faceOnly = opts.crop === 'face'; const crop = faceOnly || opts.crop === 'bust'; // 'bust': head and shoulders for a sleeve
   const inst = crop ? { parts: [], raw: [], hands: [] } : instrument(who, st, opts.hit);
   const bodyDy = ps.body;
   const hair = look.hair;
@@ -186,7 +186,7 @@ export function figureSvg(who, opts = {}) {
   const badd = (d, fill, line = true) => { bodyFills.push(`<path d="${d}" fill="${fill}"/>`); if (line) bodyLines.push(`<path d="${d}"/>`); };
   for (const [d, c] of hairBack(who, hair)) badd(d, c);
   // torso
-  if (!crop) {
+  if (!faceOnly) {
     badd('M38 320L52 202Q56 170 92 164L148 164Q184 170 188 202L202 320Z', look.top);
     if (look.stripes) for (let y = 186; y < 330; y += 22) bodyFills.push(`<path d="M${46 - (y - 186) * 0.04} ${y}L${194 + (y - 186) * 0.04} ${y}L${194 + (y + 9 - 186) * 0.04} ${y + 9}L${46 - (y + 9 - 186) * 0.04} ${y + 9}Z" fill="${CREAM}"/>`);
     if (who === 'audrey') badd('M88 166Q120 188 152 166L156 180Q120 210 84 180Z', look.trim);
@@ -209,7 +209,7 @@ export function figureSvg(who, opts = {}) {
   for (const [d, c] of hairFront(who, hair, st)) hadd(d, c);
   headFills.push(fc.lines);
   if (who === 'audrey') headFills.push(`<g transform="translate(160 70) rotate(-12)"><path d="M0 0L-26 -17L-26 17Z M0 0L26 -17L26 17Z" fill="${MAGENTA}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle r="7" fill="${MAGENTA}" stroke="${INK}" stroke-width="3"/></g>`);
-  const bodyShadow = crop ? '' : `<g clip-path="url(#${id}b)"><path d="M130 170L240 170L240 340L100 340Z" fill="url(#${id}d)"/></g>`;
+  const bodyShadow = faceOnly ? '' : `<g clip-path="url(#${id}b)"><path d="M130 170L240 170L240 340L100 340Z" fill="url(#${id}d)"/></g>`;
 
   // arms and hands
   const armFills = []; const armLines = [];
@@ -236,7 +236,7 @@ export function figureSvg(who, opts = {}) {
   if (inst.mallets) for (const [a, b] of inst.mallets) extra.push(`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><circle cx="${b[0]}" cy="${b[1]}" r="9" fill="${MAGENTA}" stroke="${INK}" stroke-width="3"/>`);
   if (inst.bow) extra.push(`<path d="M${inst.bow[0][0]} ${inst.bow[0][1]}L${inst.bow[1][0]} ${inst.bow[1][1]}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M${inst.bow[0][0]} ${inst.bow[0][1]}L${inst.bow[0][0] + 22} ${inst.bow[0][1] - 4}" stroke="${MUSTARD}" stroke-width="8" stroke-linecap="round"/>`);
 
-  const vb = crop ? '48 30 144 140' : '-34 -20 308 356';
+  const vb = faceOnly ? '48 30 144 140' : crop ? '26 26 188 206' : '-34 -20 308 356';
   const cls = ['fig', `fig-${who}`, `st-${st}`, opts.cls || ''].join(' ').trim();
   const lineGrp = (s) => `<g transform="translate(2.5 -2)" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${s}</g>`;
   const sway = `<animateTransform attributeName="transform" type="rotate" values="-1.2 120 330;1.2 120 330;-1.2 120 330" dur="3.2s" repeatCount="indefinite" begin="${(uid % 7) * 0.4}s"/>`;

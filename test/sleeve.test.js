@@ -35,9 +35,9 @@ test('every title word fits the sleeve at every size of the grid', () => {
   for (const w of words) {
     const r = rec(PUZZLES[0], { word: w });
     const svg = sleeveSvg(r, { size: 84, peek: false });
-    const fs = Number(svg.match(/font-size="([\d.]+)"[^>]*>[^<]*<\/text>/)?.[1]);
-    const word = w.slice(0, 12);
-    // Righteous is about 0.62 em per letter; the word must stay inside the 240 grid beside the corner margin
-    assert.ok(fs * 0.62 * word.length <= 240 - 15 - 6, `${w}: ${fs * 0.62 * word.length}`);
+    // each printed row of the title (a long title is stacked) must stay inside the 240 grid beside the spine
+    const rows = [...svg.matchAll(/<text data-title="1" x="19" [^>]*font-size="([\d.]+)"[^>]*>([^<]*)<\/text>/g)];
+    assert.ok(rows.length >= 1 && rows.length <= 2, w);
+    for (const [, fs, txt] of rows) assert.ok(Number(fs) * 0.62 * txt.length <= 240 - 19 - 6, `${w}: ${txt} ${Number(fs) * 0.62 * txt.length}`);
   }
 });
