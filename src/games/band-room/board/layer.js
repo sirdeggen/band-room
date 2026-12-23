@@ -67,7 +67,17 @@ export function layerView(env, q, access) {
       const mk = (dir) => { const b = el('button', 'nudge', icon(dir < 0 ? 'prevPage' : 'nextPage', '#FFF6DC'), { type: 'button', 'aria-label': dir < 0 ? 'Slide left' : 'Slide right' }); b.dataset.nudge = String(dir); b.dataset.keepHeld = '1'; b.setAttribute('data-keep-held', ''); b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); env.change(setShiftIn(last, selected, ((sh[selected] ?? 0) + dir * step + N) % N), { slot: 0, lane: selected }); }); return b; };
       wrap.append(mk(-1), mk(1));
       tray.append(wrap);
-    } else tray.append(el('div', 'tray-hint', 'Slide each part along its lane.'));
+    } else {
+      const wrap = el('div', 'legend');
+      for (const l of lanes) {
+        const chip = el('div', 'legend-chip'); const nm = l.who === 'rain' ? 'Rain' : l.who[0].toUpperCase() + l.who.slice(1);
+        const h = hitEl(l.who, 44); h.classList.add('legend-shape'); h.style.position = 'relative'; h.style.mixBlendMode = 'normal';
+        chip.append(h, el('span', 'legend-name', nm + (l.fixed ? ' stays' : '')));
+        wrap.append(chip);
+      }
+      wrap.append(el('div', 'tray-hint', 'Slide each part along its lane.'));
+      tray.append(wrap);
+    }
   }
   const setShiftIn = (state, who, s) => access.set(state, { ...access.get(state), [who]: s });
 
