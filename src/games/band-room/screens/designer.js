@@ -23,12 +23,16 @@ export function designerScreen(ctx, { ch = null, free = null, from = null }) {
   const words = free ? FREE_WORDS : LP_WORDS[ch];
   let look = existing ? { ...existing.look } : { colour: 0, layout: 0, friend: 'audrey', word: words[0], motif: free ? (WORD_ICON[words[0]] || '') : '' };
   const mk = () => ({ id: existing?.id || 'preview', kind: free ? 'free' : 'lp', title, look, cells: music.cells, tracks: music.tracks, credits: { countedIn: free ? ['audrey'] : countedIn(story, ch) }, tempo: 72 });
+  // under the big sleeve, the shelf it is going to: her other records leaning on a board
+  const rack = el('div', 'dz-rack'); rack.setAttribute('aria-hidden', 'true');
+  const others = ctx.session.records.filter((r) => r.id !== (existing?.id || 'preview')).slice(-4);
+  rack.innerHTML = `<i class="dz-board"></i>${others.map((r, i) => `<span class="dz-sl" style="--i:${i}">${sleeveSvg(r, { size: 120, peek: false })}</span>`).join('')}<b class="dz-tag">Your shelf</b>`;
   const preview = el('div', 'sleeve-preview'); const rows = el('div', 'designer-rows');
   const pressBtn = button({ label: 'Press', icon: 'press', ink: 'magenta', w: 190, h: 84, id: 'pressIt', aria: 'Press the record' }, () => done());
   const home = roundButton({ icon: 'home', label: 'Home', aria: 'Home', id: 'home', cls: 'home-btn' }, () => ctx.onHome());
   const line = el('div', 'press-line pn'); line.setAttribute('aria-live', 'polite');
   const back = from === 'rest' || from === 'studio' ? button({ label: 'Back', icon: 'back', ink: 'teal', w: 140, h: 84, id: 'close', aria: 'Back' }, () => (from === 'rest' ? ctx.go('rest', { ch }) : ctx.go('studio'))) : null;
-  root.append(host, preview, rows, line, pressBtn, home, ...(back ? [back] : []));
+  root.append(host, rack, preview, rows, line, pressBtn, home, ...(back ? [back] : []));
   const tile = (cls, html, label, fn, id) => { const b = el('button', `dtile ${cls}`, html, { type: 'button', 'aria-label': label }); b.dataset.id = id; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); }); return b; };
   function build() {
     rows.innerHTML = '';
@@ -82,10 +86,12 @@ export function designerScreen(ctx, { ch = null, free = null, from = null }) {
       if (!v.portrait) {
         const pw = Math.round(v.w * 0.38);
         Object.assign(preview.style, { left: px(m + I.left), top: px(top + 10), width: px(pw), height: px(pw * 0.8) });
+        rack.hidden = false; const rt = top + 10 + pw * 0.8 + 34; Object.assign(rack.style, { left: px(m + I.left), top: px(rt), width: px(pw), height: px(Math.max(120, bottom - 96 - rt)) });
         Object.assign(rows.style, { left: px(m + I.left + pw + 24), top: px(top - 8), right: px(m + I.right), bottom: px(m + I.bottom + 96) });
         Object.assign(pressBtn.style, { left: px(v.w - m - I.right - 190), top: px(bottom - 84), width: '190px', height: '84px' });
         if (back) Object.assign(back.style, { left: px(m + I.left), top: px(bottom - 84), width: '140px', height: '84px' });
       } else {
+        rack.hidden = true;
         const ph = Math.round(v.h * 0.3);
         Object.assign(preview.style, { left: px((v.w - ph * 1.3) / 2), top: px(top), width: px(ph * 1.3), height: px(ph) });
         Object.assign(rows.style, { left: px(m + I.left), top: px(top + ph + 12), right: px(m + I.right), bottom: px(m + I.bottom + 96) });
