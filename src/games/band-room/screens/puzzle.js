@@ -60,7 +60,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null, fresh = fal
   const instr = el('div', 'instr'); const instrText = el('div', 'instr-text'); instrText.setAttribute('aria-live', 'polite'); instr.append(instrText);
   // a tap says the line again; a long press (DESIGN 3.7) switches the voice off or on, for a grown-up beside her
   let heldLong = false; let holdT = 0;
-  const speaker = roundButton({ icon: 'speaker', label: 'Hear', size: 64, aria: 'Hear it again. Hold to switch the voice off or on', id: 'speaker', cls: 'speak-btn' }, () => { if (heldLong) { heldLong = false; return; } ctx.speak(ctx.line.text); });
+  const speaker = roundButton({ icon: 'speaker', label: 'Hear', size: ctx.view().phone ? 72 : 64, aria: 'Hear it again. Hold to switch the voice off or on', id: 'speaker', cls: 'speak-btn' }, () => { if (heldLong) { heldLong = false; return; } ctx.speak(ctx.line.text); });
   const voiceNote = el('div', 'voice-note', ''); voiceNote.setAttribute('aria-live', 'polite'); voiceNote.hidden = true;
   const showVoice = () => {
     const st = ctx.session.settings; st.voice = !st.voice; ctx.save(); if (!st.voice) ctx.speech.cancel();
@@ -117,6 +117,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null, fresh = fal
   /** One row if the words fit; otherwise two rows of equal cards, so the cards never need a third. */
   function cardRowsFor(width) {
     const t = cardTexts();
+    if (ctx.view().phone) { cardW = Math.floor((width - 8) / 2); return Math.ceil(t.length / 2); } // a phone: two cards a row, one line each
     const w = t.reduce((a, x) => a + Math.min(300, x.length * 9.6 + 64) + 8, 0);
     if (w <= width) { cardW = null; return 1; }
     const k = Math.ceil(t.length / 2);

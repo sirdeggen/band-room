@@ -498,3 +498,5 @@ button.wall-poster { padding: 0; cursor: pointer; font: inherit; }
 .chap-puzzle b { font: 400 22px/1.1 var(--display); text-transform: uppercase; } .chap-puzzle span { font: 700 16px/1.15 var(--read); }
 @media (min-aspect-ratio: 1/1) { .shelf .wall-poster b { font-size: 46px; } .shelf .wall-poster span { font-size: 15px; } }
 .pause-card[hidden] { display: none; }
+.title [data-id="begin"] .btn-sticker, .title [data-id="continue"] .btn-sticker { font-size: 24px; line-height: 30px; padding: 4px 16px 2px; }
+.puzzle[data-phone="1"] .wish { height: 44px; font-size: 16px; padding: 0 8px 0 8px; gap: 6px; min-width: 0; } .puzzle[data-phone="1"] .wish .dot { width: 16px; height: 16px; border-width: 2px; }

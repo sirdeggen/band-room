@@ -29,7 +29,8 @@ export function viewOf(w, h, insets = NO_INSETS) {
 /** The cover mapping from a scene's design space to the screen. */
 export function coverScale(design, w, h) {
   // very tall screens (a phone) fit the width instead of cropping the sides off the lettering
-  return h / w > 1.45 ? w / design.w : Math.max(w / design.w, h / design.h);
+  // (a phone takes a middle way: wide enough to keep the lettering, tall enough to fill most of the screen)
+  return h / w > 1.45 ? Math.max(w / design.w, 0.72 * h / design.h) : Math.max(w / design.w, h / design.h);
 }
 export function cover(design, w, h) {
   const s = coverScale(design, w, h);
@@ -69,7 +70,7 @@ export function titleLayout(view, { hasSave }) {
     buttons.shelf = rect(x, y, w3, 84); x += w3 + GAP;
     buttons.studio = rect(x, y, w4, 84);
   } else {
-    const rowW = Math.min(view.w - 2 * ch.m, 700);
+    const rowW = Math.min(view.w - 2 * ch.m, 480);
     const x0 = (view.w - rowW) / 2;
     const y2 = ch.bottom - 84;
     const y1 = y2 - 84 - 14;
@@ -90,10 +91,10 @@ export function titleLayout(view, { hasSave }) {
 export function playLayout(view, { cardRows = 1, boardWish = 330, trayWish = 9999 } = {}) {
   const ch = chrome(view); const { u } = view;
   const L = ch.left; const T = ch.top; const R = ch.right; const B = ch.bottom;
-  const barH = view.phone ? 100 : 76; // a phone's instruction may need a third line
+  const barH = view.phone ? 124 : 76; // a phone's instruction may need a third line
   const instr = rect(L + 72 + GAP, T, R - L - 72 - GAP - 72 - GAP, barH);
-  const speaker = rect(instr.x + 6, T + (barH - 64) / 2, 64, 64);
-  const cardH = 54; const cardGap = 8;
+  const spd = view.phone ? 72 : 64; const speaker = rect(instr.x + 6, T + (barH - spd) / 2, spd, spd);
+  const cardH = view.phone ? 44 : 54; const cardGap = 8;
   const cardsH = cardRows * cardH + (cardRows - 1) * cardGap;
   const cardsY = T + barH + 8;
   let out;
@@ -150,7 +151,7 @@ export function controlRects(l) {
   const out = [];
   const add = (name, r, min = MIN_TARGET) => { if (r) out.push({ name, ...r, min }); };
   add('home', l.home, 72); add('sound', l.sound, 64);
-  if (l.speaker) add('speaker', l.speaker, 64);
+  if (l.speaker) add('speaker', l.speaker, l.speaker.w);
   if (l.rail) for (const [k, r] of Object.entries(l.rail)) add(k, r, k === 'undo' ? 72 : 84);
   if (l.buttons) for (const [k, r] of Object.entries(l.buttons)) add(k, r, 84);
   if (l.about) add('about', l.about, 64);

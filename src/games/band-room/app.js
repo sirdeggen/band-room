@@ -24,7 +24,7 @@ function readInsets() {
 }
 
 /** On a phone the whole stage is drawn at a larger logical size and scaled down, so the layout stays composed. */
-const PHONE_SHORT = 480;
+const PHONE_SHORT = 440; // 72 px controls stay 64 px or more on the glass at 390 wide
 
 export function createApp(host, api) {
   const stage = document.createElement('div');

@@ -94,12 +94,13 @@ export function titleScreen(ctx) {
     // lettering svg covers the design space
     const w = view.design.w * c.s; const h = view.design.h * c.s;
     Object.assign(letterHost.style, { left: `${c.ox}px`, top: `${c.oy}px`, width: `${w}px`, height: `${h}px` });
-    const lb = view.portrait ? { x: 70, y: 40, w: 600, h: 330 } : { x: 116, y: 20, w: 520, h: 250 };
+    const lb = view.portrait ? { x: 70, y: 96, w: 560, h: 290 } : { x: 116, y: 20, w: 520, h: 250 };
     Object.assign(hold.style, { left: `${c.ox + lb.x * c.s}px`, top: `${c.oy + lb.y * c.s}px`, width: `${lb.w * c.s}px`, height: `${lb.h * c.s}px` });
     letterHost.innerHTML = `<svg viewBox="0 0 ${view.design.w} ${view.design.h}" width="${w}" height="${h}" role="img" aria-label="Band Room" overflow="visible">${lettering(titleWords(view.portrait), 'tl')}</svg>`;
     const bs = place(view, view.portrait ? { x: 380, y: 500, w: 340, h: 70 } : { x: 600, y: 112, w: 400, h: 86 });
     Object.assign(beat.style, { left: `${bs.x}px`, top: `${bs.y}px`, width: `${bs.w}px`, height: `${bs.h}px` });
     const dc = view.portrait ? { x: 440, y: 575 } : { x: 640, y: 365 };
+    discLabel.hidden = view.portrait; // in portrait the vinyl O of ROOM is the record; a second one half behind Audrey read as a stray shape
     const dd = 190 * c.s;
     Object.assign(discLabel.style, { width: `${dd}px`, height: `${dd}px`, left: `${c.ox + dc.x * c.s - dd / 2}px`, top: `${c.oy + dc.y * c.s - dd / 2}px` });
     // floor wedge
@@ -112,9 +113,17 @@ export function titleScreen(ctx) {
     put(bPrimary, B.primary); if (bNew) put(bNew, B.newGame); put(bShelf, B.shelf); put(bStudio, B.studio);
     put(bAbout, L.about); put(bHome, L.home); put(bSound, L.sound);
     // caption tab sits under the lettering on the teal block
-    const t = place(view, view.portrait ? { x: 40, y: 330, w: 330, h: 100 } : { x: 44, y: 258, w: 340, h: 100 });
+    const t = place(view, view.portrait ? { x: 40, y: 374, w: 490, h: 100 } : { x: 44, y: 258, w: 340, h: 100 });
     Object.assign(tab.style, { left: `${t.x}px`, top: `${t.y}px`, width: `${Math.min(t.w, view.w - t.x - 90)}px` });
     Object.assign(bSpeak.style, { left: `${t.x + Math.min(t.w, view.w - t.x - 90) - 76}px`, top: `${t.y + (save ? 38 : 4)}px` });
+    if (view.phone) {
+      // on a phone the caption rides the black band above the buttons, where it covers no face
+      const m = Math.round(12 * view.u); const tw = view.w - 2 * m;
+      Object.assign(tab.style, { left: `${m}px`, width: `${tw}px`, top: '0px' });
+      const th = tab.offsetHeight; const ty = Math.max(0, B.primary.y - th - 8);
+      tab.style.top = `${ty}px`;
+      Object.assign(bSpeak.style, { left: `${m + tw - 76}px`, top: `${ty + (save ? 36 : 4)}px` });
+    }
     el.style.setProperty('--u', view.u);
   }
 

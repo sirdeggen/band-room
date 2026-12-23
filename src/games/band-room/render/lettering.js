@@ -47,7 +47,7 @@ export function titleWords(portrait) {
     const size = 150; const adv = 106;
     return [{ text: 'BAND', x: 116, yb: 128, size, adv, special: { 1: true } }, { text: 'ROOM', x: 116, yb: 246, size, adv, special: { 1: true } }].map((w) => ({ ...w, special: w.text === 'BAND' ? { 1: 'A!' } : { 1: 'O!' } }));
   }
-  const size = 172; const adv = 134;
-  return [{ text: 'BAND', x: 70, yb: 172, size, adv, special: { 1: 'A!' } }, { text: 'ROOM', x: 70, yb: 330, size, adv, special: { 1: 'O!' } }];
+  const size = 158; const adv = 122; // lower and smaller than before, so the Grown-ups and Sound labels clear the top of the D
+  return [{ text: 'BAND', x: 72, yb: 214, size, adv, special: { 1: 'A!' } }, { text: 'ROOM', x: 72, yb: 360, size, adv, special: { 1: 'O!' } }];
 }
 void TEAL; void MUSTARD;
