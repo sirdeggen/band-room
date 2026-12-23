@@ -83,7 +83,13 @@ export function restScreen(ctx, { ch }) {
     const bw = v.w - 2 * m - I.left - I.right;
     const widths = buttons.map((b) => (b === baton ? 230 : 190)); const tot = widths.reduce((a, c) => a + c, 0) + (buttons.length - 1) * GAP;
     const bh = v.compact ? 68 : 84; // a phone on its side: one row of shorter buttons, the labels a little narrower
-    const rowsN = tot > bw && !(v.compact && tot * 0.82 <= bw) ? 2 : 1; const perRow = Math.ceil(buttons.length / rowsN);
+    const oneRow = tot <= bw || (v.compact && tot * 0.82 <= bw);
+    // on a phone standing up the long "Hand over the baton" has a row of its own; the others go two by two
+    let groups;
+    if (oneRow) groups = [buttons];
+    else if (v.phone && v.portrait && baton) { const others = buttons.filter((b) => b !== baton); groups = []; for (let i = 0; i < others.length; i += 2) groups.push(others.slice(i, i + 2)); groups.push([baton]); }
+    else { const perRow = Math.ceil(buttons.length / 2); groups = [buttons.slice(0, perRow), buttons.slice(perRow)]; }
+    const rowsN = groups.length;
     const stripH = rowsN * bh + (rowsN - 1) * GAP + 2 * (v.compact ? 10 : 14) + I.bottom + Math.max(0, m - 14);
     const stripTop = v.h - stripH; const rowY = stripTop + (v.compact ? 10 : 14);
     Object.assign(strip.style, { left: '0', right: '0', top: px(stripTop), height: px(stripH) });
@@ -95,21 +101,22 @@ export function restScreen(ctx, { ch }) {
     Object.assign(sound.style, { left: px(v.w - m - I.right - 72), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(shelfBtn.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(back.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(m + I.top), width: '72px', height: '72px' });
-    Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right + 168), height: v.phone ? '104px' : '76px', fontSize: v.phone ? '20px' : '' });
+    const standing = v.phone && v.portrait; // on a phone standing up the words take a row of their own under the buttons
+    if (standing) Object.assign(line.style, { left: px(m + I.left), top: px(m + I.top + 80), right: px(m + I.right), height: '84px', fontSize: '20px' });
+    else Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right + 168), height: v.phone ? '104px' : '76px', fontSize: v.phone ? '20px' : '' });
     Object.assign(pauseCard.style, { left: px(m + I.left), right: px(m + I.right), top: px(stripTop + 8), height: px(stripH - 16 - I.bottom) });
-    // buttons: equal, in one or two rows on the black strip
-    const bwEach = (rowsN === 1 ? Math.min(1, bw / tot) : 1) * 190;
-    for (let r2 = 0; r2 < rowsN; r2 += 1) {
-      const group = buttons.slice(r2 * perRow, r2 * perRow + perRow);
-      const ws = rowsN === 1 ? group.map((b) => (b === baton ? 230 : 190) * Math.min(1, bw / tot)) : group.map(() => (bw - (perRow - 1) * GAP) / perRow);
+    // buttons: equal, in one or more rows on the black strip
+    groups.forEach((group, r2) => {
+      const ws = oneRow ? group.map((b) => (b === baton ? 230 : 190) * Math.min(1, bw / tot)) : group.map(() => (bw - (group.length - 1) * GAP) / group.length);
       const total = ws.reduce((a, c2) => a + c2, 0) + (group.length - 1) * GAP; let x = (v.w - total) / 2;
       group.forEach((b, i) => { Object.assign(b.style, { left: px(x), top: px(rowY + r2 * (bh + GAP)), width: px(ws[i]), height: `${bh}px` }); x += ws[i] + GAP; });
-    }
+    });
+    const bwEach = 0;
     void bwEach;
     // the stand: the chapter's record, big, lit from above; the bench of the other records under it
-    const avail = stripTop - (m + I.top + 90);
+    const avail = stripTop - (m + I.top + 90) - (standing ? 80 : 0);
     const F = Math.round(Math.max(150, Math.min(230, avail - 150, v.portrait ? v.w * 0.42 : v.w * 0.3)));
-    const sx = m + I.left + 28; const sy = m + I.top + 100;
+    const sx = m + I.left + 28; const sy = m + I.top + 100 + (standing ? 80 : 0);
     Object.assign(stand.style, { left: px(sx), top: px(sy), width: px(F * 1.5), height: px(F + 22) });
     stand.style.setProperty('--F', `${F}px`);
     const bs = Math.min(116, Math.round(F * 0.52));
