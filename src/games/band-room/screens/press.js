@@ -3,7 +3,7 @@ import { mountScene } from '../render/stage.js';
 import { sleeveSvg, WAYS } from '../render/sleeve.js';
 import { PUZZLE_BY_ID } from '../puzzles.js';
 import { CHAPTERS, stepOfPuzzle } from '../story.js';
-import { singleFor, putRecord } from '../records.js';
+import { singleFor, putRecord, titleWord } from '../records.js';
 import { el, px } from '../board/common.js';
 import { sfxFor } from '../sound-ui.js';
 import { startSong } from '../sound.js';
@@ -31,7 +31,7 @@ export function pressScreen(ctx, { id, replay = false, from = null }) {
   const stateFor = () => solutionState(p, story.solved[id]?.s ?? p.solution);
   // the record exists from the moment she arrives, in the first colourway, so leaving is never a loss
   const existing = ctx.session.records.find((r) => r.id === `r-${id}`);
-  const look = (c) => ({ colour: c, layout: (PUZZLE_BY_ID[id].ch + p.d) % 6, friend: p.who === 'audrey' ? 'audrey' : p.who, word: p.name.split(' ')[0].slice(0, 12), motif: '' });
+  const look = (c) => ({ colour: c, layout: (PUZZLE_BY_ID[id].ch + p.d) % 6, friend: p.who === 'audrey' ? 'audrey' : p.who, word: titleWord(p.name), motif: '' });
   function make(c) {
     const rec = singleFor(id, stateFor(), look(c), countedIn(story, p.ch), Math.floor(Date.now() / 1000));
     if (rec) { ctx.session.records = putRecord(ctx.session.records, rec); ctx.save(); }

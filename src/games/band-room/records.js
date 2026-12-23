@@ -135,3 +135,11 @@ export function lpMusic(records, ch) {
   }
   return { cells: at, tracks: Object.values(by) };
 }
+
+/** The word a single is named by: the longest word of the puzzle's name that is not a small linking word ("The Three Cheers" is "Cheers"). */
+export function titleWord(name) {
+  const skip = new Set(['the', 'a', 'an', 'of', 'and', 'on', 'in', 'to', 'it', 'at']);
+  const words = String(name).split(/\s+/).filter(Boolean);
+  const best = words.filter((w) => !skip.has(w.toLowerCase())).sort((a, b) => b.length - a.length)[0] || words[0] || 'Star';
+  return best.slice(0, 12);
+}

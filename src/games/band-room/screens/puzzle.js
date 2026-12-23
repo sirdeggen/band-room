@@ -131,7 +131,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     const bd = L.band; band.hidden = !bd || bd.h < 96;
     if (!band.hidden) {
       Object.assign(band.style, { left: px(bd.x), top: px(bd.y), width: px(bd.w), height: px(bd.h) });
-      const k = (bd.h - 36) / 200; const bw = 308 * k; const ids = Object.keys(bandFigs); const step = Math.min(bw * 0.78, (bd.w - bw) / (ids.length - 1));
+      const k = Math.min((bd.h - 36) / 200, bd.w / (2.5 * 308)); const bw = 308 * k; const ids = Object.keys(bandFigs); const step = Math.min(bw * 0.78, (bd.w - bw) / (ids.length - 1));
       const x0 = (bd.w - (bw + step * (ids.length - 1))) / 2;
       ids.forEach((w, i) => Object.assign(bandFigs[w].style, { left: px(x0 + i * step), top: px(Math.max(-8, (bd.h - 36) - 200 * k + 6)), width: px(bw), height: px(356 * k) }));
     }

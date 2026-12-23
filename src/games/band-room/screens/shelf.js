@@ -109,8 +109,9 @@ export function shelfScreen(ctx) {
   }
   function layoutOverlay() {
     const v = ctx.view(); const m = 20; const panel = overlay.querySelector('.grid-panel,.player-panel'); if (!panel) return;
-    const w = Math.min(v.w - 2 * m - v.insets.left - v.insets.right - 160, 880); const h = Math.min(v.h - 2 * m - 84 - 24 - v.insets.top - v.insets.bottom, 640);
-    Object.assign(panel.style, { left: px((v.w - w) / 2), top: px(v.insets.top + m), width: px(w), height: px(h) });
+    const isPlayer = panel.classList.contains('player-panel');
+    const w = isPlayer ? Math.min(v.w - 2 * m, 820) : Math.min(v.w - 2 * m - v.insets.left - v.insets.right - 160, 880); const h = isPlayer ? Math.min(v.h - 2 * m - 24, v.portrait ? 640 : 420) : Math.min(v.h - 2 * m - 84 - 24 - v.insets.top - v.insets.bottom, 640);
+    Object.assign(panel.style, { left: px((v.w - w) / 2), top: px(isPlayer ? Math.max(v.insets.top + m, (v.h - h) / 2 - 20) : v.insets.top + m), width: px(w), height: px(h) });
     const close = overlay.querySelector(':scope > [data-id="close"]'); if (close) Object.assign(close.style, { left: px((v.w - 170) / 2), top: px(v.insets.top + m + h + 20), width: '170px', height: '84px' });
     const pv = overlay.querySelector('.prev'); const nx = overlay.querySelector('.next');
     if (pv) Object.assign(pv.style, { left: px((v.w - w) / 2 - 80), top: px(v.insets.top + m + h / 2 - 36), width: '72px', height: '72px' });

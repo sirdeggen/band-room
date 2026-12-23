@@ -108,7 +108,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
       const y = y0 + i * lh; const f = FRIEND_BY_ID[who];
       const row = el('div', `lane lane-${who}${i % 2 ? ' alt' : ''}`); box(row, 6, y, g.w - 12, lh); boardEl.append(row);
       const ask = el('button', 'ask-btn', '', { type: 'button', 'aria-label': `Ask ${who[0].toUpperCase() + who.slice(1)} to play along` }); ask.dataset.id = `ask-${who}`;
-      ask.append(bustEl(who, 'idle', Math.min(lh - 2, 64))); box(ask, 10, y + (lh - Math.min(lh - 2, 64)) / 2, Math.min(lh - 2, 64), Math.min(lh - 2, 64));
+      ask.append(bustEl(who, 'idle', Math.min(lh - 2, 64)), ...(who === 'audrey' ? [] : [el('span', 'ask-word', 'Ask')])); box(ask, 10, y + (lh - Math.min(lh - 2, 64)) / 2, Math.min(lh - 2, 64), Math.min(lh - 2, 64));
       ask.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); askLane(who); }); boardEl.append(ask);
       const t = draft.tracks.find((x) => x.who === who);
       for (let b = 0; b < 8; b += 1) {

@@ -473,3 +473,7 @@
 
 .puzzle[data-phone="1"] .legend-name { display: none; } .puzzle[data-phone="1"] .legend-chip { padding: 3px; }
 .puzzle > .btn, .puzzle > .rbtn { z-index: 30; }
+
+.player-panel { align-content: start; } .player-info h2 { font-size: 34px; }
+
+.ask-btn { padding: 0; background: none; border: 0; } .ask-word { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%) rotate(-1deg); background: var(--paper); border: 2px solid var(--ink); padding: 0 6px; font: 400 15px/17px var(--display); text-transform: uppercase; color: var(--ink); pointer-events: none; }
