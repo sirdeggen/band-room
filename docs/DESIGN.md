@@ -929,5 +929,41 @@ Where the build found a flaw or made a choice that this document did not, the ch
 
 **Mismatches to report**
 
-- The task text asks for the commit trailer "Claude Opus 5.6"; the session's own attribution reminder says "Claude Sonnet 5.5". Commits use the session's line.
+- The task text asks for the commit trailer "Claude Opus 5.6"; the session's own attribution reminder says "Claude Sonnet 5.5". The first eleven commits of review round 1 carry "Opus 5.6", the rest follow the session's line.
 - The gate's `reload` waits one second and the play script waits for the block wipe (`state().busy`) before every tap; a tap during the wipe is swallowed by design.
+
+## 11. Review round 1: what changed (this section wins over the older text above)
+
+Two critics reviewed the build. These are the rules that now hold; each is checked by a test, by `scripts/play.mjs` or by the screenshots of the gate.
+
+**Resuming.** The shelf and the Studio are visits: they never write `story.pos`. `resume.js` (`resumeTarget`) is the one pure function that decides where Continue goes: the saved position when it is a story screen, otherwise the opening lines of the first unsolved puzzle (`entryStep`, so the lines and the baton choice before a puzzle always play). A save with free songs but no story (`canContinue` false) shows **Begin**; a migrated first-version save (records, `pos.screen === "hub"`, no story) still shows Continue and goes to the shelf. "Make it again" on a single never touches `story.board`, `story.pos` or `story.solved` (the puzzle screen's `persist()` returns early when `replay`).
+
+**The finale.** `layerView` has `setActive`; `concertView` switches it with the tab, so the Programme tab's touches belong to the form view only. A second finger never replaces a slide that is in progress.
+
+**Hints.** The nearest stored solution is the one with the fewest *replaced* pieces first, then the fewest pieces to add; empty places are offered before replacements; call-and-response, chain and contour puzzles search up to 30 000 solutions (stored solution first). Layer hints count real steps ("Try sliding Luke 3 places left."). A finished stage on the finale answers `h1.done` ("This part is done. Try the other tab.") and spotlights the other tab; the programme's cards are named by their own names (Duet, Luke's break...). The clue sentence is only joined to `h1.rule`, never to a line that names a beat.
+
+**Dictation.** The lamps stay dark until she presses Play and go dark again on her next piece. The hum plays by itself once, 2.6 s after the puzzle opens if she has not started, and the Listen button breathes until it has been heard.
+
+**First lines of a puzzle.** The task (`ask`) is spoken and shown first; the vocabulary line (`word`) follows once, 4 s or more later, only if she has not placed a piece, asked for a hint or finished.
+
+**Wish cards.** A card about something that is not on the board yet is hollow (`started` in `cardStatesRaw`): "Ta-a starts on 1 or 3" fills only once a ta-a is down. A test checks that an empty board shows no met card and the stored solution shows only met cards. Card texts say what they check: "Question ends higher", "Answer ends lower", "Turn three ends lower".
+
+**The play screen.** The board is a printed sheet lying on the scene (a `.misprint` block of a second ink, offset and turned a little, a paper tint per chapter), the tray is a record crate with a mustard rim and slats, capped by kind (`trayWish`), and starts to the right of Audrey so her whole marimba shows. Audrey is up to 330 px tall (about 43% of the screen on a 1024 x 768 iPad when the board is short). The gap between board and crate holds the band strip: Luke, Mia, Mommy and Daddy as heads and instruments behind the rim; the friend whose part is open plays, the others wait, and each placement gives Audrey and the helper a short glad pose (`band` in `playLayout`). Audrey thinks until the first piece goes down. Rhythm tiles are printed in two inks that slip and ring like a bell when they sound; spent tiles fade away once the puzzle is solved; the four beat marks of an open bar light one after another at 80 a minute.
+
+**Story scenes.** `STAGING` (in `render/group.js`) stages the band differently in each chapter: all at once under speech bubbles (chapter 1), two pushed to the corners of the stage (2), climbing the steps (3), side by side on the tram seats (4), a half circle round Mrs. Wren (5). Heads sit above the caption, which only covers the floor. The Hear button sits inside the caption box. Faces follow the line (a question makes two of the others think; the morning's muddle gives each child a different face). Chapter 1 is a bright morning: a cream wall, a printed sunburst, a teal wainscot, light across the boards.
+
+**Sleeves.** `sleeveSvg`: a big head-and-shoulders bust (`crop: "bust"`) running off the lower right corner, a title in two stacked rows with an offset shadow (`data-title`), a big overprinted motif for each of the six layouts, her song's shapes on top, a different border for each colourway, and the catalogue number up the spine. Singles are named by their best word (`titleWord`).
+
+**The shelf.** Three boards of leaning sleeves (150 px, 136 px in portrait), the newest in front. A plaque on each board (with a count) opens the whole crate. One dashed outline marks the place of the next record she can make (never a row of locked ones). Posters of the chapters she has visited hang straight on the wall. Tapping a record slides its disc out of the sleeve and turns it; the player's Close sits in its button row.
+
+**The pressing.** In full colour: a blob of black vinyl drops, a stamp comes down with a thump, the disc turns and plays, the sleeve flies to the shelf. "Press it" is the only action until the record is done; "Pressed and put on the shelf." is said when the sleeve flies.
+
+**The resting scene.** The chapter's record stands big (up to 230 px) on a lit stand with its disc turning slowly; the other records stand on a bench under it; the band stands behind; the three equal choices are on a black strip. The pause card sits in the top band and the choices are never dimmed.
+
+**Buttons and labels.** A sticker label has `max-width: none` and its own padding; 84 px buttons use `btn-small` (16 px type). `testhook.fit()` measures every sticker's text range against its sticker and the sticker against its button and the screen (scaled stages included). The black "ink" button has a cream outline. The grown-ups button has its word.
+
+**Phones.** The stage is composed at 480 px and scaled (`PHONE_SHORT`), the instruction bar has a third line, the instruction type may go down to 20 px, pitch tiles wrap to two rows in a narrow tray, and the layer legend shows shapes only.
+
+**Studio.** A first visit starts with Twinkle in Audrey's lane. Lanes carry their friend's tint, the portraits say "Ask", Hot Cross Buns has its rests. When the shelf holds 24 records, a new song asks which record to replace (nothing is overwritten silently). Tapping a tray piece of the same kind while holding a placed one puts the placed one back.
+
+**Deliberately not done.** Ghost outlines for every chapter's album that is still to come: the bible forbids teasing locked things, so only the next place she can fill is outlined.

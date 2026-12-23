@@ -477,3 +477,9 @@
 .player-panel { align-content: start; } .player-info h2 { font-size: 34px; }
 
 .ask-btn { padding: 0; background: none; border: 0; } .ask-word { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%) rotate(-1deg); background: var(--paper); border: 2px solid var(--ink); padding: 0 6px; font: 400 15px/17px var(--display); text-transform: uppercase; color: var(--ink); pointer-events: none; }
+
+/* the steady beat made visible: the four beat marks of an open bar light one after another, 80 to the minute, so the 'ta' has something to land on */
+.kind-fill .meter:not(.on) { animation: beat-mark 3s ease-in-out infinite; }
+@keyframes beat-mark { 0% { background: var(--ink); transform: scale(1); } 6% { background: var(--magenta); transform: scale(1.9, 1.7); } 24%, 100% { background: transparent; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .kind-fill .meter:not(.on) { animation: none; } }
+.designer-rows { background: #FFF3CF; box-shadow: -12px 10px 0 var(--mustard), -12px 10px 0 4px var(--ink); }
