@@ -235,7 +235,10 @@
 .cap-name { align-self: flex-start; font: 400 18px/24px var(--display); letter-spacing: .06em; text-transform: uppercase; background: var(--mustard); border: 2px solid var(--ink); padding: 1px 12px 0; margin-bottom: 6px; transform: rotate(-1deg); }
 .cap-text-big { font: 700 26px/1.22 var(--read); color: var(--ink); overflow: visible; }
 .story .speak-btn, .story .btn, .story .rbtn, .rest .btn, .rest .rbtn { z-index: 45; }
-.choice-row { position: absolute; z-index: 50; display: flex; align-items: flex-end; justify-content: center; gap: 18px; padding-bottom: 6px; }
+.choice-row { position: absolute; z-index: 50; display: flex; align-items: flex-start; justify-content: center; gap: 18px; padding-top: 14px; }
+.choice-row::before { content: ""; position: absolute; left: 8%; right: 8%; top: 4px; height: 0; border-top: 4px solid var(--ink); }
+.choice-row .choice { transform-origin: 50% 0; } .choice-row .choice:nth-child(1) { transform: rotate(-1.6deg); } .choice-row .choice:nth-child(3) { transform: rotate(1.4deg); }
+.choice-row .choice::before { content: ""; position: absolute; left: 50%; top: -3px; width: 26px; height: 14px; margin-left: -13px; background: var(--mustard); border: 3px solid var(--ink); z-index: 2; }
 .choice { position: relative; width: 168px; height: 188px; background: var(--paper); border: 5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); overflow: hidden; display: block; }
 .choice .ch-fig { position: absolute; left: 0; right: 0; top: 0; bottom: 36px; display: block; }
 .choice .ch-fig .figure { position: absolute; left: 4%; top: 0; width: 92%; height: 100%; }

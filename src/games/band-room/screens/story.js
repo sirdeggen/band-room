@@ -87,7 +87,8 @@ export function storyScreen(ctx, { ch, step = 0 }) {
     Object.assign(next.style, { left: px(view.w - m - I.right - 150), top: px(view.h - m - I.bottom - 84 - (capH - 84) / 2), width: '150px', height: '84px' });
     Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(sound.style, { left: px(view.w - m - I.right - 72), top: px(m + I.top), width: '72px', height: '72px' });
-    Object.assign(choiceRow.style, { left: px(m + I.left), right: px(m + I.right), bottom: px(m + I.bottom + capH + 14), height: '196px' });
+    // the three sleeves hang from the top of the stage, above every head: nothing covers a face
+    Object.assign(choiceRow.style, { left: px(m + I.left), right: px(m + I.right), top: px(m + I.top + 84), height: '196px' });
     root.style.setProperty('--u', view.u);
   }
 
