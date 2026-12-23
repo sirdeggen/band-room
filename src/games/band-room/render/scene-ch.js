@@ -208,6 +208,15 @@ export function ch4(pr, portrait) {
   pr.ink.fill(band(pr, by + bh, v.y1 + 24), { amp: 0.5 });
   pr.ink.dots(band(pr, by + bh, v.y1 + 24), { pitch: 7, cov: () => 0.0 });
   for (let i = 0; i < 18; i += 1) { const x = f.x + i * 70; pr.mustard.fill(rectPts(x, by + bh + 18, 38, 5), { amp: 0.2, alpha: 0.85 }); }
+  // a grab rail along the ceiling, and leather straps with mustard grips hanging between the windows
+  pr.mustard.fill(rectPts(f.x, 100, f.w, 9), { amp: 0.3 }); pr.ink.line([[f.x, 100], [f.x + f.w, 100]], 3); pr.ink.line([[f.x, 109], [f.x + f.w, 109]], 3);
+  const strapX = portrait ? [230, 520] : [350, 650, 205, 810];
+  strapX.forEach((x, i) => {
+    const len = 118 + (i % 2) * 34;
+    pr.magenta.fill(rectPts(x - 9, 109, 18, len), { amp: 0.2 }); pr.ink.line(rectPts(x - 9, 109, 18, len).concat([[x - 9, 109]]), 3);
+    pr.mustard.fill(circlePts(x, 109 + len + 22, 25, 28), { amp: 0.25 }); knockAll(pr, circlePts(x, 109 + len + 22, 13, 20), 0.2);
+    pr.ink.line(circlePts(x, 109 + len + 22, 25, 28).concat([[x + 25, 109 + len + 22]]), 3.4); pr.ink.line(circlePts(x, 109 + len + 22, 13, 20).concat([[x + 13, 109 + len + 22]]), 3);
+  });
   pr.mustard.fill(rectPts(110, 70, 18, v.y1 + 20 - 70), { amp: 0.4 });
   pr.ink.line([[128, 78], [128, v.y1]], 2, { alpha: 0.5 });
 }
@@ -229,7 +238,7 @@ export function ch5(pr, portrait) {
     pr.ink.dots([[x - 40, y - 20], [x + 10, y - 20], [x + 26, y + h + 30], [x - 40, y + h + 30]], { pitch: 7, cov: () => 0.2 });
   }
   // floor lamps
-  const lamps = portrait ? [[40, 560], [715, 560]] : [[225, 380], [980, 380]];
+  const lamps = portrait ? [[40, 560], [715, 560]] : [[225, 380], [935, 380]];
   for (const [x, y] of lamps) { pr.mustard.dots(circlePts(x, y - 40, 150, 70), { pitch: 7, cov: (px, py) => 0.6 * Math.pow(Math.max(0, 1 - Math.hypot(px - x, py - y + 40) / 150), 1.5), color: C.mustard }); pr.ink.line([[x, y + 20], [x, y + 190]], 5); pr.ink.fill(circlePts(x, y + 196, 20, 24), { amp: 0.3 }); pr.mustard.fill([[x - 36, y], [x + 36, y], [x + 22, y - 54], [x - 22, y - 54]], { amp: 0.4 }); pr.ink.line([[x - 36, y], [x + 36, y], [x + 22, y - 54], [x - 22, y - 54], [x - 36, y]], 3, { amp: 0.3 }); }
   // floor: teal halftone with a mustard rug
   pr.teal.fill(band(pr, wallH, v.y1 + 24), { amp: 0.7, specks: false });
@@ -237,6 +246,10 @@ export function ch5(pr, portrait) {
   for (let i = 1; i < 7; i += 1) { const y = wallH + Math.pow(i / 7, 1.4) * (v.y1 - wallH + 20); pr.ink.line([[f.x, y], [f.x + f.w, y]], 1.5, { alpha: 0.4 }); }
   pr.ink.line([[f.x, wallH], [f.x + f.w, wallH]], 4);
   rug(pr, portrait ? 80 : 300, portrait ? 820 : 640, portrait ? 600 : 560, portrait ? 130 : 100, 'mustard');
+  // bunting for the evening: a string of flags across the wall
+  { const y0 = portrait ? 40 : 34; const n = portrait ? 9 : 13; const x0 = f.x + 10; const dx = (f.w - 20) / n; const inks = ['magenta', 'teal', 'cream', 'magenta', 'teal'];
+    pr.ink.line(Array.from({ length: n * 4 + 1 }, (_, i) => [x0 + (i * dx) / 4, y0 + Math.sin((i / (n * 4)) * Math.PI * n) * -6 + 8]), 2.4);
+    for (let i = 0; i < n; i += 1) { const xa = x0 + i * dx + 6; const k = inks[i % inks.length]; const tri = [[xa, y0 + 8], [xa + dx - 12, y0 + 8], [xa + (dx - 12) / 2, y0 + 8 + 40]]; if (k === 'cream') { pr.ink.fill(tri, { amp: 0.2 }); knockAll(pr, [[xa + 4, y0 + 12], [xa + dx - 16, y0 + 12], [xa + (dx - 12) / 2, y0 + 8 + 30]], 0.2); } else pr[k].fill(tri, { amp: 0.3 }); pr.ink.line(tri.concat([tri[0]]), 2.2); } }
   // upright piano on the left
   const px = portrait ? 10 : 20; const py = portrait ? 520 : 330; const pw = portrait ? 220 : 240; const ph = portrait ? 180 : 250;
   pr.ink.fill(rectPts(px, py, pw, ph), { amp: 0.6 });
@@ -244,7 +257,15 @@ export function ch5(pr, portrait) {
   knockAll(pr, rectPts(px + 14, py + ph * 0.35, pw - 28, 36), 0.3);
   for (let i = 0; i < 12; i += 1) { pr.ink.line([[px + 14 + i * ((pw - 28) / 12), py + ph * 0.35], [px + 14 + i * ((pw - 28) / 12), py + ph * 0.35 + 36]], 1.4); }
   for (let i = 0; i < 8; i += 1) pr.ink.fill(rectPts(px + 22 + i * ((pw - 28) / 11) * 1.0 + (i > 2 ? 22 : 0), py + ph * 0.35, 8, 22), { amp: 0.1 });
-  pr.mustard.fill(rectPts(px + 30, py + 22, pw - 60, 60), { amp: 0.4, alpha: 0.5 });
+  // a wood sheen, a lace runner on the lid, a music desk with a printed sheet, two candles
+  pr.ink.dots(rectPts(px + 6, py + 4, pw - 12, ph - 8), { pitch: 8, cov: (x, y) => 0.2 * (1 - (y - py) / ph), color: C.paper });
+  for (let i = 0; i < 6; i += 1) pr.ink.line([[px + 24 + i * 34, py + 8], [px + 24 + i * 34, py + ph * 0.3]], 1.6, { alpha: 0.5 });
+  knockAll(pr, rectPts(px + 24, py - 12, pw - 48, 18), 0.2); pr.magenta.fill(rectPts(px + 24, py - 12, pw - 48, 18), { amp: 0.2, alpha: 0.85 }); pr.ink.line(rectPts(px + 24, py - 12, pw - 48, 18).concat([[px + 24, py - 12]]), 2.4);
+  const dx0 = px + pw * 0.3; const dy0 = py + 20;
+  knockAll(pr, rectPts(dx0, dy0, pw * 0.4, 56), 0.2); pr.ink.line(rectPts(dx0, dy0, pw * 0.4, 56).concat([[dx0, dy0]]), 3);
+  for (let i = 0; i < 4; i += 1) pr.ink.line([[dx0 + 8, dy0 + 10 + i * 9], [dx0 + pw * 0.4 - 8, dy0 + 10 + i * 9]], 1.3);
+  for (let i = 0; i < 5; i += 1) pr.ink.fill(ellipsePts(dx0 + 20 + i * 18, dy0 + 40 - (i % 3) * 9, 5, 4, 12), { amp: 0 });
+  for (const cx of [px + 36, px + pw - 36]) { pr.mustard.fill(rectPts(cx - 6, py - 38, 12, 24), { amp: 0.2 }); pr.ink.line(rectPts(cx - 6, py - 38, 12, 24).concat([[cx - 6, py - 38]]), 2.4); pr.mustard.fill(circlePts(cx, py - 48, 8, 14), { amp: 0.2 }); pr.ink.line(circlePts(cx, py - 48, 8, 14).concat([[cx + 8, py - 48]]), 2); }
   // armchairs (magenta) with listeners as ink silhouettes
   const chairs = portrait ? [[300, 800, 130, 160], [470, 810, 140, 150]] : [[450, 450, 160, 180], [640, 460, 160, 170]];
   for (const [x, y, w, h] of chairs) {

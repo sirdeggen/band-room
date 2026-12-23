@@ -27,7 +27,7 @@ export const STAGING = {
   2: { daddy: { x: 92, y: 440, k: 1.2 }, luke: { x: 232, y: 485, k: 1.0 }, audrey: { x: 505, y: 395, k: 1.55 }, mommy: { x: 790, y: 440, k: 1.1 }, mia: { x: 918, y: 430, k: 1.1 } },
   3: { daddy: { x: 100, y: 505, k: 1.05 }, luke: { x: 250, y: 462, k: 1.05 }, mommy: { x: 395, y: 418, k: 1.05 }, audrey: { x: 610, y: 425, k: 1.55 }, mia: { x: 860, y: 385, k: 1.08 } },
   4: { luke: { x: 118, y: 405, k: 1.02 }, mommy: { x: 295, y: 395, k: 1.02 }, audrey: { x: 520, y: 380, k: 1.5 }, mia: { x: 745, y: 398, k: 1.02 }, daddy: { x: 905, y: 405, k: 1.08 } },
-  5: { daddy: { x: 90, y: 480, k: 0.95 }, luke: { x: 215, y: 470, k: 0.9 }, mommy: { x: 335, y: 450, k: 0.95 }, mia: { x: 455, y: 465, k: 0.92 }, audrey: { x: 620, y: 420, k: 1.35 }, wren: { x: 870, y: 410, k: 1.1 } },
+  5: { daddy: { x: 90, y: 480, k: 0.95 }, luke: { x: 215, y: 470, k: 0.9 }, mommy: { x: 335, y: 450, k: 0.95 }, mia: { x: 455, y: 465, k: 0.92 }, audrey: { x: 620, y: 420, k: 1.35 }, wren: { x: 838, y: 410, k: 1.05 } },
 };
 const PORT_LIFT = { 1: [0, 0, 0, 0, 0], 2: [0, 40, 0, 0, 0], 3: [50, 25, 0, -15, 0], 4: [0, 0, 0, 0, 0], 5: [0, 0, 0, 0, 0] };
 /** Portrait staging: the landscape one, repacked into the narrower room and lifted above the shorter caption. */
