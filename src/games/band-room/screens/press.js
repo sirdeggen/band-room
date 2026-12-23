@@ -110,7 +110,7 @@ export function pressScreen(ctx, { id, replay = false, from = null }) {
     if (pressed) { table.classList.add('pressed'); table.querySelector('.blob').hidden = true; }
     Object.assign(sleeveHost.style, { left: px(v.portrait ? Math.max(m + I.left + 16, v.w * 0.08) : m + I.left + 44), top: px(v.portrait ? ty + tsz * 0.66 : v.h * 0.27), width: '320px', height: '230px' });
     // colourway tiles in a fan beneath
-    const tw = 140; const th = 140;
+    const tw = Math.min(140, Math.floor((v.w - 2 * m - I.left - I.right - 28) / 3)); const th = tw; // three tiles always fit the width
     const ty2 = v.portrait ? v.h - m - I.bottom - 84 - GAP - th - 20 : v.h - m - I.bottom - th - 16;
     const tx2 = v.portrait ? (v.w - (3 * tw + 2 * 14)) / 2 : m + I.left + 8;
     Object.assign(tiles.style, { left: px(tx2), top: px(ty2), width: px(3 * tw + 28), height: px(th) });
