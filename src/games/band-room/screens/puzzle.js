@@ -61,10 +61,13 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   const speaker = roundButton({ icon: 'speaker', label: 'Hear', size: 64, aria: 'Hear it again', id: 'speaker', cls: 'speak-btn' }, () => ctx.speak(ctx.line.text));
   instr.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) { e.preventDefault(); ctx.speak(ctx.line.text); } });
   const cardsEl = el('div', 'cards');
-  const boardPanel = el('div', 'board-panel'); const boardEl = el('div', 'board'); boardPanel.append(boardEl);
+  const boardPanel = el('div', 'board-panel'); const boardEl = el('div', 'board'); boardPanel.append(el('i', 'under'), boardEl);
+  // the band waits behind the crate: whoever's part is being placed leans in, the rest rest their instruments
+  const band = el('div', 'band-strip'); const bandFigs = {};
+  ['luke', 'mia', 'mommy', 'daddy'].forEach((w, i) => { const f = figureEl(w, w === p.who ? 'playing' : 'idle', { title: '', cls: 'band-fig' }); f.style.zIndex = String(i); bandFigs[w] = f; band.append(f); });
   const tabs = el('div', 'stage-tabs');
   const trayPanel = el('div', 'tray-panel'); trayPanel.setAttribute('data-tray', 'area'); const trayEl = el('div', 'tray');
-  trayPanel.append(trayEl);
+  trayPanel.append(el('i', 'under'), el('i', 'rim'), trayEl);
   const audrey = figureEl('audrey', 'idle', { title: 'Audrey', cls: 'aud-bust' });
   audrey.addEventListener('pointerdown', () => ctx.speak(ctx.line.text));
   audrey.style.pointerEvents = 'auto';
@@ -74,7 +77,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   const bPress = button({ label: 'Press', icon: 'press', ink: 'magenta', w: 84, h: 84, id: 'press', aria: 'Press the record' }, () => { ctx.go('press', { id, replay, from }); });
   bPress.hidden = true;
   const listen = p.kind === 'dictate' ? button({ label: 'Listen', icon: 'ear' in ICONS ? 'ear' : 'speaker', ink: 'teal', w: 84, h: 84, id: 'listen', aria: 'Listen to the hum' }, () => listenHum()) : null;
-  el0.append(host, veil, boardPanel, trayPanel, cardsEl, instr, speaker, audrey, home, sound, bPlay, bHint, bUndo, bPress, ...(listen ? [listen] : []));
+  el0.append(host, veil, band, boardPanel, trayPanel, cardsEl, instr, speaker, audrey, home, sound, bPlay, bHint, bUndo, bPress, ...(listen ? [listen] : []));
   if (p.kind === 'concert') boardPanel.append(tabs);
 
   const dnd = createDnd({
@@ -115,14 +118,23 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     const view = ctx.view();
     const first = playLayout(view, { cardRows: 1, boardWish: 330 });
     const rows = cardRowsFor(first.cards.w);
-    const wish = p.kind === 'concert' ? (stage === 2 ? 250 : 400) : { fill: p.bars === 1 ? 250 : 320, dictate: 300, layer: 360, callresp: 330, chain: 330, loop: 330, contour: 330, form: 300 }[p.kind] || 330;
-    L = playLayout(view, { cardRows: rows, boardWish: wish });
+    const wish = p.kind === 'concert' ? (stage === 2 ? 250 : 400) : { fill: p.bars === 1 ? 214 : 320, dictate: 300, layer: 360, callresp: 330, chain: 330, loop: 330, contour: 330, form: 300 }[p.kind] || 330;
+    const trayWish = p.kind === 'concert' ? 250 : { fill: 190, dictate: 190, layer: 200, callresp: 220, chain: 240, loop: 210, contour: 220, form: 250 }[p.kind] || 220;
+    L = playLayout(view, { cardRows: rows, boardWish: wish, trayWish });
     el0.style.setProperty('--u', view.u);
     const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
     put(home, L.home); put(sound, L.sound); put(instr, L.instr); put(speaker, L.speaker); put(cardsEl, L.cards);
     put(boardPanel, L.board); put(trayPanel, L.tray);
     for (const [k, r] of Object.entries(L.rail)) { const b = { play: bPlay, hint: bHint, undo: bUndo, press: bPress }[k]; put(b, r); }
     if (listen) put(listen, view.portrait ? { x: L.rail.play.x - 96, y: L.rail.play.y, w: 84, h: 84 } : { x: L.rail.press.x, y: L.rail.press.y + 98, w: 84, h: 84 });
+    // the band strip: heads and instruments above the crate's rim, if the gap is deep enough
+    const bd = L.band; band.hidden = !bd || bd.h < 96;
+    if (!band.hidden) {
+      Object.assign(band.style, { left: px(bd.x), top: px(bd.y), width: px(bd.w), height: px(bd.h) });
+      const k = (bd.h - 36) / 200; const bw = 308 * k; const ids = Object.keys(bandFigs); const step = Math.min(bw * 0.78, (bd.w - bw) / (ids.length - 1));
+      const x0 = (bd.w - (bw + step * (ids.length - 1))) / 2;
+      ids.forEach((w, i) => Object.assign(bandFigs[w].style, { left: px(x0 + i * step), top: px(Math.max(-8, (bd.h - 36) - 200 * k + 6)), width: px(bw), height: px(356 * k) }));
+    }
     // audrey: head and shoulders at the lower left
     const a = L.audrey; Object.assign(audrey.style, { left: px(a.x), top: px(a.y), width: px(a.w), height: px(a.h) });
     instr.style.setProperty('--sp', '78px');
@@ -176,6 +188,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     bUndo.toggleAttribute('data-dim', undo.length === 0);
   }
   function persist() {
+    if (replay) return; // a record made again on the shelf never touches her story or her unfinished board
     story.board = { puzzle: id, state, hint: hintLevel };
     story.pos = { ...story.pos, screen: 'puzzle', puzzle: id, ch: p.ch, stage };
     ctx.save();
@@ -184,7 +197,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     if (!keep) { undo.push(state); if (undo.length > 50) undo.shift(); }
     const before = state;
     state = next;
-    if (player) { hintLevel = 0; clearHintOverlay(); lastInput = performance.now(); thinking = false; wiggled = false; setAud('idle'); }
+    if (player) { lampsOn = false; hintLevel = 0; clearHintOverlay(); lastInput = performance.now(); thinking = false; wiggled = false; setAud('glad', 650); setHelperState(p.who, 'glad', 650); }
     if (snd?.inst) sfx.note(snd.inst, snd.degree, 0.55);
     if (kv.barFull?.(before, state)) sfx.barFull();
     kv.render(state);
@@ -204,8 +217,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     if (ok && !solvedNow) {
       solvedNow = true;
       const first = !story.solved[id];
-      story.solved[id] = { s: stateSolution(p, state), at: Math.floor(Date.now() / 1000) };
-      story.chapter = chapterOf(story.solved);
+      if (!replay) { story.solved[id] = { s: stateSolution(p, state), at: Math.floor(Date.now() / 1000) }; story.chapter = chapterOf(story.solved); }
       persist();
       sfx.solved();
       setAud('glad', 3000);
@@ -217,7 +229,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   }
   function doUndo() {
     if (!undo.length) { sfx.knock(); return; }
-    stopPlay(); dnd.release();
+    stopPlay(); dnd.release(); lampsOn = false;
     state = undo.pop();
     hintLevel = 0; clearHintOverlay();
     kv.render(state); const cs = cardStatesNow(); prevCards = cs; renderCards(); persist(); checkSolve(cs); updateRail(); sfx.tick();
@@ -228,7 +240,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   let audTimer = 0;
   function setAud(st, ms = 0) { clearTimeout(audTimer); setState(audrey, 'audrey', st, 'Audrey'); if (ms) audTimer = later(() => { setState(audrey, 'audrey', solvedNow ? 'glad' : 'idle', 'Audrey'); }, ms); }
   function bustsOf(who) { return [...boardEl.querySelectorAll(`.lane-bust[data-who="${who}"],.mini-bust[data-who="${who}"]`)]; }
-  function setHelperState(who, st, ms) { for (const b of bustsOf(who)) { setState(b, who === 'rain' ? 'audrey' : who, st); if (ms) later(() => setState(b, who, 'idle'), ms); } }
+  function setHelperState(who, st, ms) { if (bandFigs[who]) { setState(bandFigs[who], who, st); if (ms) later(() => setState(bandFigs[who], who, who === p.who ? 'playing' : 'idle'), ms); } for (const b of bustsOf(who)) { setState(b, who === 'rain' ? 'audrey' : who, st); if (ms) later(() => setState(b, who, 'idle'), ms); } }
 
   /* ------------------------------------------------------------- hints */
   function clearHintOverlay() { hintOverlay?.remove(); hintOverlay = null; el0.querySelectorAll('.helping').forEach((e) => e.classList.remove('helping')); }
@@ -292,6 +304,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   function togglePlay() {
     if (playing) { stopPlay(); return; }
     sfx.tock();
+    if (p.kind === 'dictate') { lampsOn = true; updateLamps(); }
     const pl = tracksOf(p, state, stage);
     const events = toEvents(pl);
     const cells = pl.cells * (pl.loops || 1);
@@ -300,17 +313,21 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     lastInput = performance.now(); dnd.release();
     playing = { stop: startSong(ctx.audio, { events, cells, tempo: pl.tempo || 72, gain: 0.7, onCell: (c) => { for (const who of whoAt[c] || []) bob(who); }, onProgress: (c) => kv.playAt?.(c), onDone: () => { playing = null; kv.clearPlay?.(); bPlay.classList.remove('playing'); ctx.bedMute?.(false); } }) };
   }
-  function bob(who) { for (const b of bustsOf(who)) { b.classList.remove('bob'); void b.offsetWidth; b.classList.add('bob'); } if (who === 'audrey') { audrey.classList.remove('hit-rock'); void audrey.offsetWidth; audrey.classList.add('hit-rock'); } }
+  function bob(who) { const bf = bandFigs[who]; if (bf) { bf.classList.remove('bob'); void bf.offsetWidth; bf.classList.add('bob'); } for (const b of bustsOf(who)) { b.classList.remove('bob'); void b.offsetWidth; b.classList.add('bob'); } if (who === 'audrey') { audrey.classList.remove('hit-rock'); void audrey.offsetWidth; audrey.classList.add('hit-rock'); } }
   function listenHum() {
     stopPlay();
     const tiles = p.target;
     const pl = tracksOf({ ...p, kind: 'dictate' }, { tiles }, 1);
     const events = toEvents(pl);
+    listen?.classList.remove('breathe');
     playing = { stop: startSong(ctx.audio, { events, cells: pl.cells, tempo: 72, gain: 0.7, onDone: () => { playing = null; } }) };
     sfx.tock();
   }
+  /** The lamps answer only after she presses Play, and go dark again on her next piece. */
+  let lampsOn = false;
   function updateLamps() {
     if (!kv.lamps) return;
+    if (!lampsOn) { kv.clearLamps?.(); return; }
     kv.lamps(state, (function seqToBoard() { const t = Array(4 * p.bars).fill(null); let b = 0; for (const x of p.target) { t[b] = x; b += { ta: 1, titi: 1, rest: 1, taa: 2 }[x]; } return t; })());
   }
 
@@ -330,13 +347,17 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   let lateAsk = true;
   function begin() {
     const word = p.word; const first = !story.seen.words.includes(id);
+    // the task first, then (once, if she has not started) the word it teaches
+    ctx.say('ask', {}, { text: p.ask, who: 'narrator' }); setLine(p.ask);
     if (first) {
       story.seen.words.push(id);
-      ctx.say('word', {}, { text: word, who: 'narrator' });
-      const ms = Math.max(3200, word.split(' ').length * 420 + 800);
-      later(() => { if (!lateAsk) return; ctx.say('ask', {}, { text: p.ask, who: 'narrator' }); setLine(p.ask); }, ms);
-      setLine(word);
-    } else { ctx.say('ask', {}, { text: p.ask, who: 'narrator' }); setLine(p.ask); }
+      const ms = Math.max(4200, p.ask.split(' ').length * 420 + 2400);
+      later(() => { if (!lateAsk || solvedNow || placedCount(p, state) > 0 || playing) return; ctx.say('word', {}, { text: word, who: 'narrator' }); setLine(word); }, ms);
+    }
+    if (p.kind === 'dictate') {
+      listen?.classList.add('breathe');
+      later(() => { if (placedCount(p, state) === 0 && !playing && !solvedNow) listenHum(); }, 2600);
+    }
   }
   function setLine(t) { instrText.textContent = t; ctx.line = { id: 'ask', text: t }; fitText(); }
   function fitText() {
@@ -353,7 +374,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
   return {
     el: el0,
     relayout() { relayout(); fitText(); },
-    enter() { applyBed(); prepareChapter(); begin(); updateRail(); if (p.kind === 'dictate') updateLamps(); ctx.sitting.puzzleStart = performance.now(); },
+    enter() { applyBed(); prepareChapter(); begin(); updateRail(); if (!solvedNow && placedCount(p, state) === 0) setAud('thinking'); if (p.kind === 'dictate') updateLamps(); ctx.sitting.puzzleStart = performance.now(); },
     destroy() { dead = true; clearInterval(tick); timers.forEach(clearTimeout); stopPlay(); bed?.stop(); fx.destroy(); scene.destroy(); dnd.destroy(); clearHintOverlay(); },
     pause() { stopPlay(); bed?.stop(); },
     resume() { applyBed(); },

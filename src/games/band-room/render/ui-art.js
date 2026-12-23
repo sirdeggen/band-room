@@ -71,7 +71,7 @@ export function button(opts, onPress) {
   const { label = '', icon = null, ink = 'teal', w = 160, h = 84, cls = '', aria = label, id = null, repeat = false } = opts;
   const el = document.createElement('button');
   el.type = 'button';
-  el.className = `btn btn-${ink} ${cls}`.trim();
+  el.className = `btn btn-${ink} ${w <= 96 ? 'btn-small ' : ''}${cls}`.trim();
   if (id) el.dataset.id = id;
   el.setAttribute('aria-label', aria);
   el.style.width = `${w}px`; el.style.height = `${h}px`;

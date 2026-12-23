@@ -17,13 +17,14 @@
 .btn-magenta { --face: var(--magenta); } .btn-teal { --face: var(--teal); } .btn-mustard { --face: var(--mustard); } .btn-ink { --face: var(--ink); } .btn-cream { --face: var(--paper); }
 .btn-ico { position: absolute; left: 0; right: 0; top: 7px; height: 38px; display: flex; align-items: center; justify-content: center; }
 .btn-ico svg { height: 36px; width: 36px; display: block; }
-.btn-sticker { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%) rotate(-1deg); display: block; max-width: calc(100% - 12px); background: var(--paper); border: 2px solid var(--ink); padding: 3px 12px 1px; font-size: 18px; line-height: 22px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.btn-sticker { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%) rotate(-1deg); display: block; max-width: none; background: var(--paper); border: 2px solid var(--ink); padding: 3px 10px 1px; font-size: 18px; line-height: 22px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
 .btn-sticker span { display: block; }
 .btn:active .btn-in, .btn.is-down .btn-in { transform: translate(5px, 5px); }
 .btn:active::before { opacity: 0; }
 .btn:focus-visible .btn-in { outline: 4px solid var(--mustard); outline-offset: 3px; }
 .btn[disabled] { opacity: .5; }
 .btn.wide-label .btn-sticker { font-size: 16px; }
+.btn.btn-small .btn-sticker { font-size: 16px; padding: 3px 6px 1px; letter-spacing: .02em; }
 
 .rbtn { position: absolute; display: block; font-family: var(--display); }
 .rbtn-in { position: absolute; inset: 0; display: block; }
@@ -60,8 +61,22 @@
 .pn, .instr, .board-panel, .tray-panel, .card-panel { position: absolute; isolation: isolate; filter: drop-shadow(6px 6px 0 var(--ink)); --cut: 22px; --pn-bg: var(--paper); }
 .pn::before, .instr::before, .board-panel::before, .tray-panel::before, .card-panel::before { content: ""; position: absolute; inset: 0; background: var(--ink); z-index: -2; clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
 .pn::after, .instr::after, .board-panel::after, .tray-panel::after, .card-panel::after { content: ""; position: absolute; inset: 5px; background: var(--pn-bg); z-index: -1; clip-path: polygon(calc(var(--cut) - 5px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--cut) - 5px)); }
-.tray-panel { --pn-bg: var(--teal); }
-.board-panel { --pn-bg: #F6EDD6; }
+/* the board is a printed sheet lying on the scene, with a misregistered second ink under it; the tray is a record crate */
+.board-panel { --pn-bg: var(--sheet, #F6EDD6); }
+.under { position: absolute; inset: 0; z-index: -3; background: var(--under, var(--mustard)); transform: translate(-11px, 10px) rotate(-1.3deg); border: 4px solid var(--ink); pointer-events: none; }
+.tray-panel .under { display: none; }
+.puzzle.ch-1 { --sheet: #FFF3CF; --under: var(--mustard); }
+.puzzle.ch-2 { --sheet: #F8E4E2; --under: var(--magenta); }
+.puzzle.ch-3 { --sheet: #FCE3A9; --under: var(--teal); }
+.puzzle.ch-4 { --sheet: #D9EFEA; --under: var(--mustard); }
+.puzzle.ch-5 { --sheet: #FFF6DC; --under: var(--magenta); }
+.tray-panel::after { inset: 20px 8px 8px; background: repeating-linear-gradient(90deg, transparent 0 92px, rgba(23,18,15,.3) 92px 96px), linear-gradient(#0b6c72, #064a4f); box-shadow: inset 0 16px 0 rgba(23,18,15,.38); }
+.tray-panel .rim { position: absolute; left: 0; right: 0; top: 0; height: 22px; z-index: 0; background: repeating-linear-gradient(90deg, var(--mustard) 0 30px, #d99a14 30px 34px); border: 4px solid var(--ink); border-bottom-width: 5px; pointer-events: none; clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
+.band-strip { position: absolute; pointer-events: none; z-index: 0; isolation: isolate; }
+.band-strip[hidden] { display: none; }
+.band-fig { transform-origin: 50% 90%; }
+.band-fig svg { filter: drop-shadow(3px 3px 0 rgba(23,18,15,.4)); }
+.band-fig.bob { animation: bob 200ms ease-out; }
 
 /* ---- the play screen */
 .puzzle .instr { display: flex; align-items: center; --fs: 26; }

@@ -29,13 +29,23 @@ export function installTestHook(ctx, root) {
     plan() { try { return ctx.current?.plan?.() || []; } catch { return []; } },
     fit() {
       const out = [];
-      const sel = '.btn-sticker,.rbtn-sticker,.wish,.instr-text,.cap-text-big,.cap-text,.confirm-text,.press-line,.rest-line,.tab-note .where,.grid-sleeve span,.stage-tab,.crate-name,.sl-name,.choice .ch-name';
+      const sel = '.wish,.instr-text,.cap-text-big,.cap-text,.confirm-text,.press-line,.rest-line,.about .btn,.confirm .btn,.tab-note .where,.grid-sleeve span,.stage-tab,.crate-name,.sl-name,.choice .ch-name';
       for (const e of root.querySelectorAll(sel)) {
         if (!visible(e)) continue;
         const over = e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1;
         if (over && getComputedStyle(e).overflow !== 'visible') out.push({ el: e.className.toString().slice(0, 40), problem: 'clipped', w: e.clientWidth, h: e.clientHeight });
         const r = e.getBoundingClientRect();
         if (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1) out.push({ el: e.className.toString().slice(0, 40), problem: 'overflow', w: r.width, h: r.height });
+      }
+      // a sticker's word must sit inside its own sticker, and the sticker inside its button and the screen
+      for (const e of root.querySelectorAll('.btn-sticker,.rbtn-sticker')) {
+        if (!visible(e)) continue;
+        const cs = getComputedStyle(e); const rng = document.createRange(); rng.selectNodeContents(e);
+        const tw = rng.getBoundingClientRect().width; const inner = e.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+        const owner = e.closest('.btn,.rbtn').getBoundingClientRect(); const r = e.getBoundingClientRect();
+        if (tw > inner + 1) out.push({ el: e.textContent, problem: 'label-text', w: tw, h: inner });
+        if (r.width > owner.width + 2) out.push({ el: e.textContent, problem: 'label-wider-than-button', w: r.width, h: owner.width });
+        if (r.right > innerWidth + 1 || r.left < -1) out.push({ el: e.textContent, problem: 'label-off-screen', w: r.right, h: r.left });
       }
       const btns = [...root.querySelectorAll('button[data-id],[role=button]')].filter(visible).filter((b) => !b.closest('.ghost'));
       for (const b of btns) { const r = b.getBoundingClientRect(); if (r.width < 60 || r.height < 60) out.push({ el: b.dataset.id || b.className, problem: 'small', w: r.width, h: r.height }); }

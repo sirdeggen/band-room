@@ -87,7 +87,7 @@ export function titleLayout(view, { hasSave }) {
  * The play screen. `rows` is how many lines of wish cards (1 or 2), `boardH` the board's own
  * height wish; the board takes what is left between the cards and the tray.
  */
-export function playLayout(view, { cardRows = 1, boardWish = 330 } = {}) {
+export function playLayout(view, { cardRows = 1, boardWish = 330, trayWish = 9999 } = {}) {
   const ch = chrome(view); const { u } = view;
   const L = ch.left; const T = ch.top; const R = ch.right; const B = ch.bottom;
   const barH = 76;
@@ -105,30 +105,39 @@ export function playLayout(view, { cardRows = 1, boardWish = 330 } = {}) {
     const trayH = Math.round(Math.max(176, Math.min(210, view.h * 0.255)));
     const trayY = B - trayH;
     const board = rect(L, boardY, mainR - L, Math.min(boardWish * u, trayY - GAP - boardY));
-    const trayTop = board.y + board.h + GAP;
-    const audH = Math.round(Math.min(B - trayTop + 2, 250 * u));
+    const boardBottom = board.y + board.h;
+    // Audrey is big and stands free; the tray starts to her right so her marimba shows whole
+    const audH = Math.round(Math.min(B - boardBottom + 6, 330 * u));
     const audrey = rect(L - 8, B - audH, Math.round(audH * 0.88), audH);
-    const tray = rect(L + audrey.w - 14, trayTop, mainR - L - audrey.w + 14, B - trayTop);
+    const trayLeft = audrey.x + audrey.w + 4;
+    const trayTop = Math.max(boardBottom + GAP, B - trayWish * u);
+    const tray = rect(trayLeft, trayTop, mainR - trayLeft, B - trayTop);
+    // the band stands in the gap between the board and the crate, behind the crate's rim
+    const band = rect(trayLeft, boardBottom + 4, mainR - trayLeft, Math.max(0, trayTop - boardBottom - 4 + 36));
     // rail: Play, Hint, Undo, Press stacked from the top of the board area
     const rx = R - railW + (railW - 84) / 2;
     let y = cardsY;
     const rail = {};
     for (const [k, h] of [['play', 84], ['hint', 84], ['undo', 72], ['press', 84]]) { rail[k] = rect(k === 'undo' ? R - railW + (railW - 72) / 2 : rx, y, k === 'undo' ? 72 : 84, h); y += h + 14; }
-    out = { ...ch, instr, speaker, cards, board, tray, audrey, rail };
+    out = { ...ch, instr, speaker, cards, board, tray, audrey, rail, band };
   } else {
     const cards = rect(L, cardsY, R - L, cardsH);
     const boardY = cardsY + cardsH + 8;
     const actionsH = 84;
     const lowerTop = Math.max(boardY + 300, B - actionsH - GAP - Math.round(224 * u));
     const board = rect(L, boardY, R - L, Math.min(boardWish * u * 1.3, lowerTop - GAP - boardY));
-    const audH = Math.round(Math.min(310 * u, B - (board.y + board.h) - 2));
+    const boardBottom = board.y + board.h;
+    const audH = Math.round(Math.min(340 * u, B - boardBottom - 2));
     const audrey = rect(L - 6, B - audH, Math.round(audH * 0.9), audH);
-    const rx = L + audrey.w + 4;
-    const tray = rect(rx, board.y + board.h + GAP, R - rx, B - actionsH - GAP - (board.y + board.h + GAP));
+    const rx = audrey.x + audrey.w + 2;
+    const trayBottom = B - actionsH - GAP;
+    const trayTop = Math.max(boardBottom + GAP, trayBottom - trayWish * u * 1.15);
+    const tray = rect(rx, trayTop, R - rx, trayBottom - trayTop);
+    const band = rect(rx, boardBottom + 4, R - rx, Math.max(0, trayTop - boardBottom - 4 + 36));
     const ay = B - actionsH;
     const rail = {}; let x = R;
     for (const [k, w] of [['press', 84], ['undo', 72], ['hint', 84], ['play', 84]]) { x -= w; rail[k] = rect(x, k === 'undo' ? ay + 6 : ay, w, k === 'undo' ? 72 : 84); x -= GAP; }
-    out = { ...ch, instr, speaker, cards, board, tray, audrey, rail };
+    out = { ...ch, instr, speaker, cards, board, tray, audrey, rail, band };
   }
   return out;
 }

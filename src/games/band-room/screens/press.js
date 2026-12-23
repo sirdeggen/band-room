@@ -110,7 +110,7 @@ export function pressScreen(ctx, { id, replay = false, from = null }) {
 
   return {
     el: root, relayout,
-    enter() { ctx.say('press.1'); line.textContent = ctx.text('press.1'); ctx.setPos({ screen: 'press', puzzle: id, ch: p.ch }); },
+    enter() { ctx.say('press.1'); line.textContent = ctx.text('press.1'); if (from !== 'shelf') ctx.setPos({ screen: 'press', puzzle: id, ch: p.ch }); },
     destroy() { dead = true; stop?.(); scene.destroy(); },
     state: () => ({ screen: 'press', line: line.textContent, puzzleId: id, pressed }),
   };
