@@ -7,7 +7,7 @@ import { startSong } from '../sound.js';
 import { sfxFor } from '../sound-ui.js';
 import { createDnd } from '../board/dnd.js';
 import { el, box, px, bustEl, hitEl, pitchTile, SYL } from '../board/common.js';
-import { GAP, playLayout } from '../layout.js';
+import { GAP, chrome, playLayout } from '../layout.js';
 
 const LANES = ['audrey', 'daddy', 'mommy', 'mia', 'luke'];
 const TILES = ['ta', 'titi', 'rest', 'taa'];
@@ -24,7 +24,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
   const root = el('section', 'screen studio'); root.dataset.screen = 'studio';
   const host = el('div', 'scene-host'); const scene = mountScene(host, 'studio', () => ctx.view());
   let draft = copy(ctx.session.free.draft); if (!Array.isArray(draft.tracks)) draft.tracks = [];
-  const undo = []; let page = 0; let pitch = 3; let playing = null; let dead = false;
+  const undo = []; let page = 0; let tpage = 0; let pitch = 3; let playing = null; let dead = false;
   const home = roundButton({ icon: 'home', label: 'Home', aria: 'Home', id: 'home', cls: 'home-btn' }, () => ctx.onHome());
   const sound = roundButton({ icon: ctx.session.settings.sound ? 'sound' : 'soundOff', label: 'Sound', aria: 'Sound', id: 'sound', cls: 'sound-btn' }, () => { ctx.session.settings.sound = !ctx.session.settings.sound; ctx.save(); sound.querySelector('.rbtn-ico').innerHTML = ICONS[ctx.session.settings.sound ? 'sound' : 'soundOff']('#FFF6DC'); });
   const shelf = roundButton({ icon: 'shelf', label: 'Shelf', aria: 'Shelf', id: 'shelf', cls: 'shelf-btn' }, () => ctx.go('shelf'));
@@ -35,10 +35,16 @@ export function studioScreen(ctx, { replace = null } = {}) {
   const bUndo = button({ label: 'Undo', icon: 'undo', ink: 'teal', w: 72, h: 72, id: 'undo', aria: 'Undo', repeat: true, cls: 'small' }, () => doUndo());
   const bPress = button({ label: 'Press', icon: 'press', ink: 'mustard', w: 84, h: 84, id: 'press', aria: 'Press it as a record' }, () => pressIt());
   const bNew = button({ label: 'New song', icon: 'plus', ink: 'ink', w: 124, h: 72, id: 'newSong', aria: 'New song', cls: 'small' }, () => askNew());
-  const pagePrev = roundButton({ icon: 'prevPage', label: '', size: 72, aria: 'Earlier bars', id: 'prevPage', cls: 'page-btn', ink: 'teal' }, () => setPage(0));
-  const pageNext = roundButton({ icon: 'nextPage', label: '', size: 72, aria: 'Later bars', id: 'nextPage', cls: 'page-btn', ink: 'teal' }, () => setPage(1));
+  const pagePrev = roundButton({ icon: 'prevPage', label: 'Bars', size: 72, aria: 'Earlier bars', id: 'prevPage', cls: 'page-btn', ink: 'teal' }, () => setPage(0));
+  const pageNext = roundButton({ icon: 'nextPage', label: 'Bars', size: 72, aria: 'Later bars', id: 'nextPage', cls: 'page-btn', ink: 'teal' }, () => setPage(1));
+  // a phone on its side: the crate shows one set of things at a time; two arrows turn the pages
+  const trayPrev = roundButton({ icon: 'prevPage', label: 'Back', size: 72, aria: 'Earlier tools', id: 'trayPrev', cls: 'page-btn', ink: 'mustard' }, () => setTrayPage(tpage - 1));
+  const trayNext = roundButton({ icon: 'nextPage', label: 'More', size: 72, aria: 'More tools', id: 'trayNext', cls: 'page-btn', ink: 'mustard' }, () => setTrayPage(tpage + 1));
+  trayPrev.hidden = true; trayNext.hidden = true;
   const overlay = el('div', 'overlay'); overlay.hidden = true;
-  root.append(host, boardPanel, trayPanel, line, bPlay, bUndo, bPress, bNew, pagePrev, pageNext, home, sound, shelf, overlay);
+  root.append(host, boardPanel, trayPanel, line, bPlay, bUndo, bPress, bNew, pagePrev, pageNext, trayPrev, trayNext, home, sound, shelf, overlay);
+  const compact = () => !!ctx.view().compact; const TRAY_PAGES = 5;
+  function setTrayPage(n) { tpage = Math.max(0, Math.min(TRAY_PAGES - 1, n)); sfx.tick(); paintTray(); }
   let slotsEls = [];
   const dnd = createDnd({
     root, sfx, reduced: ctx.reduced,
@@ -102,14 +108,15 @@ export function studioScreen(ctx, { replace = null } = {}) {
   function paintBoard() {
     const g = { w: parseFloat(boardEl.style.width) || 700, h: parseFloat(boardEl.style.height) || 330 };
     boardEl.innerHTML = ''; slotsEls = [];
-    const labelW = 84; const cw = Math.floor((g.w - labelW - 14) / 8); const lh = Math.max(66, Math.min(76, Math.floor((g.h - 36) / 5))); const y0 = 34; lg = { x0: labelW + 6, cw, lh, y0 };
+    const cmp = compact(); const labelW = cmp ? 56 : 84; const cw = Math.floor((g.w - labelW - 14) / 8); const lh = cmp ? Math.max(30, Math.floor((g.h - 30) / 5)) : Math.max(66, Math.min(76, Math.floor((g.h - 36) / 5))); const y0 = cmp ? 26 : 34; lg = { x0: labelW + 6, cw, lh, y0 };
     for (let b = 0; b < 8; b += 1) { const n = el('div', 'beat-no', String(((8 * page + b) % 4) + 1 + (b % 4 === 0 ? 0 : 0))); box(n, labelW + 6 + b * cw, 4, cw, 24); boardEl.append(n); if (b % 4 === 0) { const bar = el('div', 'bar-no', `bar ${Math.floor((8 * page + b) / 4) + 1}`); box(bar, labelW + 6 + b * cw, 0, cw * 2, 14); bar.style.fontSize = '13px'; bar.hidden = true; } }
     LANES.forEach((who, i) => {
       const y = y0 + i * lh; const f = FRIEND_BY_ID[who];
       const row = el('div', `lane lane-${who}${i % 2 ? ' alt' : ''}`); box(row, 6, y, g.w - 12, lh); boardEl.append(row);
+      if (cmp) { const sz = Math.min(lh - 2, 44); const lab = bustEl(who, 'idle', sz); box(lab, 10, y + (lh - sz) / 2, sz, sz); lab.classList.add('lane-bust'); boardEl.append(lab); } else {
       const ask = el('button', 'ask-btn', '', { type: 'button', 'aria-label': `Ask ${who[0].toUpperCase() + who.slice(1)} to play along` }); ask.dataset.id = `ask-${who}`;
       ask.append(bustEl(who, 'idle', Math.min(lh - 2, 64)), ...(who === 'audrey' ? [] : [el('span', 'ask-word', 'Ask')])); box(ask, 10, y + (lh - Math.min(lh - 2, 64)) / 2, Math.min(lh - 2, 64), Math.min(lh - 2, 64));
-      ask.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); askLane(who); }); boardEl.append(ask);
+      ask.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); askLane(who); }); boardEl.append(ask); }
       const t = draft.tracks.find((x) => x.who === who);
       for (let b = 0; b < 8; b += 1) {
         const beat = 8 * page + b; const cell = el('div', 'slot cell studio-cell'); box(cell, labelW + 6 + b * cw, y, cw, lh); cell._slot = { id: `${who}:${beat}` }; cell.dataset.slot = `${who}:${beat}`; cell.dataset.c0 = String(beat * 2); cell.dataset.c1 = String(beat * 2 + 2);
@@ -132,6 +139,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
     pagePrev.dataset.dim = page === 0 ? '1' : ''; pageNext.dataset.dim = page === 1 ? '1' : '';
     if (page === 0) pagePrev.setAttribute('data-dim', '1'); else pagePrev.removeAttribute('data-dim');
     if (page === 1) pageNext.setAttribute('data-dim', '1'); else pageNext.removeAttribute('data-dim');
+    if (compact()) { pagePrev.hidden = page === 0; pageNext.hidden = page === 1; pagePrev.removeAttribute('data-dim'); pageNext.removeAttribute('data-dim'); } else { pagePrev.hidden = false; pageNext.hidden = false; }
     paintTray();
     dnd.refresh();
   }
@@ -140,6 +148,7 @@ export function studioScreen(ctx, { replace = null } = {}) {
     trayEl.innerHTML = '';
     const w = parseFloat(trayEl.style.width) || 700; const h = parseFloat(trayEl.style.height) || 260;
     const wrap = el('div', 'studio-tray-in'); trayEl.append(wrap);
+    if (compact()) { paintTrayCompact(wrap, w); return; }
     const row1 = el('div', 'trow'); const tw = Math.min(96, Math.floor((w - 40) / 8));
     for (const t of TILES) {
       const e = el('div', `tile tile-${t} ink-mustard mini`, `<span class="tile-syl">${SYL[t]}</span>`); e.style.width = px(t === 'taa' ? tw * 1.5 : tw * 1.1); e.style.height = '64px';
@@ -165,6 +174,44 @@ export function studioScreen(ctx, { replace = null } = {}) {
     });
     wrap.append(row1, row2, row3);
     void h;
+  }
+  /** One page of the crate at a time: rhythm tiles, notes, the friends to ask, the tunes and the pace. */
+  function paintTrayCompact(wrap, w) {
+    wrap.classList.add('one-page'); const row = el('div', 'trow'); wrap.append(row);
+    trayPrev.hidden = tpage === 0; trayNext.hidden = tpage === TRAY_PAGES - 1;
+    const tw = Math.min(96, Math.floor((w - 40) / 8));
+    if (tpage === 0) {
+      for (const t of TILES) {
+        const e = el('div', `tile tile-${t} ink-mustard mini`, `<span class="tile-syl">${SYL[t]}</span>`); e.style.width = px(t === 'taa' ? tw * 1.9 : tw * 1.25); e.style.height = '68px';
+        e.dataset.piece = `rt-${t}`; e.dataset.tray = t; e._piece = { id: `rt:${t}`, kind: 'rt', tile: t, from: null, slots: () => slotsEls }; row.append(e);
+      }
+      for (const hit of ['strong', 'soft']) {
+        const e = el('div', 'tile tile-drum ink-magenta mini', `<span class="tile-syl">${hit}</span>`); e.style.width = px(tw * 1.3); e.style.height = '68px';
+        e.dataset.piece = `dt-${hit}`; e.dataset.tray = `d${hit}`; e._piece = { id: `dt:${hit}`, kind: 'dt', hit, from: null, slots: () => slotsEls.filter((s) => s.who === 'luke') }; row.append(e);
+      }
+    } else if (tpage === 1) {
+      for (let d = 0; d < 6; d += 1) {
+        const t = pitchTile('audrey', d, { w: Math.min(90, Math.floor((w - 40 - 5 * 8) / 6)), h: 68 }); t.classList.add('in-tray'); if (d === pitch) t.classList.add('chosen');
+        t.dataset.piece = `pt-${d}`; t.dataset.tray = `p${d}`; t._piece = { id: `pt:${d}`, kind: 'pt', degree: d, from: null, slots: () => slotsEls.filter((s) => s.who !== 'luke') }; row.append(t);
+      }
+    } else if (tpage === 2) {
+      for (const who of ['daddy', 'mommy', 'mia', 'luke']) {
+        const ask = el('button', 'ask-btn compact-ask', '', { type: 'button', 'aria-label': `Ask ${who[0].toUpperCase() + who.slice(1)} to play along` }); ask.dataset.id = `ask-${who}`;
+        ask.append(bustEl(who, 'idle', 56), el('span', 'ask-word', 'Ask')); ask.style.width = '68px'; ask.style.height = '68px';
+        ask.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); askLane(who); }); row.append(ask);
+      }
+    } else if (tpage === 3) {
+      for (const t of TUNES) {
+        const b = el('button', 'icon-btn', `<span>${ICONS[t.picture] ? ICONS[t.picture]() : ''}</span><em>${t.name}</em>`, { type: 'button', 'aria-label': `Put ${t.name} in Audrey's lane` }); b.dataset.id = `tune-${t.id}`;
+        b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); useTune(t); }); row.append(b);
+      }
+    } else {
+      [['turtle', 66, 'Slow'], ['walk', 72, 'Walk'], ['rabbit', 84, 'Quick']].forEach(([ic, bpm, name]) => {
+        const b = el('button', `icon-btn pace${draft.pace === bpm ? ' on' : ''}`, `<span>${ICONS[ic]()}</span><em>${name}</em>`, { type: 'button', 'aria-label': `Pace: ${name}` }); b.dataset.id = `pace${bpm}`;
+        b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); const d = copy(draft); d.pace = bpm; draft = d; ctx.session.free.draft = draft; ctx.saveSoon(); paintTray(); sfx.tock(); }); row.append(b);
+      });
+    }
+    dnd.refresh();
   }
   function useTune(t) {
     const d = copy(draft); const tr = trackOf(d, 'audrey'); clearRange(tr, 0, 16);
@@ -207,10 +254,30 @@ export function studioScreen(ctx, { replace = null } = {}) {
     ctx.go('designer', { free: { cells, tracks: copy(draft.tracks), title: draft.title || 'My Song', replace }, from: 'studio' });
   }
 
+  function relayoutCompact(v) {
+    const c = chrome(v); const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
+    const { left: L, top: T, right: R, bottom: B } = c;
+    put(home, c.home); put(sound, c.sound); put(shelf, { x: c.sound.x - 8 - 72, y: T, w: 72, h: 72 }); put(bNew, { x: c.sound.x - 8 - 72 - 8 - 124, y: T, w: 124, h: 72 });
+    Object.assign(line.style, { left: px(L + 80), top: px(T), width: px(c.sound.x - 8 - 72 - 8 - 124 - 8 - (L + 80)), height: '72px', right: 'auto' });
+    const top = T + 72 + 10; const railW = 84; const mainR = R - railW - 10;
+    const bh = 232; const ty = top + bh + 8;
+    put(boardPanel.querySelector ? boardPanel : boardPanel, { x: L, y: top, w: mainR - L, h: bh });
+    const trayX = L + 76; const trayW = mainR - 76 - trayX;
+    put(trayPanel, { x: trayX, y: ty, w: trayW, h: B - ty });
+    put(trayPrev, { x: L, y: ty + (B - ty - 72) / 2, w: 72, h: 72 }); put(trayNext, { x: mainR - 72, y: ty + (B - ty - 72) / 2, w: 72, h: 72 });
+    let y = top; for (const [b, k] of [[bPlay, 'play'], [bUndo, 'undo'], [bPress, 'press']]) { put(b, { x: R - railW, y, w: railW, h: 68 }); y += 74; }
+    put(pagePrev, { x: R - railW + 6, y, w: 72, h: 68 }); put(pageNext, { x: R - railW + 6, y, w: 72, h: 68 });
+    Object.assign(boardEl.style, { left: '8px', top: '6px', width: px(mainR - L - 16), height: px(bh - 12) });
+    Object.assign(trayEl.style, { left: '8px', top: '6px', width: px(trayW - 16), height: px(B - ty - 12) });
+    paintBoard();
+  }
+
   return {
     el: root,
     relayout() {
       const v = ctx.view(); const m = Math.round(16 * v.u); const I = v.insets;
+      if (v.compact) { relayoutCompact(v); return; }
+      trayPrev.hidden = true; trayNext.hidden = true;
       const L = playLayout(v, { cardRows: 0, boardWish: 340 });
       Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });
       Object.assign(sound.style, { left: px(v.w - m - I.right - 72), top: px(m + I.top), width: '72px', height: '72px' });
