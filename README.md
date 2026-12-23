@@ -27,7 +27,7 @@ npm run icons      # redraws the icons (scripts/make-icons.mjs)
 node docs/verify-puzzles.mjs docs/DESIGN.md   # checks every puzzle against the design document
 ```
 
-`docs/DESIGN.md` is the design: the story, the puzzles (their JSON is the source of `src/games/band-room/puzzles.js`), the look, the sound and the save. `scripts/play.mjs` plays three puzzles with real pointer input for the studio gate; `window.__sparkleTest` is its read-only window into the game.
+`docs/DESIGN.md` is the design: the story, the puzzles (their JSON is the source of `src/games/band-room/puzzles.js`), the look, the sound and the save. `scripts/play.mjs` plays three puzzles with real pointer input for the studio gate, then visits the shelf, opens and closes the record player and checks that Story goes back into the story; `window.__sparkleTest` is its read-only window into the game.
 
 ## Credits
 
