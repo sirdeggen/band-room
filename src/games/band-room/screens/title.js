@@ -99,7 +99,7 @@ export function titleScreen(ctx) {
     letterHost.innerHTML = `<svg viewBox="0 0 ${view.design.w} ${view.design.h}" width="${w}" height="${h}" role="img" aria-label="Band Room" overflow="visible">${lettering(titleWords(view.portrait), 'tl')}</svg>`;
     const bs = place(view, view.portrait ? { x: 380, y: 500, w: 340, h: 70 } : { x: 600, y: 112, w: 400, h: 86 });
     Object.assign(beat.style, { left: `${bs.x}px`, top: `${bs.y}px`, width: `${bs.w}px`, height: `${bs.h}px` });
-    const dc = view.portrait ? { x: 440, y: 575 } : { x: 640, y: 365 };
+    const dc = view.portrait ? { x: 440, y: 575 } : { x: 770, y: 300 };
     discLabel.hidden = view.portrait; // in portrait the vinyl O of ROOM is the record; a second one half behind Audrey read as a stray shape
     const dd = 190 * c.s;
     Object.assign(discLabel.style, { width: `${dd}px`, height: `${dd}px`, left: `${c.ox + dc.x * c.s - dd / 2}px`, top: `${c.oy + dc.y * c.s - dd / 2}px` });

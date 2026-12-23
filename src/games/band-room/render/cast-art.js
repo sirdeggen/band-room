@@ -214,6 +214,12 @@ export function figureSvg(who, opts = {}) {
   // arms and hands
   const armFills = []; const armLines = [];
   const aadd = (d, fill) => { armFills.push(`<path d="${d}" fill="${fill}"/>`); armLines.push(`<path d="${d}"/>`); };
+  // a hand is a mitten: a palm, a thumb turned in towards the body, and two knuckle lines, so it reads as a hand holding something
+  const mitten = (h, dir) => {
+    aadd(E(h[0] + dir * 12, h[1] + 6, 8, 10), skin);
+    aadd(E(h[0], h[1], 16, 15), skin);
+    armLines.push(`<path d="M${h[0] - 5} ${h[1] - 13}L${h[0] - 5} ${h[1] - 5}M${h[0] + 4} ${h[1] - 14}L${h[0] + 4} ${h[1] - 5}"/>`);
+  };
   if (!crop) {
     const [h1, h2] = inst.hands;
     const sleeve = who === 'mommy' ? MAGENTA : look.top;
@@ -226,7 +232,7 @@ export function figureSvg(who, opts = {}) {
       aadd(E(142, 272, 14, 14), skin); aadd(E(h1[0], h1[1], 14, 14), skin);
     } else {
       aadd(arm(sh1, h1, 15, 12), sleeve); aadd(arm(sh2, h2, 15, 12), sleeve);
-      aadd(E(h1[0], h1[1], 15, 15), skin); aadd(E(h2[0], h2[1], 15, 15), skin);
+      mitten(h1, 1); mitten(h2, -1);
     }
   }
   // instrument art (drawn over the torso, under the hands)
