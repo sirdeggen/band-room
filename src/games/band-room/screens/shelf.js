@@ -5,11 +5,12 @@ import { sleeveSvg } from '../render/sleeve.js';
 import { place, GAP } from '../layout.js';
 
 import { CHAPTERS } from '../story.js';
+import { PUZZLES } from '../puzzles.js';
 import { el, px } from '../board/common.js';
 import { createBed, sfxFor } from '../sound-ui.js';
 import { startSong } from '../sound.js';
 import { toEvents } from '../arrange.js';
-import { WAYS } from '../render/sleeve.js';
+import { discSvg } from '../render/sleeve.js';
 
 const KINDS = [['single', 'Singles', 84], ['lp', 'Albums', 120], ['free', 'My own', 84]];
 
@@ -34,39 +35,52 @@ export function shelfScreen(ctx) {
   const byKind = (k) => ctx.session.records.filter((r) => r.kind === k);
   function resume() { ctx.resumeStory(); }
 
+  /** The rack: three boards of sleeves leaning against each other, newest in front, a plaque on each board that opens the whole crate. */
   function paintWall() {
     wall.innerHTML = '';
-    const v = ctx.view();
-    // poster board: reached chapters
-    const poster = el('div', 'poster pn');
-    const reached = Object.keys(CHAPTERS).map(Number).filter((c) => ctx.session.story.seen.chapters.includes(c));
-    poster.innerHTML = `<h3>Posters</h3><div class="poster-grid">${reached.map((c) => `<div class="poster-tile ch${c}"><b>${c}</b><span>${CHAPTERS[c].short}</span></div>`).join('') || '<p class="fineprint">The story starts here.</p>'}</div>`;
-    const pb = place(v, v.portrait ? { x: 400, y: 20, w: 330, h: 190 } : { x: 700, y: 50, w: 270, h: 330 });
-    Object.assign(poster.style, { left: px(pb.x), top: px(pb.y + (v.portrait ? 96 : 60)), width: px(pb.w), height: px(v.portrait ? 200 : Math.min(pb.h, 300)) });
-    wall.append(poster);
+    const v = ctx.view(); const I = v.insets;
+    const size = v.portrait ? 136 : 150; const step = Math.round(size * 0.74);
+    const top0 = (v.portrait ? 292 : 110) + I.top * 0; const gapY = size + 52;
+    const x0 = (v.portrait ? 26 : 34) + I.left; const maxW = v.portrait ? v.w - x0 - 26 : Math.min(690, v.w - 330) - x0;
+    const story = ctx.session.story;
+    const nextOpen = PUZZLES.find((p) => !story.solved[p.id]);
+    // posters hang straight on the wall, one for each chapter she has been to
+    const reached = Object.keys(CHAPTERS).map(Number).filter((c) => story.seen.chapters.includes(c));
+    const pw = v.portrait ? 112 : 124; const ph = Math.round(pw * 1.4);
+    const px0 = v.portrait ? v.w - 26 - pw * 3 - 20 : Math.max(x0 + maxW + 40, v.w - 40 - pw * 2 - 14); const py0 = v.portrait ? 120 + I.top : 112;
+    (reached.length ? reached : [0]).slice(0, 5).forEach((c, i) => {
+      const col = v.portrait ? i % 3 : i % 2; const row = v.portrait ? Math.floor(i / 3) : Math.floor(i / 2);
+      const e = el('div', `wall-poster ch${c}`, c ? `<b>${c}</b><span>${CHAPTERS[c].short}</span>` : '<b>BR</b><span>Band Room</span>');
+      Object.assign(e.style, { left: px(px0 + col * (pw + 14) + (row % 2) * 8), top: px(py0 + row * (ph + 18)), width: px(pw), height: px(ph), transform: `rotate(${((i * 5) % 7 - 3) * 0.8}deg)` });
+      wall.append(e);
+    });
     // once every chapter is finished, the room's lamp is lit: the only completion cue
-    if (Object.keys(ctx.session.story.solved).length >= 16) {
+    if (Object.keys(story.solved).length >= 16) {
       const lb = place(v, v.portrait ? { x: 510, y: 0, w: 260, h: 260 } : { x: 770, y: -20, w: 260, h: 260 });
       const glow = el('div', 'lamp-glow'); Object.assign(glow.style, { left: px(lb.x), top: px(lb.y), width: px(lb.w), height: px(lb.h) }); wall.append(glow);
     }
-    // sleeves standing on the three boards
-    const ys = v.portrait ? [250, 400, 550] : [260, 410, 560]; const x0 = v.portrait ? 30 : 34;
-    [['lp', 120, 0], ['single', 84, 1], ['free', 84, 2]].forEach(([k, size, row]) => {
-      const list = byKind(k); const b = place(v, { x: x0 + 10, y: ys[row] - size / (v.portrait ? 1.0 : 1.0) / 1.02, w: v.portrait ? 670 : 630, h: size });
-      const step = size + 10;
-      list.slice(0, Math.max(1, Math.floor(b.w / step))).forEach((r, i) => {
+    [['lp', 'Albums', 0], ['single', 'Singles', 1], ['free', 'My own', 2]].forEach(([k, name, row]) => {
+      const y = top0 + row * gapY; const list = byKind(k);
+      const board = el('div', 'rack-board'); Object.assign(board.style, { left: px(x0 - 12), top: px(y + size - 6), width: px(maxW + 24), height: '46px' }); wall.append(board);
+      const fit = Math.max(1, Math.floor((maxW - size) / step) + 1);
+      const shown = list.slice(-fit);
+      shown.forEach((r, i) => {
         const e = el('button', `shelf-sleeve ${k}`, sleeveSvg(r, { size, peek: false }), { type: 'button', 'aria-label': r.title }); e.dataset.id = `rec-${r.id}`;
-        Object.assign(e.style, { left: px(b.x + i * step), top: px(b.y), width: px(size), height: px(size), transform: `rotate(${(k === 'lp' ? -1 : 0) + ((i * 5) % 7 - 3) * 0.6}deg)` });
+        const tilt = ((i * 7 + row * 3) % 5 - 2) * 1.5;
+        Object.assign(e.style, { left: px(x0 + i * step), top: px(y), width: px(size), height: px(size), transform: `rotate(${tilt}deg)`, zIndex: String(i + 1) });
         e.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); openPlayer(r); });
         wall.append(e);
       });
-    });
-    // crates
-    const cy = place(v, v.portrait ? { x: 0, y: 650, w: 100, h: 120 } : { x: 0, y: 610, w: 100, h: 120 }).y;
-    KINDS.forEach(([k, name], i) => {
-      const n = byKind(k).length;
-      const c = el('button', `crate crate-${k}`, `<span class="crate-top"></span><span class="crate-name">${name}</span><b class="crate-count">${n}</b>`, { type: 'button', 'aria-label': `${name}: ${n} records` }); c.dataset.id = `crate-${k}`;
-      const cw = v.portrait ? 206 : 180; Object.assign(c.style, { left: px((v.portrait ? 20 : 30) + i * (cw + 16) + v.insets.left), top: px(v.portrait ? cy + 10 : cy), width: px(cw), height: px(v.portrait ? 120 : 110) });
+      // the one place waiting for her next record: a dashed outline, never a row of locked ones
+      const wants = (k === 'single' && nextOpen) || (k === 'lp' && nextOpen && !list.some((r) => r.ch === nextOpen.ch)) || (k === 'free' && list.length < 24);
+      if (wants && shown.length < fit) {
+        const g = el('div', 'ghost-sleeve', `<span>${k === 'free' ? '+' : k === 'lp' ? `Album ${nextOpen.ch}` : nextOpen.name.split(' ')[0]}</span>`);
+        Object.assign(g.style, { left: px(x0 + shown.length * step), top: px(y), width: px(size), height: px(size) });
+        wall.append(g);
+      }
+      const n = list.length;
+      const c = el('button', `plaque plaque-${k}`, `<span class="plaque-face"><span class="plaque-name">${name}</span><b class="plaque-count">${n}</b></span>`, { type: 'button', 'aria-label': `${name}: ${n} records. Open the crate` }); c.dataset.id = `crate-${k}`;
+      Object.assign(c.style, { left: px(x0 + 8), top: px(y + size + 0), width: '176px', height: '64px' });
       c.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); openGrid(k, 0); });
       wall.append(c);
     });
@@ -109,7 +123,9 @@ export function shelfScreen(ctx) {
     overlay.hidden = false; overlay.innerHTML = '';
     let flipped = false;
     const panel = el('div', 'player-panel pn');
-    const art = el('div', 'player-art'); const disc = el('div', 'player-disc spinning', discSvg(r)); 
+    const wrap = el('div', 'player-art-wrap'); const art = el('div', 'player-art'); const disc = el('div', 'player-disc spinning', discSvg(r)); wrap.append(disc, art);
+    // the record slides out of its sleeve and starts to turn
+    requestAnimationFrame(() => requestAnimationFrame(() => disc.classList.add('slid')));
     const info = el('div', 'player-info'); info.innerHTML = `<h2>${r.title}</h2><p>${r.kind === 'lp' ? 'An album' : r.kind === 'single' ? 'A single' : 'My own record'}</p>`;
     const paintArt = () => { art.innerHTML = sleeveSvg(r, { size: 230, peek: false, back: flipped }); };
     paintArt();
@@ -120,7 +136,7 @@ export function shelfScreen(ctx) {
     const close = button({ label: 'Close', icon: 'close', ink: 'ink', w: 150, h: 84, id: 'close', aria: 'Close' }, () => (back ? openGrid(back.k, back.page) : closeOverlay()));
     const btns = el('div', 'player-btns'); btns.append(turn, again, ...(make ? [make] : []), close);
     for (const b of btns.children) b.style.position = 'relative';
-    panel.append(art, disc, info, btns);
+    panel.append(wrap, info, btns);
     overlay.append(panel);
     layoutOverlay();
     playIt(r, disc);
@@ -138,12 +154,6 @@ export function shelfScreen(ctx) {
     ctx.session.free.draft = { pace: 72, bars: Math.min(4, Math.max(1, Math.ceil(r.cells / 8))), tracks: JSON.parse(JSON.stringify(r.tracks)), title: r.title };
     ctx.save(); ctx.go('studio', { replace: r.id });
   }
-  function discSvg(r) {
-    const lab = WAYS[r.look?.colour ?? 0].label;
-    const rings = Array.from({ length: 12 }, (_, i) => `<circle cx="100" cy="100" r="${34 + i * 5.2}" fill="none" stroke="#FFF6DC" stroke-opacity="${i % 3 ? 0.08 : 0.16}"/>`).join('');
-    return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#17120F"/>${rings}<circle cx="100" cy="100" r="30" fill="${lab}"/><circle cx="100" cy="100" r="4" fill="#17120F"/><path d="M76 100a24 24 0 0 1 24-24" stroke="#17120F" stroke-width="2" fill="none" opacity=".5"/></svg>`;
-  }
-
   return {
     el: root,
     relayout() {

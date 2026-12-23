@@ -25,7 +25,7 @@ export function pressScreen(ctx, { id, replay = false, from = null }) {
   const sfx = sfxFor(ctx);
   const root = el('section', 'screen press'); root.dataset.screen = 'press';
   const host = el('div', 'scene-host'); const scene = mountScene(host, CHAPTERS[p.ch].scene, () => ctx.view());
-  const veil = el('div', 'veil wash');
+  const veil = el('div', 'veil dusk');
   const table = el('div', 'turntable');
   let choice = 0; let pressed = false; let stop = null; let dead = false; let leaving = false;
   const stateFor = () => solutionState(p, story.solved[id]?.s ?? p.solution);
@@ -54,6 +54,7 @@ export function pressScreen(ctx, { id, replay = false, from = null }) {
   const line = el('div', 'press-line pn'); line.setAttribute('aria-live', 'polite');
   const shelfStrip = el('div', 'press-shelf');
   const sleeveHost = el('div', 'press-sleeve');
+  table.innerHTML = '';
   root.append(host, veil, table, sleeveHost, tiles, titleEl, line, pressIt, home, shelfStrip);
 
   function paintTiles() {
@@ -67,16 +68,29 @@ export function pressScreen(ctx, { id, replay = false, from = null }) {
     ctx.session.records = putRecord(ctx.session.records, { ...r, look: { ...r.look, colour: c } }); ctx.save();
     sfx.tock(); paintTiles();
   }
+  /** The pressing: a blob of black vinyl drops, a stamp comes down with a thump, the disc turns, the sleeve flies to the shelf. */
   function doPress() {
     if (pressed) return; pressed = true;
-    sfx.needle();
-    table.classList.add('spinning'); root.classList.add('pressed');
-    ctx.say('press.2', {}, {}); line.textContent = ctx.text('press.2');
+    pressIt.hidden = true; tiles.classList.add('done');
+    const slow = ctx.reduced();
     const r = rec(); const events = toEvents({ cells: r.cells, loops: 1, tracks: r.tracks.map((t) => ({ ...t, ev: t.ev })) });
-    stop = startSong(ctx.audio, { events, cells: r.cells, tempo: 72, gain: 0.7 });
-    shelfStrip.innerHTML = sleeveSvg(r, { size: 90, peek: false });
-    shelfStrip.classList.add('in');
-    setTimeout(() => { if (!dead) leave(); }, ctx.reduced() ? 1200 : 2200);
+    const blob = table.querySelector('.blob'); const stamp = table.querySelector('.stamp');
+    const at = (fn, ms) => setTimeout(() => { if (!dead) fn(); }, slow ? Math.min(ms, 300) : ms);
+    root.classList.add('pressing');
+    if (!slow) blob.animate([{ transform: 'translate(-50%, -330%) scale(.5)', opacity: 1 }, { transform: 'translate(-50%, -50%) scale(.5)', opacity: 1, offset: .62 }, { transform: 'translate(-50%, -50%) scale(.62, .4)', opacity: 1, offset: .75 }, { transform: 'translate(-50%, -50%) scale(.3)', opacity: 1 }], { duration: 650, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' });
+    at(() => { sfx.tock(); if (!slow) stamp.animate([{ transform: 'translate(-50%, -260%)' }, { transform: 'translate(-50%, -50%)', offset: .5 }, { transform: 'translate(-50%, -54%) scale(1.02)', offset: .62 }, { transform: 'translate(-50%, -50%)', offset: .74 }, { transform: 'translate(-50%, -280%)' }], { duration: 900, easing: 'ease-in-out', fill: 'forwards' }); table.classList.add('slammed'); }, 600);
+    at(() => { sfx.thock?.(0); table.classList.add('thump'); }, 1000);
+    at(() => { blob.hidden = true; table.classList.add('pressed'); sfx.needle(); table.classList.add('spinning'); stop = startSong(ctx.audio, { events, cells: r.cells, tempo: 72, gain: 0.7 }); }, 1250);
+    at(() => {
+      ctx.say('press.2', {}, {}); line.textContent = ctx.text('press.2');
+      shelfStrip.innerHTML = sleeveSvg(r, { size: 90, peek: false });
+      const from = sleeveHost.getBoundingClientRect(); const to = shelfStrip.getBoundingClientRect(); const o = root.getBoundingClientRect();
+      shelfStrip.classList.add('in');
+      if (!slow) sleeveHost.animate([{ transform: 'rotate(-4deg)', opacity: 1 }, { transform: `translate(${to.left + to.width / 2 - (from.left + from.width / 2)}px, ${to.top + to.height / 2 - (from.top + from.height / 2) - 30}px) rotate(14deg) scale(.4)`, opacity: 1, offset: .85 }, { transform: `translate(${to.left + to.width / 2 - (from.left + from.width / 2)}px, ${to.top + to.height / 2 - (from.top + from.height / 2)}px) rotate(8deg) scale(.38)`, opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+      else sleeveHost.style.opacity = '0';
+      void o;
+    }, 1900);
+    at(() => { if (!dead) leave(); }, 3600);
   }
   function leave() {
     if (leaving) return; leaving = true;
@@ -89,11 +103,12 @@ export function pressScreen(ctx, { id, replay = false, from = null }) {
   function relayout() {
     const v = ctx.view(); const m = Math.round(16 * v.u); const I = v.insets;
     const S = Math.min(v.w, v.h);
-    const tsz = Math.round(Math.min(S * 0.62, v.portrait ? v.w * 0.74 : v.h * 0.72));
-    const tx = v.portrait ? (v.w - tsz) / 2 : v.w * 0.52 - tsz / 2; const ty = v.portrait ? 120 + I.top : (v.h - tsz) / 2 - 20;
+    const tsz = Math.round(Math.min(S * 0.56, v.portrait ? v.w * 0.7 : v.h * 0.66));
+    const tx = v.portrait ? (v.w - tsz) / 2 : v.w * 0.6 - tsz / 2; const ty = v.portrait ? 120 + I.top : (v.h - tsz) / 2 - 20;
     Object.assign(table.style, { left: px(tx), top: px(ty), width: px(tsz), height: px(tsz) });
-    table.innerHTML = turntableSvg(rec().look.colour);
-    Object.assign(sleeveHost.style, { left: px(v.portrait ? v.w * 0.06 : m + I.left + 8), top: px(v.portrait ? ty + tsz * 0.62 : v.h * 0.25), width: '320px', height: '230px' });
+    table.innerHTML = `${turntableSvg(rec().look.colour)}<i class="blob"></i><i class="stamp"></i>`;
+    if (pressed) { table.classList.add('pressed'); table.querySelector('.blob').hidden = true; }
+    Object.assign(sleeveHost.style, { left: px(v.portrait ? Math.max(m + I.left + 16, v.w * 0.08) : m + I.left + 44), top: px(v.portrait ? ty + tsz * 0.66 : v.h * 0.27), width: '320px', height: '230px' });
     // colourway tiles in a fan beneath
     const tw = 140; const th = 140;
     const ty2 = v.portrait ? v.h - m - I.bottom - 84 - GAP - th - 20 : v.h - m - I.bottom - th - 16;

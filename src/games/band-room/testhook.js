@@ -52,6 +52,7 @@ export function installTestHook(ctx, root) {
       for (let i = 0; i < btns.length; i += 1) for (let j = i + 1; j < btns.length; j += 1) {
         const a = btns[i].getBoundingClientRect(); const b = btns[j].getBoundingClientRect();
         if (btns[i].contains(btns[j]) || btns[j].contains(btns[i])) continue;
+        if (btns[i].matches('.shelf-sleeve,.plaque') && btns[j].matches('.shelf-sleeve,.plaque')) continue; // sleeves lean on each other on purpose
         const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left); const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (ox > 4 && oy > 4) out.push({ el: `${btns[i].dataset.id}+${btns[j].dataset.id}`, problem: 'overlap', w: ox, h: oy });
       }

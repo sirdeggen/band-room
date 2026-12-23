@@ -7,11 +7,9 @@ export function hub(pr, portrait) {
   const v = pr.view; const f = full(pr);
   pr.teal.fill(rectPts(f.x, f.y, f.w, f.h), { amp: 0.6, specks: true });
   for (let x = f.x; x < f.x + f.w; x += 46) { pr.ink.line([[x, f.y], [x, f.y + f.h]], 2.4, { alpha: 0.35 }); pr.ink.dots(rectPts(x + 4, f.y, 14, f.h), { pitch: 7, cov: () => 0.1 }); }
-  const ys = portrait ? [250, 400, 550] : [260, 410, 560]; const x0 = portrait ? 30 : 34; const w = portrait ? 690 : 650;
-  ys.forEach((y) => {
-    pr.ink.fill(rectPts(x0, y, w, 16), { amp: 0.5 }); pr.mustard.fill(rectPts(x0, y, w, 7), { amp: 0.4 });
-    pr.ink.dots(shear(rectPts(x0 + 10, y + 16, w - 20, 22), -1, y), { pitch: 6, cov: () => 0.3 });
-  });
+  // the sleeve racks are DOM (they hold her records); the wall behind them gets a painted sunburst so it is never an empty teal sheet
+  const sx = portrait ? 380 : 380; const sy = portrait ? 520 : 340;
+  for (let i = 0; i < 20; i += 2) { const a0 = (i / 20) * Math.PI * 2; const a1 = ((i + 1) / 20) * Math.PI * 2; pr.mustard.dots([[sx, sy], [sx + Math.cos(a0) * 1100, sy + Math.sin(a0) * 1100], [sx + Math.cos(a1) * 1100, sy + Math.sin(a1) * 1100]], { pitch: 9, cov: (x, y) => 0.16 * Math.max(0, 1 - Math.hypot(x - sx, y - sy) / 900) + 0.03 }); }
   // a lamp glows once the whole story is finished (drawn dim by default)
   const lampX = portrait ? 640 : 900; const lampY = portrait ? 120 : 110;
   pr.ink.line([[lampX, f.y], [lampX, lampY - 30]], 3);
