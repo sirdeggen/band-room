@@ -3,6 +3,7 @@ import { mountScene } from '../render/stage.js';
 import { figureEl, placeFigure } from '../render/group.js';
 import { sleeveSvg } from '../render/sleeve.js';
 import { place, GAP } from '../layout.js';
+import { SLEEVE, shelfCompact } from '../shelf-geom.js';
 
 import { CHAPTERS, puzzlesOf } from '../story.js';
 import { PUZZLES } from '../puzzles.js';
@@ -39,6 +40,7 @@ export function shelfScreen(ctx) {
   function paintWall() {
     wall.innerHTML = '';
     const v = ctx.view(); const I = v.insets;
+    if (v.compact) { paintWallCompact(v); return; }
     const size = v.portrait ? 136 : 150; const step = Math.round(size * 0.74);
     const top0 = (v.portrait ? 292 : 110) + I.top * 0; const gapY = size + 52;
     const x0 = (v.portrait ? 26 : 34) + I.left; const maxW = v.portrait ? v.w - x0 - 26 : Math.min(690, v.w - 330) - x0;
@@ -90,10 +92,44 @@ export function shelfScreen(ctx) {
     });
   }
 
+  /** A phone on its side: the racks one under the other, the posters, Story and Studio in a column at the right. */
+  function paintWallCompact(v) {
+    const story = ctx.session.story; const nextOpen = PUZZLES.find((p) => !story.solved[p.id]);
+    const reached = Object.keys(CHAPTERS).map(Number).filter((c) => story.seen.chapters.includes(c)).slice(0, 5);
+    const G = shelfCompact(v, { posters: Math.max(1, reached.length) });
+    const put = (e, r, extra = {}) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h), ...extra });
+    (reached.length ? reached : [0]).forEach((c, i) => {
+      const e = c ? el('button', `wall-poster ch${c}`, `<b>${c}</b><span>${CHAPTERS[c].short}</span>`, { type: 'button', 'aria-label': `Chapter ${c}, ${CHAPTERS[c].title}. Play it again` }) : el('div', `wall-poster ch${c}`, '<b>BR</b><span>Band Room</span>');
+      if (c) { e.dataset.id = `poster-${c}`; e.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); openChapter(c); }); }
+      put(e, G.poster(i)); wall.append(e);
+    });
+    if (Object.keys(story.solved).length >= 16) { const lb = place(v, { x: 770, y: -20, w: 260, h: 260 }); const glow = el('div', 'lamp-glow'); Object.assign(glow.style, { left: px(lb.x), top: px(lb.y), width: px(lb.w), height: px(lb.h) }); wall.append(glow); }
+    [['lp', 'Albums'], ['single', 'Singles'], ['free', 'My own']].forEach(([k, name], row) => {
+      const rk = G.racks[row]; const list = byKind(k);
+      const board = el('div', 'rack-board'); put(board, rk.board); wall.append(board);
+      const shown = list.slice(-rk.fit);
+      shown.forEach((r, i) => {
+        const e = el('button', `shelf-sleeve ${k}`, sleeveSvg(r, { size: SLEEVE, peek: false }), { type: 'button', 'aria-label': r.title }); e.dataset.id = `rec-${r.id}`;
+        const tilt = ((i * 7 + row * 3) % 5 - 2) * 1.5;
+        put(e, { x: rk.x0 + i * 54, y: rk.y, w: SLEEVE, h: SLEEVE }, { transform: `rotate(${tilt}deg)`, zIndex: String(i + 1) });
+        e.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); openPlayer(r); });
+        wall.append(e);
+      });
+      const wants = (k === 'single' && nextOpen) || (k === 'lp' && nextOpen && !list.some((r) => r.ch === nextOpen.ch)) || (k === 'free' && list.length < 24);
+      const gx = shown.length ? rk.x0 + (shown.length - 1) * 54 + SLEEVE + 8 : rk.x0;
+      if (wants && shown.length < rk.fit && gx + SLEEVE <= G.maxX) {
+        const g = el('div', 'ghost-sleeve', `<span>${k === 'free' ? '+' : k === 'lp' ? `Album ${nextOpen.ch}` : nextOpen.name.split(' ')[0]}</span>`); put(g, { x: gx, y: rk.y, w: SLEEVE, h: SLEEVE }); wall.append(g);
+      }
+      const c = el('button', `plaque plaque-${k}`, `<span class="plaque-face"><span class="plaque-name">${name}</span><b class="plaque-count">${list.length}</b></span>`, { type: 'button', 'aria-label': `${name}: ${list.length} records. Open the crate` }); c.dataset.id = `crate-${k}`;
+      put(c, rk.plaque); c.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); openGrid(k, 0); });
+      wall.append(c);
+    });
+  }
+
   function closeOverlay() { stop?.(); stop = null; overlay.hidden = true; overlay.innerHTML = ''; mode = { k: 'wall' }; }
   function openGrid(k, page) {
     stop?.(); stop = null;
-    const v = ctx.view(); const list = byKind(k); const per = v.portrait ? 6 : 8; const pages = Math.max(1, Math.ceil(list.length / per));
+    const v = ctx.view(); const list = byKind(k); const per = v.compact ? 4 : v.portrait ? 6 : 8; const pages = Math.max(1, Math.ceil(list.length / per));
     page = Math.max(0, Math.min(pages - 1, page));
     mode = { k: 'grid', kind: k, page };
     overlay.hidden = false; overlay.innerHTML = '';
@@ -134,6 +170,17 @@ export function shelfScreen(ctx) {
   function layoutOverlay() {
     const v = ctx.view(); const m = 20; const panel = overlay.querySelector('.grid-panel,.player-panel'); if (!panel) return;
     const isPlayer = panel.classList.contains('player-panel');
+    if (v.compact) { // a phone on its side: a shorter panel, the paging buttons at its sides, Close under it
+      const w = isPlayer ? Math.min(v.w - 24, 760) : Math.min(v.w - 2 * (72 + 16 + 12) - v.insets.left - v.insets.right, 700);
+      const h = isPlayer ? 300 : Math.min(+panel.dataset.h || 228, v.h - 24 - 68 - 24 - v.insets.top - v.insets.bottom);
+      const top = Math.max(v.insets.top + 8, (v.h - h - 68 - 12) / 2);
+      Object.assign(panel.style, { left: px((v.w - w) / 2), top: px(top), width: px(w), height: px(h) });
+      const close = overlay.querySelector(':scope > [data-id="close"]'); if (close) Object.assign(close.style, { left: px((v.w - 170) / 2), top: px(top + h + 12), width: '170px', height: '68px' });
+      const pv = overlay.querySelector('.prev'); const nx = overlay.querySelector('.next');
+      if (pv) Object.assign(pv.style, { left: px((v.w - w) / 2 - 80), top: px(top + h / 2 - 36), width: '72px', height: '72px' });
+      if (nx) Object.assign(nx.style, { left: px((v.w + w) / 2 + 8), top: px(top + h / 2 - 36), width: '72px', height: '72px' });
+      return;
+    }
     const w = isPlayer ? Math.min(v.w - 2 * m, 820) : Math.min(v.w - 2 * m - v.insets.left - v.insets.right - 160, 880); const h = isPlayer ? Math.min(v.h - 2 * m - 24, v.portrait ? 640 : 420) : Math.min(+panel.dataset.h || 640, v.h - 2 * m - 84 - 24 - v.insets.top - v.insets.bottom, 640);
     Object.assign(panel.style, { left: px((v.w - w) / 2), top: px(isPlayer ? Math.max(v.insets.top + m, (v.h - h) / 2 - 20) : v.insets.top + m), width: px(w), height: px(h) });
     const close = overlay.querySelector(':scope > [data-id="close"]'); if (close) Object.assign(close.style, { left: px((v.w - 170) / 2), top: px(v.insets.top + m + h + 20), width: '170px', height: '84px' });
@@ -183,6 +230,15 @@ export function shelfScreen(ctx) {
     el: root,
     relayout() {
       const v = ctx.view(); const m = Math.round(16 * v.u); const I = v.insets;
+      if (v.compact) {
+        const G = shelfCompact(v);
+        const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
+        put(home, G.home); put(sound, G.sound); put(title, G.title); put(about, G.about); put(line, G.line); put(story, G.story); put(studio, G.studio);
+        Object.assign(line.style, { right: 'auto' }); aud.hidden = true; paintWall();
+        if (!overlay.hidden) { if (mode.k === 'grid') openGrid(mode.kind, mode.page); else if (mode.k === 'chapter') openChapter(mode.ch); else layoutOverlay(); }
+        return;
+      }
+      aud.hidden = false;
       Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });
       Object.assign(sound.style, { left: px(v.w - m - I.right - 72), top: px(m + I.top), width: '72px', height: '72px' });
       Object.assign(title.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(m + I.top), width: '72px', height: '72px' });
