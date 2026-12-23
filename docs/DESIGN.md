@@ -900,3 +900,33 @@ Opened by the corner button **Grown-ups** (64 px) on the title, or a 1-second lo
 - Task text asks for the commit trailer "Claude Opus 5.6"; the session's own attribution instruction says "Claude Sonnet 5.5". Commits use the session's line.
 - The current build has no puzzles and no story, so "keep the existing storage key, version the payload" means a v1-to-v2 migration of free songs only (8.2).
 - The gate's junk payload `{"v":2,...}` is valid under version 2's number, so sanitising must treat unknown fields as junk, which 8.1 does.
+
+---
+
+## 10. Build notes and corrections to this design
+
+Where the build found a flaw or made a choice that this document did not, the choice is written here. The sections above are otherwise followed.
+
+**Flaws in the spec, fixed**
+
+- `check()` threw on unfinished or malformed boards (`checkForm` read a card of an empty slot; `checkFill` an unknown tile; `checkChain` a non-array bar). Every checker now accepts any junk and answers with a list of problems, and `check()` wraps the call so a bad save can never crash. Tests run every kind on empty, half-filled and junk boards (`test/rules.test.js`).
+- Audrey was drawn at about 19% of the height in portrait play (190 px of 1024), which the studio bible lists as a repeated defect. She now stands at the lower left at 230 to 310 px (about 29% of a 1024 portrait, 30% of a 768 landscape), beside the tray, with her marimba across the action row.
+- Section 6.3 stacks four full-screen `multiply` canvases per scene. The plates are static, so each is drawn on an off-screen canvas and printed once onto a single visible canvas with `multiply`, at the same offsets. The overprint colours are identical (teal x mustard gives `#0B5810`), and four fewer full-screen layers are composited on an iPad.
+- The finale's first stage (4.3, puzzle 16) says the other hits pile up at the start. At the start only Mommy's second hit, on the kept-free cell, is wrong; nothing else clashes, so the card "No tangles" is already met at the start while the stage is not solved (it needs "Keep the last beat free" too). The solutions and counts are unchanged and the lazy first guess still fails.
+- Wish cards are at most six words. A few of the long ones in 4.3 are shortened ("Turns start where last ended", "Highest is note four", "Ta-a starts on 1 or 3"). Song form puzzles gain the implicit first card "Fill every place", as fill puzzles have "Fill four beats".
+- Seven wish cards (the programme) do not fit on one row at 768 px. Cards switch to two rows of equal width instead of wrapping to a third.
+
+**Choices the document left open**
+
+- The pressing room makes the record when she arrives (first colourway) and a colourway tile only changes it, so leaving at any moment, reloading, or never tapping "Press it" loses nothing.
+- The **Sound** switch quiets the ambient beds and the interface ticks. **Play** always plays: she asked for it.
+- `story.choices[ch]` also keeps `by`, the friend she handed the baton to, so that "Counted in by Audrey and Luke" can be written on the sleeves.
+- A save with an unknown screen goes to `hub` only when there is progress; an empty or junk save lands on the title.
+- When two screens change at once (a puzzle straight after a puzzle in chapter two), the second change waits for the block wipe to finish instead of being lost.
+- Dev shortcuts (dev server only): `?room=title|story:<ch>:<step>|puzzle:<id>|rest:<ch>|press:<id>|designer:<ch>|shelf|studio|about|confirm|scene:<ch1..ch5|hub|studio>`.
+- On a 390 px phone the board scales with the same layout and the targets stay at least 64 px, but the bars of a long board are tighter than 64 px; the design for phones is "usable", not "composed".
+
+**Mismatches to report**
+
+- The task text asks for the commit trailer "Claude Opus 5.6"; the session's own attribution reminder says "Claude Sonnet 5.5". Commits use the session's line.
+- The gate's `reload` waits one second and the play script waits for the block wipe (`state().busy`) before every tap; a tap during the wipe is swallowed by design.
