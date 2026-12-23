@@ -134,7 +134,7 @@ export function pitchView(env) {
     }
     // the tray: six pitch tiles, as many as she wants
     const who = p.kind === 'callresp' ? 'audrey' : p.kind === 'chain' ? ['daddy', 'mia', 'mommy', 'audrey'][state.open] : 'audrey';
-    const th = Math.min(52, geomT.h - 80); const tw = Math.min(96, Math.floor((geomT.w - 20 - 5 * 10) / 6));
+    const per = geomT.w < 440 ? 3 : 6; const th = per === 3 ? Math.max(48, Math.min(64, Math.floor((geomT.h - 40) / 2))) : Math.min(52, geomT.h - 80); const tw = Math.min(96, Math.floor((geomT.w - 20 - (per - 1) * 10) / per));
     const row = el('div', 'pitch-tray');
     for (let d = 0; d < 6; d += 1) {
       const t = pitchTile(who, d, { w: tw, h: Math.max(44, th) });

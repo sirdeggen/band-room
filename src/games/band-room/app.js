@@ -24,7 +24,7 @@ function readInsets() {
 }
 
 /** On a phone the whole stage is drawn at a larger logical size and scaled down, so the layout stays composed. */
-const PHONE_SHORT = 600;
+const PHONE_SHORT = 480;
 
 export function createApp(host, api) {
   const stage = document.createElement('div');

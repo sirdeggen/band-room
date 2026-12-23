@@ -40,11 +40,28 @@ export function designerScreen(ctx, { ch = null, free = null, from = null }) {
   }
   function paint() { preview.innerHTML = sleeveSvg(mk(), { size: 300, peek: true }); }
   function set(p) { look = { ...look, ...p }; sfx.tock(); build(); paint(); preview.animate([{ transform: 'translateX(14px)', opacity: 0.6 }, { transform: 'none', opacity: 1 }], { duration: ctx.reduced() ? 1 : 200 }); }
+  /** Twenty-four records are all the shelf holds: she chooses which one the new song takes the place of. */
+  function pickReplace() {
+    const ov = el('div', 'overlay'); const dim = el('div', 'dim');
+    const panel = el('div', 'grid-panel pn pick-panel'); panel.innerHTML = '<h2>The shelf is full. Pick a record to replace.</h2>';
+    const grid = el('div', 'grid');
+    for (const r of ctx.session.records.filter((x) => x.kind === 'free')) {
+      const b = el('button', 'grid-sleeve', sleeveSvg(r, { size: 96, peek: false }) + `<span>${r.title}</span>`, { type: 'button', 'aria-label': `Replace ${r.title}` }); b.dataset.id = `replace-${r.id}`;
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); free.replace = r.id; ov.remove(); done(); });
+      grid.append(b);
+    }
+    panel.append(grid);
+    const v = ctx.view(); const w = Math.min(v.w - 40, 900); const h = Math.min(v.h - 40 - 84 - 24, 600);
+    Object.assign(panel.style, { left: px((v.w - w) / 2), top: px(v.insets.top + 20), width: px(w), height: px(h) });
+    const keep = button({ label: 'Back', icon: 'back', ink: 'teal', w: 160, h: 84, id: 'closePick', aria: 'Back, keep every record' }, () => ov.remove());
+    Object.assign(keep.style, { left: px((v.w - 160) / 2), top: px(v.insets.top + 20 + h + 16), width: '160px', height: '84px' });
+    ov.append(dim, panel, keep); root.append(ov);
+  }
   function done() {
     const base = mk();
     if (free) {
       let id = freeId(ctx.session.records, free.replace || null);
-      if (!id) { id = ctx.session.records.find((r) => r.kind === 'free')?.id; }
+      if (!id) { pickReplace(); return; } // the shelf is full: she says which record to replace, nothing is overwritten silently
       const rec = { ...base, id, made: Math.floor(Date.now() / 1000) };
       ctx.session.records = putRecord(ctx.session.records.filter((r) => r.id !== id), rec);
     } else {

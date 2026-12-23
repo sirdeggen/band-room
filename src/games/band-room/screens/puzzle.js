@@ -119,9 +119,9 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     const first = playLayout(view, { cardRows: 1, boardWish: 330 });
     const rows = cardRowsFor(first.cards.w);
     const wish = p.kind === 'concert' ? (stage === 2 ? 250 : 400) : { fill: p.bars === 1 ? 214 : 320, dictate: 300, layer: 360, callresp: 330, chain: 330, loop: 330, contour: 330, form: 300 }[p.kind] || 330;
-    const trayWish = p.kind === 'concert' ? 250 : { fill: 190, dictate: 190, layer: 200, callresp: 220, chain: 240, loop: 210, contour: 220, form: 250 }[p.kind] || 220;
+    const trayWish = p.kind === 'concert' ? 250 : { fill: 190, dictate: 190, layer: 230, callresp: 230, chain: 240, loop: 210, contour: 220, form: 250 }[p.kind] || 220;
     L = playLayout(view, { cardRows: rows, boardWish: wish, trayWish });
-    el0.style.setProperty('--u', view.u);
+    el0.style.setProperty('--u', view.u); el0.dataset.phone = view.phone ? '1' : '';
     const put = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h) });
     put(home, L.home); put(sound, L.sound); put(instr, L.instr); put(speaker, L.speaker); put(cardsEl, L.cards);
     put(boardPanel, L.board); put(trayPanel, L.tray);
@@ -364,7 +364,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null }) {
     instrText.style.fontSize = '';
     const max = parseFloat(getComputedStyle(instr).getPropertyValue('--fs')) || 26;
     let fs = max; instrText.style.fontSize = `${fs}px`;
-    for (let i = 0; i < 8 && (instrText.scrollHeight > instr.clientHeight - 8 || instrText.scrollWidth > instrText.clientWidth + 1) && fs > 24; i += 1) { fs -= 1; instrText.style.fontSize = `${fs}px`; }
+    for (let i = 0; i < 8 && (instrText.scrollHeight > instr.clientHeight - 8 || instrText.scrollWidth > instrText.clientWidth + 1) && fs > (ctx.view().phone ? 20 : 24); i += 1) { fs -= 1; instrText.style.fontSize = `${fs}px`; }
   }
 
   persist();

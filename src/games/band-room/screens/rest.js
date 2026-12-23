@@ -87,7 +87,7 @@ export function restScreen(ctx, { ch }) {
     Object.assign(sound.style, { left: px(v.w - m - I.right - 72), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(shelfBtn.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(back.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(m + I.top), width: '72px', height: '72px' });
-    Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right + 168), height: '76px' });
+    Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right + 168), height: v.phone ? '104px' : '76px', fontSize: v.phone ? '20px' : '' });
     // buttons: equal, in one or two rows on the black strip
     const bwEach = (rowsN === 1 ? Math.min(1, bw / tot) : 1) * 190;
     for (let r2 = 0; r2 < rowsN; r2 += 1) {

@@ -90,7 +90,7 @@ export function titleLayout(view, { hasSave }) {
 export function playLayout(view, { cardRows = 1, boardWish = 330, trayWish = 9999 } = {}) {
   const ch = chrome(view); const { u } = view;
   const L = ch.left; const T = ch.top; const R = ch.right; const B = ch.bottom;
-  const barH = 76;
+  const barH = view.phone ? 100 : 76; // a phone's instruction may need a third line
   const instr = rect(L + 72 + GAP, T, R - L - 72 - GAP - 72 - GAP, barH);
   const speaker = rect(instr.x + 6, T + (barH - 64) / 2, 64, 64);
   const cardH = 64; const cardGap = 8;
