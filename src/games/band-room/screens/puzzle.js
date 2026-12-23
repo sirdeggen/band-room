@@ -149,7 +149,7 @@ export function puzzleScreen(ctx, { id, replay = false, from = null, fresh = fal
     // audrey: head and shoulders at the lower left
     const a = L.audrey; Object.assign(audrey.style, { left: px(a.x), top: px(a.y), width: px(a.w), height: px(a.h) });
     instr.style.setProperty('--sp', '78px');
-    const th = p.kind === 'concert' ? 66 : 0;
+    const th = p.kind === 'concert' ? (view.phone ? 78 : 66) : 0;
     const bg = { w: Math.floor(L.board.w - 24), h: Math.floor(L.board.h - 24 - th) };
     Object.assign(boardEl.style, { left: '12px', top: px(12 + th), width: px(bg.w), height: px(bg.h) });
     const tg = { w: Math.floor(L.tray.w - 24), h: Math.floor(L.tray.h - 20) };
