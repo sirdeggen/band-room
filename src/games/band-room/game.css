@@ -492,3 +492,4 @@ button.wall-poster { padding: 0; cursor: pointer; font: inherit; }
 .chap-grid { gap: 10px; }
 .chap-puzzle { width: 46%; min-height: 76px; text-align: left; background: var(--paper); border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: var(--ink); }
 .chap-puzzle b { font: 400 22px/1.1 var(--display); text-transform: uppercase; } .chap-puzzle span { font: 700 16px/1.15 var(--read); }
+@media (min-aspect-ratio: 1/1) { .shelf .wall-poster b { font-size: 46px; } .shelf .wall-poster span { font-size: 15px; } }

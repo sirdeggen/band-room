@@ -46,10 +46,10 @@ export function shelfScreen(ctx) {
     const nextOpen = PUZZLES.find((p) => !story.solved[p.id]);
     // posters hang straight on the wall, one for each chapter she has been to
     const reached = Object.keys(CHAPTERS).map(Number).filter((c) => story.seen.chapters.includes(c));
-    const pw = v.portrait ? 112 : 124; const ph = Math.round(pw * 1.4);
-    const px0 = v.portrait ? v.w - 26 - pw * 3 - 20 : Math.max(x0 + maxW + 40, v.w - 40 - pw * 2 - 14); const py0 = v.portrait ? 120 + I.top : 112;
+    const pw = v.portrait ? 112 : 88; const ph = v.portrait ? Math.round(pw * 1.4) : 112;
+    const px0 = v.portrait ? v.w - 26 - pw * 3 - 20 : Math.min(x0 + maxW + 24, v.w - 26 - pw * 3 - 28); const py0 = v.portrait ? 120 + I.top : 112;
     (reached.length ? reached : [0]).slice(0, 5).forEach((c, i) => {
-      const col = v.portrait ? i % 3 : i % 2; const row = v.portrait ? Math.floor(i / 3) : Math.floor(i / 2);
+      const col = i % 3; const row = Math.floor(i / 3);
       // a poster of a chapter she has been to is a button: it opens that chapter's puzzles to play again
       const e = c ? el('button', `wall-poster ch${c}`, `<b>${c}</b><span>${CHAPTERS[c].short}</span>`, { type: 'button', 'aria-label': `Chapter ${c}, ${CHAPTERS[c].title}. Play it again` }) : el('div', `wall-poster ch${c}`, '<b>BR</b><span>Band Room</span>');
       if (c) { e.dataset.id = `poster-${c}`; e.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); openChapter(c); }); }
@@ -124,7 +124,7 @@ export function shelfScreen(ctx) {
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); closeOverlay(); ctx.go('puzzle', { id: p.id, replay: true, fresh: true, from: 'shelf' }); });
       grid.append(b);
     });
-    panel.append(grid);
+    panel.append(grid); panel.dataset.h = String(70 + Math.max(1, Math.ceil(done.length / 2)) * 94 + 24);
     const close = button({ label: 'Close', icon: 'close', ink: 'ink', w: 170, h: 84, id: 'close', aria: 'Close' }, () => closeOverlay());
     overlay.append(panel, close);
     layoutOverlay();
@@ -132,7 +132,7 @@ export function shelfScreen(ctx) {
   function layoutOverlay() {
     const v = ctx.view(); const m = 20; const panel = overlay.querySelector('.grid-panel,.player-panel'); if (!panel) return;
     const isPlayer = panel.classList.contains('player-panel');
-    const w = isPlayer ? Math.min(v.w - 2 * m, 820) : Math.min(v.w - 2 * m - v.insets.left - v.insets.right - 160, 880); const h = isPlayer ? Math.min(v.h - 2 * m - 24, v.portrait ? 640 : 420) : Math.min(v.h - 2 * m - 84 - 24 - v.insets.top - v.insets.bottom, 640);
+    const w = isPlayer ? Math.min(v.w - 2 * m, 820) : Math.min(v.w - 2 * m - v.insets.left - v.insets.right - 160, 880); const h = isPlayer ? Math.min(v.h - 2 * m - 24, v.portrait ? 640 : 420) : Math.min(+panel.dataset.h || 640, v.h - 2 * m - 84 - 24 - v.insets.top - v.insets.bottom, 640);
     Object.assign(panel.style, { left: px((v.w - w) / 2), top: px(isPlayer ? Math.max(v.insets.top + m, (v.h - h) / 2 - 20) : v.insets.top + m), width: px(w), height: px(h) });
     const close = overlay.querySelector(':scope > [data-id="close"]'); if (close) Object.assign(close.style, { left: px((v.w - 170) / 2), top: px(v.insets.top + m + h + 20), width: '170px', height: '84px' });
     const pv = overlay.querySelector('.prev'); const nx = overlay.querySelector('.next');
