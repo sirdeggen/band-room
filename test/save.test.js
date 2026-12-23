@@ -82,7 +82,7 @@ test('a puzzle on the board comes back with its pieces; a board for an unreached
   assert.equal(s.story.board.hint, 2);
   const none = parseSave(JSON.stringify({ v: 2, story: { pos: { screen: 'puzzle', puzzle: 'c3p8' }, board: { puzzle: 'c3p8', state: {} } } }));
   assert.equal(none.story.board, null);
-  assert.equal(none.story.pos.screen, 'hub');
+  assert.equal(none.story.pos.screen, 'title');
 });
 
 test('autosave: soon waits 200 ms and batches, now writes at once, flush writes what is waiting', () => {
