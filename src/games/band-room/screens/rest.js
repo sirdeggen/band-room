@@ -7,7 +7,7 @@ import { sleeveSvg, discSvg } from '../render/sleeve.js';
 import { place, GAP } from '../layout.js';
 import { CHAPTERS, puzzlesOf, pickList } from '../story.js';
 import { el, px } from '../board/common.js';
-import { createBed } from '../sound-ui.js';
+import { createBed, sfxFor } from '../sound-ui.js';
 import { CAST } from '../../../cast.js';
 
 const ORDER = ['daddy', 'luke', 'mommy', 'mia', 'audrey'];
@@ -68,9 +68,15 @@ export function restScreen(ctx, { ch }) {
     for (const r of ctx.session.records) if (r.kind === 'single' && puzzlesOf(ch).some((p) => `r-${p.id}` === r.id) || (r.kind === 'lp' && r.ch === ch)) r.credits = { countedIn: ['audrey', friend] };
     ctx.save();
     baton.hidden = true;
-    ctx.say('ci.mend'); line.textContent = ctx.text('ci.mend');
+    const vars = { A: CAST[friend].name };
+    ctx.say('ci.mend', vars); line.textContent = ctx.text('ci.mend', vars);
     for (const w of ORDER) setState(fig[w], w, 'glad');
-    setTimeout(() => { if (dead) return; ctx.say('ci.thanks', {}, { who: friend }); line.textContent = ctx.text('ci.thanks'); }, 2600);
+    // the chosen friend counts the band in: a bubble over their head ticks 1 2 3 4, one number to a beat
+    const fb = fig[friend].getBoundingClientRect(); const rb = root.getBoundingClientRect();
+    const bub = el('div', 'count-bubble', '<b></b>'); Object.assign(bub.style, { left: px(fb.left - rb.left + fb.width / 2 - 44), top: px(Math.max(100, fb.top - rb.top - 10)) }); root.append(bub);
+    const sfx = sfxFor(ctx);
+    [1, 2, 3, 4].forEach((n, i) => setTimeout(() => { if (dead) return; bub.firstChild.textContent = String(n); sfx.drum(n === 1); if (n === 4) setTimeout(() => bub.remove(), 700); }, 250 + i * 500));
+    setTimeout(() => { if (dead) return; ctx.say('ci.thanks', {}, { who: friend }); line.textContent = ctx.text('ci.thanks'); }, 3000);
   }
   function relayout() {
     const v = ctx.view(); const m = Math.round(16 * v.u); const I = v.insets;

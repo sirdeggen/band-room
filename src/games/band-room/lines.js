@@ -95,6 +95,6 @@ export const LINES = {
  "ci.go": { who: "narrator", text: "One, two, three, four!" },
  "ci.me": { who: "narrator", text: "Audrey keeps the baton. The others look at the floor." },
  "ci.maybe": { who: "narrator", text: "Okay. Maybe next time?" },
- "ci.mend": { who: "narrator", text: "Audrey hands the baton over. The room feels brighter." },
+ "ci.mend": { who: "narrator", text: "Audrey hands the baton to {A}. The room feels brighter." },
  "ci.thanks": { who: "narrator", text: "Really? Thank you, Audrey!" },
 };

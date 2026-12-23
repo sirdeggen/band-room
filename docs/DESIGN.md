@@ -221,7 +221,7 @@ Rules for every line: 12 words or fewer, one idea. Every line is shown as text a
 | ci.go | narrator | One, two, three, four! |
 | ci.me | narrator | Audrey keeps the baton. The others look at the floor. |
 | ci.maybe | narrator | Okay. Maybe next time? |
-| ci.mend | narrator | Audrey hands the baton over. The room feels brighter. |
+| ci.mend | narrator | Audrey hands the baton to {A}. The room feels brighter. |
 | ci.thanks | narrator | Really? Thank you, Audrey! |
 
 Per-puzzle lines (`ask`, `word`, `clue`, `done`, `react`) live in the puzzle JSON in section 4 and are also length-checked. `word` is spoken once, the first time that idea appears (the idea is then not repeated); `ask` is spoken every time the puzzle opens; `done` and `react` follow a solve; `clue` is spoken as hint level 1 (before the generic one).
