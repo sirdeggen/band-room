@@ -1,9 +1,9 @@
 import { button, roundButton, ICONS } from '../render/ui-art.js';
 import { mountScene } from '../render/stage.js';
 import { mountFx } from '../render/fx.js';
-import { GROUPS, figureEl, placeFigure, setState } from '../render/group.js';
+import { figureEl, placeFigure, setState } from '../render/group.js';
 import { listenerSvg } from '../render/cast-art.js';
-import { sleeveSvg } from '../render/sleeve.js';
+import { sleeveSvg, discSvg } from '../render/sleeve.js';
 import { place, GAP } from '../layout.js';
 import { CHAPTERS, puzzlesOf, pickList } from '../story.js';
 import { el, px } from '../board/common.js';
@@ -11,6 +11,11 @@ import { createBed } from '../sound-ui.js';
 import { CAST } from '../../../cast.js';
 
 const ORDER = ['daddy', 'luke', 'mommy', 'mia', 'audrey'];
+/** Where the band stands behind the stand at the rest scene (heads in design units; the feet are set from the strip). */
+const REST_ROW = {
+  4: { land: { daddy: { x: 455, k: 0.86 }, mommy: { x: 575, k: 0.84 }, audrey: { x: 715, k: 1.12 }, mia: { x: 850, k: 0.84 }, luke: { x: 940, k: 0.78 } }, port: { daddy: { x: 110, k: 0.84 }, mommy: { x: 260, k: 0.82 }, audrey: { x: 400, k: 1.1 }, mia: { x: 560, k: 0.82 }, luke: { x: 670, k: 0.8 } } },
+  5: { land: { daddy: { x: 440, k: 0.7 }, luke: { x: 540, k: 0.68 }, mommy: { x: 640, k: 0.7 }, mia: { x: 735, k: 0.68 }, audrey: { x: 835, k: 0.95 }, wren: { x: 935, k: 0.8 } }, port: { daddy: { x: 80, k: 0.7 }, luke: { x: 180, k: 0.68 }, mommy: { x: 280, k: 0.7 }, mia: { x: 380, k: 0.68 }, audrey: { x: 500, k: 0.95 }, wren: { x: 650, k: 0.85 } } },
+};
 
 /** The resting scene at the end of a chapter: what she made, and equal choices. */
 export function restScreen(ctx, { ch }) {
@@ -21,10 +26,17 @@ export function restScreen(ctx, { ch }) {
   const fig = {}; const who5 = ch === 5 ? [...ORDER, 'wren'] : ORDER;
   const kept = () => story.choices[ch]?.pick === 'audrey' && !story.choices[ch]?.mended;
   who5.forEach((w, i) => { const f = figureEl(w, kept() && w !== 'audrey' && w !== 'wren' ? 'shy' : 'glad', { title: w === 'wren' ? 'Mrs. Wren' : CAST[w].name }); f.classList.add('idle-sway'); f.style.animationDelay = `${-i * 0.6}s`; fig[w] = f; figs.append(f); });
-  const records = el('div', 'rest-records');
+  // what she made: the chapter's record big on a lit stand with its disc turning slowly, the rest on a bench below
   const sing = puzzlesOf(ch).map((p) => ctx.session.records.find((r) => r.id === `r-${p.id}`)).filter(Boolean);
   const lp = ctx.session.records.find((r) => r.kind === 'lp' && r.ch === ch);
-  [...sing, ...(lp ? [lp] : [])].forEach((r, i) => { const d = el('div', 'rest-sleeve', sleeveSvg(r, { size: 120, peek: false })); d.style.setProperty('--r', `${(i - 2) * 5}deg`); records.append(d); });
+  const featured = lp || sing[sing.length - 1] || null;
+  const others = [...sing, ...(lp ? [lp] : [])].filter((r) => r !== featured);
+  const stand = el('div', 'rest-stand');
+  const lamp = el('i', 'rest-lamp'); const disc = el('div', 'rest-disc', featured ? discSvg(featured) : ''); const feat = el('div', 'rest-feature', featured ? sleeveSvg(featured, { size: 230, peek: false }) : ''); const ledge = el('i', 'rest-ledge');
+  stand.append(lamp, disc, feat, ledge);
+  const bench = el('div', 'rest-bench');
+  others.slice(-4).forEach((r, i) => { const d = el('div', 'rest-sleeve', sleeveSvg(r, { size: 116, peek: false })); d.style.setProperty('--r', `${(i % 3 - 1) * 4}deg`); bench.append(d); });
+  const strip = el('div', 'rest-strip');
   const home = roundButton({ icon: 'home', label: 'Home', aria: 'Home', id: 'home', cls: 'home-btn' }, () => ctx.onHome());
   const sound = roundButton({ icon: ctx.session.settings.sound ? 'sound' : 'soundOff', label: 'Sound', aria: 'Sound', id: 'sound', cls: 'sound-btn' }, () => { ctx.session.settings.sound = !ctx.session.settings.sound; ctx.save(); sound.querySelector('.rbtn-ico').innerHTML = ICONS[ctx.session.settings.sound ? 'sound' : 'soundOff']('#FFF6DC'); applyBed(); });
   const shelfBtn = roundButton({ icon: 'shelf', label: 'Shelf', aria: 'Shelf', id: 'shelf', cls: 'shelf-btn' }, () => ctx.go('shelf'));
@@ -38,7 +50,7 @@ export function restScreen(ctx, { ch }) {
   const back = roundButton({ icon: 'close', label: 'Back', aria: 'Back', id: 'back', cls: 'back-btn' }, () => look(false)); back.hidden = true;
   const pauseCard = el('div', 'pause-card pn'); pauseCard.hidden = true;
   const buttons = [stay, ...(nextCh ? [nextCh] : []), free, ...(baton ? [baton] : [])];
-  root.append(host, records, figs, line, lpBtn, ...buttons, shelfBtn, home, sound, back, pauseCard);
+  root.append(host, stand, bench, figs, strip, line, lpBtn, ...buttons, shelfBtn, home, sound, back, pauseCard);
   let bed = null; let lookMode = false; let dead = false;
   function applyBed() { bed?.stop(); bed = createBed(ctx.audio, `ch${ch}`, { on: ctx.session.settings.sound }); }
   function look(on) {
@@ -61,28 +73,42 @@ export function restScreen(ctx, { ch }) {
   }
   function relayout() {
     const v = ctx.view(); const m = Math.round(16 * v.u); const I = v.insets;
-    const grp = GROUPS.stage[v.portrait ? 'port' : 'land'];
-    who5.forEach((w, i) => {
-      let head = grp[w] || { x: 880, y: 470, k: 1.1 };
-      if (ch === 5) head = v.portrait ? ({ daddy: { x: 90, y: 560, k: 0.85 }, luke: { x: 190, y: 600, k: 0.8 }, mommy: { x: 290, y: 610, k: 0.85 }, mia: { x: 470, y: 620, k: 0.85 }, audrey: { x: 380, y: 550, k: 1.15 }, wren: { x: 640, y: 600, k: 0.95 } }[w]) : ({ daddy: { x: 90, y: 505, k: 0.95 }, luke: { x: 215, y: 530, k: 0.9 }, mommy: { x: 335, y: 510, k: 0.95 }, mia: { x: 455, y: 530, k: 0.92 }, audrey: { x: 620, y: 475, k: 1.35 }, wren: { x: 870, y: 455, k: 1.1 } }[w]);
-      placeFigure(fig[w], v, { ...head, y: head.y - 30 }, 10 + (w === 'audrey' ? 6 : i));
-    });
-    const bar = 84 + 2 * 16; const rowY = v.h - m - I.bottom - 84;
+    const bw = v.w - 2 * m - I.left - I.right;
+    const widths = buttons.map((b) => (b === baton ? 230 : 190)); const tot = widths.reduce((a, c) => a + c, 0) + (buttons.length - 1) * GAP;
+    const rowsN = tot > bw ? 2 : 1; const perRow = Math.ceil(buttons.length / rowsN);
+    const stripH = rowsN * 84 + (rowsN - 1) * GAP + 2 * 14 + I.bottom + Math.max(0, m - 14);
+    const stripTop = v.h - stripH; const rowY = stripTop + 14;
+    Object.assign(strip.style, { left: '0', right: '0', top: px(stripTop), height: px(stripH) });
+    // the band stands behind: smaller than in the story, feet on the strip
+    const c = place(v, { x: 0, y: 0, w: 1, h: 1 }); const stripD = (stripTop - c.y) / c.s;
+    const row = REST_ROW[ch === 5 ? 5 : 4][v.portrait ? 'port' : 'land'];
+    who5.forEach((w, i) => { const hd = row[w] || { x: 900, y: 440, k: 0.8 }; placeFigure(fig[w], v, { ...hd, y: stripD - 236 * hd.k + 6 }, 10 + (w === 'audrey' ? 6 : i)); });
     Object.assign(home.style, { left: px(m + I.left), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(sound.style, { left: px(v.w - m - I.right - 72), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(shelfBtn.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(back.style, { left: px(v.w - m - I.right - 72 - GAP - 72), top: px(m + I.top), width: '72px', height: '72px' });
     Object.assign(line.style, { left: px(m + I.left + 84), top: px(m + I.top), right: px(m + I.right + 168), height: '76px' });
-    const n = buttons.length; const bw = (v.w - 2 * m - I.left - I.right - (n - 1) * GAP);
-    const widths = buttons.map((b) => (b === baton ? 230 : 190)); const tot = widths.reduce((a, b) => a + b, 0) + (n - 1) * GAP;
-    const scaleW = Math.min(1, bw / tot);
-    let x = (v.w - tot * scaleW) / 2;
-    buttons.forEach((b, i) => { const w = widths[i] * scaleW; Object.assign(b.style, { left: px(x), top: px(rowY), width: px(w), height: '84px' }); x += w + GAP; });
-    const lpSize = 104;
-    Object.assign(lpBtn.style, { left: px(v.portrait ? v.w - lpSize - m - I.right : v.w - m - I.right - lpSize - 4), top: px(v.portrait ? rowY - lpSize - 22 : rowY - lpSize - 24), width: px(lpSize), height: px(lpSize) });
-    const rs = place(v, v.portrait ? { x: 40, y: 780, w: 680, h: 120 } : { x: 60, y: 580, w: 520, h: 120 });
-    Object.assign(records.style, { left: px(rs.x), top: px(Math.min(rs.y, rowY - 140)), width: px(rs.w), height: '130px' });
-    void bar;
+    // buttons: equal, in one or two rows on the black strip
+    const bwEach = (rowsN === 1 ? Math.min(1, bw / tot) : 1) * 190;
+    for (let r2 = 0; r2 < rowsN; r2 += 1) {
+      const group = buttons.slice(r2 * perRow, r2 * perRow + perRow);
+      const ws = rowsN === 1 ? group.map((b) => (b === baton ? 230 : 190) * Math.min(1, bw / tot)) : group.map(() => (bw - (perRow - 1) * GAP) / perRow);
+      const total = ws.reduce((a, c2) => a + c2, 0) + (group.length - 1) * GAP; let x = (v.w - total) / 2;
+      group.forEach((b, i) => { Object.assign(b.style, { left: px(x), top: px(rowY + r2 * (84 + GAP)), width: px(ws[i]), height: '84px' }); x += ws[i] + GAP; });
+    }
+    void bwEach;
+    // the stand: the chapter's record, big, lit from above; the bench of the other records under it
+    const avail = stripTop - (m + I.top + 90);
+    const F = Math.round(Math.max(150, Math.min(230, avail - 150, v.portrait ? v.w * 0.42 : v.w * 0.3)));
+    const sx = m + I.left + 28; const sy = m + I.top + 100;
+    Object.assign(stand.style, { left: px(sx), top: px(sy), width: px(F * 1.5), height: px(F + 22) });
+    stand.style.setProperty('--F', `${F}px`);
+    const bs = Math.min(116, Math.round(F * 0.52));
+    bench.style.setProperty('--bs', `${bs}px`);
+    Object.assign(bench.style, { left: px(sx - 6), top: px(sy + F + 34), width: px(Math.max(F * 1.5, bs * 3.2)), height: px(bs + 8) });
+    lpBtn.style.cssText = '';
+    const lpSize = 88;
+    Object.assign(lpBtn.style, { left: px(sx + F * 1.5 + 6), top: px(sy + F - lpSize + 6), width: px(lpSize), height: px(lpSize) });
   }
   function showPause() {
     if (ctx.sitting.pauseShown || ctx.sitting.chapters < 3) return;
@@ -94,7 +120,6 @@ export function restScreen(ctx, { ch }) {
     rest.style.position = 'relative'; keep.style.position = 'relative';
     pauseCard.querySelector('.pause-btns').append(rest, keep);
     ctx.say('pause.1');
-    for (const b of [...buttons, lpBtn, shelfBtn]) b.dataset.dim = '1';
   }
   return {
     el: root, relayout,
