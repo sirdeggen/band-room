@@ -43,8 +43,14 @@ export function createDnd({ root, drop, sfx, reduced = () => false, onHeld = () 
 
   function land(piece, slotId, fromRect) {
     const placed = root.querySelector(`[data-piece][data-at="${slotId}"]`);
-    if (!placed || reduced() || !fromRect) return;
+    if (!placed || reduced()) return;
     const r = placed.getBoundingClientRect();
+    // the sound shape pops off the piece when it lands: a ghost of the same shape swells and fades (every sound makes a shape)
+    const b = placed.cloneNode(true); b.removeAttribute('data-piece'); b.removeAttribute('data-at'); b.classList.add('sound-burst');
+    Object.assign(b.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', pointerEvents: 'none', zIndex: 79, transform: 'none' });
+    document.body.append(b);
+    b.animate([{ transform: 'scale(1)', opacity: 0.6 }, { transform: 'scale(1.9)', opacity: 0 }], { duration: 520, easing: 'ease-out' }).onfinish = () => b.remove();
+    if (!fromRect) return;
     const dx = fromRect.left + fromRect.width / 2 - (r.left + r.width / 2); const dy = fromRect.top + fromRect.height / 2 - (r.top + r.height / 2);
     placed.animate([{ transform: `translate(${dx}px,${dy}px) scale(1.08)` }, { transform: 'translate(0,0) scale(1)' }], { duration: 140, easing: 'cubic-bezier(.3,1.4,.5,1)' });
   }
@@ -60,7 +66,7 @@ export function createDnd({ root, drop, sfx, reduced = () => false, onHeld = () 
     const g = el.cloneNode(true);
     g.classList.add('ghost'); g.classList.remove('is-held');
     const r = el.getBoundingClientRect();
-    Object.assign(g.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', zIndex: 80, pointerEvents: 'none', transform: 'scale(1.08)', transition: 'none' });
+    Object.assign(g.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', zIndex: 80, pointerEvents: 'none', transform: 'scale(1.08) rotate(4deg)', transition: 'none' });
     document.body.append(g);
     return { g, dx: x - (r.left + r.width / 2), dy: y - (r.top + r.height / 2), w: r.width, h: r.height };
   }
@@ -93,7 +99,7 @@ export function createDnd({ root, drop, sfx, reduced = () => false, onHeld = () 
   const hop = (d) => {
     const g = d.g; const r = d.from;
     if (reduced()) { g.remove(); return; }
-    const a = g.animate([{ transform: 'scale(1.08)' }, { transform: `translate(${r.left - parseFloat(g.style.left)}px, ${r.top - parseFloat(g.style.top) - 24}px) scale(1.04)`, offset: 0.55 }, { transform: `translate(${r.left - parseFloat(g.style.left)}px, ${r.top - parseFloat(g.style.top)}px) scale(1)` }], { duration: 220, easing: 'ease-out', fill: 'forwards' });
+    const a = g.animate([{ transform: 'scale(1.08) rotate(4deg)' }, { transform: `translate(${r.left - parseFloat(g.style.left)}px, ${r.top - parseFloat(g.style.top) - 24}px) scale(1.04)`, offset: 0.55 }, { transform: `translate(${r.left - parseFloat(g.style.left)}px, ${r.top - parseFloat(g.style.top)}px) scale(1)` }], { duration: 220, easing: 'ease-out', fill: 'forwards' });
     a.finished.then(() => g.remove(), () => g.remove());
     sfx.knock?.();
   };

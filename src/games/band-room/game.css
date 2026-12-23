@@ -159,7 +159,7 @@
 .rest-shape { display: block; border: 3px dashed var(--ink); background: var(--paper); }
 .is-held { transform: scale(1.08); z-index: 30; box-shadow: 6px 6px 0 var(--ink); outline: 4px solid var(--mustard); }
 .is-source { opacity: .3; }
-.ghost { opacity: .95; box-shadow: 7px 7px 0 rgba(23,18,15,.8); }
+.ghost { opacity: .97; filter: drop-shadow(7px 7px 0 var(--magenta)) drop-shadow(3px 3px 0 var(--ink)); }
 .tray-row, .pitch-tray, .card-tray { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
 .tray-row > *, .pitch-tray > *, .card-tray > * { position: relative; }
 .lamp { border-radius: 50%; border: 3px dashed var(--ink); background: transparent; opacity: 0; transition: opacity 200ms; }
@@ -503,3 +503,4 @@ button.wall-poster { padding: 0; cursor: pointer; font: inherit; }
 .count-bubble { position: absolute; z-index: 40; width: 88px; height: 76px; display: flex; align-items: center; justify-content: center; background: var(--paper); border: 4px solid var(--ink); border-radius: 50%; box-shadow: 4px 4px 0 var(--ink); pointer-events: none; animation: babble 1.2s ease-in-out infinite alternate; }
 .count-bubble::after { content: ""; position: absolute; left: 50%; bottom: -16px; margin-left: -10px; width: 20px; height: 20px; background: var(--paper); border-right: 4px solid var(--ink); border-bottom: 4px solid var(--ink); transform: rotate(45deg) skew(10deg, 10deg); }
 .count-bubble b { font: 400 48px/1 var(--display); color: var(--magenta); text-shadow: 3px 3px 0 var(--ink); }
+.sound-burst { filter: drop-shadow(3px 3px 0 var(--magenta)); mix-blend-mode: normal; }
